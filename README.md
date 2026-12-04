@@ -9,6 +9,7 @@ A lifelike 3D concept rendering of a circular labyrinth for a public park, 89′
 - **Walk the path** at eye level, in to the center and back out.
 - Move the sun through the day and the seasons at a chosen latitude, and see it at night by torch and floor light.
 - In **Design**: wall-height profiles, a grand glass or stone dome with an oculus or a ribbed center dome with a lantern, six center pieces, two sunflower floor inlays or a pentagram, entrance direction, torches, ivy and flowers, floor lights and drainage.
+- **Presets and saved designs**: five named presets (Classic pyramid, Pantheon, Glass pavilion, Garden hedge, Night fire), **My presets** saved in your browser, Copy/Paste JSON to share a design, and **Export PNG** of the current view.
 - In the dock: four material palettes and the wall style (open arcades, lattice screens, blind arcades, a walk-through Greek colonnade or hedges).
 - **Plan & specs** shows the site plan with the walking route and every key dimension.
 

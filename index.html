@@ -76,6 +76,10 @@ dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
 #ringBox{gap:0}
 .checks{display:flex;flex-wrap:wrap;gap:0 16px;margin:0 0 10px}
 #notesBtn{width:100%;margin:4px 0 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.row>*{flex:1 1 auto}
+.row input[type=text],#cfgBox{font:14px/1.3 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px;width:100%}
+#cfgBox{display:block;min-height:96px;padding:10px 12px;margin:0 0 10px;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.row button:disabled{opacity:.45;cursor:default}
 .note{font-size:13px;color:var(--muted);margin:-6px 0 12px}
 a{color:var(--bronze)}
 #walkHud{position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:10px 14px;display:none;gap:10px;align-items:center;width:min(560px,calc(100% - 32px))}
@@ -133,6 +137,22 @@ a{color:var(--bronze)}
   </div>
 
   <section id="paneDesign" role="tabpanel" aria-labelledby="tabDesign">
+    <h2>Presets</h2>
+    <label class="field"><span>Start from a preset, or one of yours</span>
+      <select id="preset"></select></label>
+    <p class="note" id="presetNote"></p>
+    <div class="row">
+      <input type="text" id="presetName" maxlength="40" placeholder="Name this design" aria-label="Name for a saved design" autocomplete="off">
+      <button id="presetSave">Save to my presets</button>
+      <button id="presetDel" disabled>Delete</button>
+    </div>
+    <div class="row">
+      <button id="cfgCopy">Copy JSON</button>
+      <button id="cfgPaste">Paste JSON</button>
+      <button id="pngBtn">Export PNG</button>
+    </div>
+    <textarea id="cfgBox" spellcheck="false" aria-label="Design as JSON" placeholder="Paste a design here and press Apply." hidden></textarea>
+    <div class="row" id="cfgApplyRow" hidden><button id="cfgApply">Apply</button><button id="cfgClose">Close</button></div>
     <h2>Form</h2>
     <div class="field"><label for="dia">Base diameter</label>
       <div class="rng"><input id="dia" type="range" min="21" max="89" step="1" value="89" list="diaStops"><output id="diaV" for="dia"></output></div>
@@ -1438,7 +1458,7 @@ function updateSpecs(d, dome) {
 
 // ---------- UI ----------
 const KEYS = ['time', 'season', 'palette', 'infill', 'dia', 'ratio', 'profile', 'roof', 'finish', 'centerPiece', 'inlay', 'bearing', 'mirror', 'lat'], CHECKS = ['tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tTorches', 'tDrains', 'tIvy', 'tFloor'];
-function save() { try { const o = {}; KEYS.forEach(k => o[k] = $('#' + k).value); CHECKS.forEach(k => o[k] = $('#' + k).checked); o.heights = H; localStorage.setItem('phiCircle2', JSON.stringify(o)); } catch (e) {} }
+function save() { try { const o = {}; KEYS.forEach(k => o[k] = $('#' + k).value); CHECKS.forEach(k => o[k] = $('#' + k).checked); o.heights = H; localStorage.setItem('phiCircle2', JSON.stringify(o)); } catch (e) {} syncPreset(); }
 function restore() { try { const s = JSON.parse(localStorage.getItem('phiCircle2') || 'null'); if (!s) return; KEYS.forEach(k => { const el = $('#' + k); if (s[k] === undefined) return; if (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === s[k])) el.value = s[k]; }); CHECKS.forEach(k => { if (s[k] !== undefined) $('#' + k).checked = s[k]; });
   const p = $('#profile').value;
   if (p !== 'custom') H = PROFILES[p].slice(); else if (Array.isArray(s.heights) && s.heights.length === 4) H = s.heights.map(h => Math.min(HMAX, Math.max(FIBH[0], +h || 13)));
@@ -1496,6 +1516,151 @@ function designNotes() {
     'Palette: ' + name('palette') + ' · Torches ' + (d.torches ? 'on' : 'off') + ' · Drainage ' + (d.drains ? 'on' : 'off') + ' · Ivy ' + ($('#tIvy').checked ? 'on' : 'off') + ' · Floor lights ' + ($('#tFloor').checked ? 'on' : 'off'),
     'View: ' + current + ' · Sun ' + $('#timeLbl').textContent + ', ' + name('season'),
     'My notes: '].join('\n');
+}
+// ---------- presets and saved designs ----------
+// A design is a flat JSON object (getConfig). Named presets are full designs; "My presets" live in localStorage; Copy/Paste JSON
+// moves a design between browsers and sites. Unknown or invalid keys are ignored, so a partial object is a valid design too.
+const CFG_APP = 'phi-circular-labyrinth', MYKEY = 'phiCircle2.presets', MY_MAX = 30;
+const CFG_SEL = ['roof', 'finish', 'centerPiece', 'inlay', 'infill', 'palette', 'bearing', 'mirror', 'lat', 'season'];
+const CFG_CHK = { oculus: 'tOculus', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor' };
+const CFG_DEFAULT = { dia: DIA0, ratio: RATIO0, heights: PROFILES.evenInv, roof: 'grand', finish: 'glass', oculus: true, centerPiece: 'sphere', inlay: 'sun34', infill: 'open', palette: 'bronze', torches: true, drains: true, ivy: true, floor: true, time: 14, season: '80' };
+const PRESETS = {
+  classic: { label: 'Classic pyramid', note: 'Fibonacci pyramid walls, 5′ · 8′ · 13′ · 21′, under a ribbed stone center dome. Bronze and travertine, open arcades.',
+    cfg: { heights: PROFILES.pyramid, roof: 'center', finish: 'stone' } },
+  pantheon: { label: 'Pantheon', note: 'A stone grand dome with its oculus, a walk-through colonnade, white marble and an open floor, with Rome’s latitude and the noon sun.',
+    cfg: { roof: 'grand', finish: 'stone', infill: 'colonnade', palette: 'gold', centerPiece: 'none', inlay: 'sun55', lat: '41.9', torches: false, ivy: false, time: 12 } },
+  glass: { label: 'Glass pavilion', note: 'Level 13′ walls with lattice screens under a glass grand dome, a fountain at the center, silver and granite, a summer afternoon.',
+    cfg: { heights: PROFILES.level, roof: 'grand', finish: 'glass', infill: 'screen', palette: 'silver', centerPiece: 'fountain', torches: false, ivy: false, time: 16, season: '172' } },
+  hedge: { label: 'Garden hedge', note: 'Low 8′ hedge walls, ivy and flowers, open to the sky around a fountain, on a summer morning.',
+    cfg: { heights: [8, 8, 8, 8], roof: 'open', infill: 'hedge', centerPiece: 'fountain', torches: false, time: 11, season: '172' } },
+  fire: { label: 'Night fire', note: 'Weathering steel and concrete under a stone dome, torches and floor lights, and an eternal flame at the center on a winter night.',
+    cfg: { roof: 'grand', finish: 'stone', palette: 'corten', centerPiece: 'flame', torches: true, floor: true, time: 21, season: '355' } }
+};
+for (const p of Object.values(PRESETS)) p.cfg = { ...CFG_DEFAULT, ...p.cfg };
+
+function getConfig() {
+  const c = { app: CFG_APP, v: 1, dia: DIA, ratio: RIX, heights: H.map(h => +h.toFixed(4)) };
+  CFG_SEL.forEach(k => { c[k] = $('#' + k).value; });
+  for (const [k, id] of Object.entries(CFG_CHK)) c[k] = $('#' + id).checked;
+  c.time = +$('#time').value;
+  return c;
+}
+// Reduce anything to the known, valid keys. Returns { cfg, ignored: [keys left out] }; cfg is null if it is not a design at all.
+function cleanConfig(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { cfg: null, ignored: [] };
+  if (raw.app !== undefined && raw.app !== CFG_APP) return { cfg: null, ignored: [], other: String(raw.app).slice(0, 40) };
+  const c = {}, ignored = [], num = (v, lo, hi) => { v = typeof v === 'string' && v.trim() !== '' ? +v : v; return typeof v === 'number' && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : NaN; };
+  const put = (k, v) => { if (v === undefined || (typeof v === 'number' && isNaN(v)) || v === null) ignored.push(k); else c[k] = v; };
+  if (raw.dia !== undefined) put('dia', Math.round(num(raw.dia, 21, 89)));
+  if (raw.ratio !== undefined) put('ratio', Math.round(num(raw.ratio, 0, RATIOS.length - 1)));
+  if (raw.time !== undefined) put('time', Math.round(num(raw.time, 5, 21.5) * 4) / 4);
+  if (raw.heights !== undefined) { const h = Array.isArray(raw.heights) && raw.heights.length === 4 ? raw.heights.map(v => num(v, FIBH[0], HMAX)) : null; put('heights', h && h.every(v => !isNaN(v)) ? h : NaN); }
+  for (const k of CFG_SEL) if (raw[k] !== undefined) put(k, (typeof raw[k] === 'string' || typeof raw[k] === 'number') && [...$('#' + k).options].some(o => o.value === String(raw[k])) ? String(raw[k]) : NaN);
+  for (const k of Object.keys(CFG_CHK)) if (raw[k] !== undefined) put(k, typeof raw[k] === 'boolean' ? raw[k] : NaN);
+  return { cfg: Object.keys(c).length ? c : null, ignored };
+}
+function applyConfig(c) {
+  const roof0 = c.roof;
+  CFG_SEL.forEach(k => { if (c[k] !== undefined) $('#' + k).value = c[k]; });
+  for (const [k, id] of Object.entries(CFG_CHK)) if (c[k] !== undefined) $('#' + id).checked = c[k];
+  if (c.time !== undefined) $('#time').value = c.time;
+  if (c.heights) H = c.heights.slice();
+  if (c.dia !== undefined) $('#dia').value = c.dia;
+  if (c.ratio !== undefined) $('#ratio').value = c.ratio;
+  setLayout(+$('#dia').value, +$('#ratio').value); layoutRoute(); buildBase(); buildPeople();
+  syncRoofOptions(); setInlay(); applyPalette($('#palette').value);
+  buildMonument(); setBearing(); updateSun();
+  if (walk) stopWalk(); else goView(current);
+  save();
+  return roof0 !== undefined && roof0 !== $('#roof').value ? ' The roof was changed to fit these walls.' : '';
+}
+const cfgSame = (a, b) => Object.keys(a).every(k => k === 'app' || k === 'v' || (k === 'heights' ? b.heights && a.heights.every((h, i) => Math.abs(h - b.heights[i]) < 1e-3) : String(a[k]) === String(b[k])));
+let MYC = null;   // parsed copy of My presets: save() runs on every slider input, so don't re-read storage each time
+function myPresets() {
+  if (!MYC) { try { const a = JSON.parse(localStorage.getItem(MYKEY) || '[]'); MYC = (Array.isArray(a) ? a : []).slice(0, MY_MAX).map(e => ({ name: String(e && e.name || '').slice(0, 40), cfg: cleanConfig(e && e.cfg).cfg })).filter(e => e.name && e.cfg); } catch (e) { MYC = []; } }
+  return MYC.slice();
+}
+function setMyPresets(a) { try { localStorage.setItem(MYKEY, JSON.stringify(a)); MYC = a.slice(); return true; } catch (e) { toast('This browser would not save the design (storage is blocked or full).'); return false; } }
+function buildPresetSelect(keep) {
+  const sel = $('#preset'), mk = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; };
+  sel.textContent = '';
+  sel.append(mk('', 'Custom · your current settings'));
+  const g1 = document.createElement('optgroup'); g1.label = 'Presets';
+  for (const [k, p] of Object.entries(PRESETS)) g1.append(mk('n:' + k, p.label));
+  sel.append(g1);
+  const mine = myPresets();
+  if (mine.length) { const g2 = document.createElement('optgroup'); g2.label = 'My presets'; mine.forEach(e => g2.append(mk('u:' + e.name, e.name))); sel.append(g2); }
+  sel.value = keep || '';
+}
+// Show which preset (if any) the current settings match.
+function syncPreset() {
+  const sel = $('#preset'); if (!sel) return;
+  const cur = getConfig(); let v = '';
+  for (const e of myPresets()) if (cfgSame(e.cfg, cur)) { v = 'u:' + e.name; break; }
+  if (!v) for (const [k, p] of Object.entries(PRESETS)) if (cfgSame(p.cfg, cur)) { v = 'n:' + k; break; }
+  if (![...sel.options].some(o => o.value === v)) v = '';
+  sel.value = v;
+  $('#presetNote').textContent = v.startsWith('n:') ? PRESETS[v.slice(2)].note : v.startsWith('u:') ? 'Saved in this browser.' : 'Your own settings. Save them under a name to keep them.';
+  $('#presetDel').disabled = !v.startsWith('u:'); $('#presetDel').textContent = 'Delete';
+}
+function exportPNG() {
+  const c = renderer.domElement;
+  camera.clearViewOffset(); camera.updateProjectionMatrix();   // centre the picture: no sheet or dock offset
+  composer.render();
+  c.toBlob(b => {
+    applyOffset(); camera.updateProjectionMatrix(); invalidate();
+    if (!b) { toast('The picture could not be made on this device.'); return; }
+    const a = document.createElement('a'), url = URL.createObjectURL(b);
+    a.href = url; a.download = 'phi-circular-labyrinth-' + DIA + 'ft-' + current + '.png'; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000); toast('Picture saved: ' + c.width + ' × ' + c.height + ' px.');
+  }, 'image/png');
+}
+function initPresets() {
+  buildPresetSelect(); syncPreset();
+  const box = $('#cfgBox'), showBox = (on, text) => { box.hidden = !on; $('#cfgApplyRow').hidden = !on; if (text !== undefined) box.value = text; };
+  $('#preset').addEventListener('change', e => {
+    const v = e.target.value; if (!v) { syncPreset(); return; }
+    const p = v.startsWith('n:') ? PRESETS[v.slice(2)] : myPresets().find(m => 'u:' + m.name === v);
+    if (!p) { syncPreset(); return; }
+    const extra = applyConfig(p.cfg); toast((p.label || p.name) + ' applied.' + extra);
+  });
+  const savePreset = () => {
+    const name = $('#presetName').value.replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!name) { toast('Type a name first.'); $('#presetName').focus(); return; }
+    const a = myPresets(), i = a.findIndex(m => m.name === name);
+    if (i < 0 && a.length >= MY_MAX) { toast('You can keep ' + MY_MAX + ' designs. Delete one first.'); return; }
+    const e = { name, cfg: cleanConfig(getConfig()).cfg };
+    if (i < 0) a.push(e); else a[i] = e;
+    if (!setMyPresets(a)) return;
+    buildPresetSelect('u:' + name); syncPreset(); $('#presetName').value = ''; toast((i < 0 ? 'Saved ' : 'Updated ') + '“' + name + '” in this browser.');
+  };
+  $('#presetSave').addEventListener('click', savePreset);
+  $('#presetName').addEventListener('keydown', e => { if (e.key === 'Enter') savePreset(); });
+  let delT = 0;
+  $('#presetDel').addEventListener('click', () => {
+    const v = $('#preset').value; if (!v.startsWith('u:')) return;
+    const b = $('#presetDel');
+    if (b.textContent === 'Delete') { b.textContent = 'Really delete?'; clearTimeout(delT); delT = setTimeout(() => { b.textContent = 'Delete'; }, 3000); return; }
+    clearTimeout(delT);
+    if (setMyPresets(myPresets().filter(m => 'u:' + m.name !== v))) { buildPresetSelect(); syncPreset(); toast('Deleted from my presets.'); }
+  });
+  $('#cfgCopy').addEventListener('click', () => {
+    const t = JSON.stringify(getConfig(), null, 2); showBox(true, t); $('#cfgApply').hidden = true; $('#cfgClose').hidden = false;
+    try { navigator.clipboard.writeText(t).then(() => toast('Design JSON copied.'), () => { box.select(); toast('Copy was blocked here. Select the text and copy it.'); }); } catch (e) { box.select(); toast('Copy was blocked here. Select the text and copy it.'); }
+  });
+  $('#cfgPaste').addEventListener('click', () => { showBox(true, ''); $('#cfgApply').hidden = false; box.focus(); });
+  $('#cfgClose').addEventListener('click', () => showBox(false));
+  $('#cfgApply').addEventListener('click', () => {
+    const t = box.value.trim();
+    if (!t) { toast('Paste a design first.'); return; }
+    if (t.length > 20000) { toast('That is too long to be a design.'); return; }
+    let raw; try { raw = JSON.parse(t); } catch (e) { toast('That is not valid JSON.'); return; }
+    const { cfg, ignored, other } = cleanConfig(raw);
+    if (!cfg) { toast(other ? 'That design is from “' + other + '”, not this site.' : 'No design settings found in that JSON.'); return; }
+    const extra = applyConfig(cfg); showBox(false);
+    toast('Design applied.' + (ignored.length ? ' Left out: ' + ignored.join(', ') + '.' : '') + extra);
+  });
+  $('#pngBtn').addEventListener('click', exportPNG);
 }
 function bindUI() {
   document.querySelectorAll('#views button').forEach(b => b.addEventListener('click', () => goView(b.dataset.v)));
@@ -1599,7 +1764,7 @@ async function boot() {
   setLoad(60, 'Planting the plaza…'); await frame();
   buildTrees(); buildPeople();
   setLoad(85, 'Lighting the sky…'); await frame();
-  bindUI(); setMirror(); world.rotation.y = Math.PI - (+$('#bearing').value) * DEG; world.updateMatrixWorld(); drawPlan(D(), REF.dome);
+  bindUI(); initPresets(); setMirror(); world.rotation.y = Math.PI - (+$('#bearing').value) * DEG; world.updateMatrixWorld(); drawPlan(D(), REF.dome);
   peopleGroup.visible = $('#tPeople').checked; plazaTrees.visible = $('#tTrees').checked; gtao.enabled = $('#tAO').checked;
   if (innerWidth < 1100) setSheet(false); else sheetOffset();
   offCur = offTarget; applyOffset(); camera.updateProjectionMatrix();
