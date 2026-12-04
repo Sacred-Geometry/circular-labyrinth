@@ -189,6 +189,11 @@ a{color:var(--bronze)}
         <option value="180">South</option><option value="225">Southwest</option><option value="270">West</option><option value="315">Northwest</option>
         <option value="0">North</option><option value="45">Northeast</option><option value="90">East</option><option value="135">Southeast</option>
       </select></label>
+    <label class="field"><span>First turn inside</span>
+      <select id="mirror">
+        <option value="0">Right · as drawn</option>
+        <option value="1">Left · mirrored plan</option>
+      </select></label>
     <label class="field"><span>Latitude for the sun study</span>
       <select id="lat">
         <option value="0">0° · Equator</option>
@@ -807,12 +812,38 @@ function ringWall(k, h, Gs, Gh, Gscr, Gsol, bears) {
   annSeg(Gh, hI, hO, endAng(S, hO), endAng(E, hO, 1), endAng(S, hI), endAng(E, hI, 1), yF, WY + Math.min(h, 13));
   return { piers, s0, s1, yT, open: openings.length > 0 };
 }
+// blind arcade on one face of a spoke wall: a raised sheet with arched recesses, in the rings' tiers and golden bay proportions
+function faceArcade(list, xf, dir, z0, z1, hc) {
+  const L = z1 - z0, zc = (z0 + z1) / 2, yS = WY + SILL, yC = WY + hc - CORN, avail = yC - 1.1 - yS;
+  if (avail < 2.4 || L < 4) return;
+  const n = Math.max(1, Math.round(L / P)), pitch = L / n, ow = pitch / PHI, hw = ow / 2;
+  const nT = Math.max(1, Math.round((avail + CORN) / (2 * hw * PHI + CORN))), Ho = (avail - (nT - 1) * CORN) / nT, rise = Ho >= hw + 1 ? hw : Ho * 0.42;
+  const sh = new THREE.Shape(); sh.moveTo(-L / 2, yS - 0.2); sh.lineTo(L / 2, yS - 0.2); sh.lineTo(L / 2, yC - 0.35); sh.lineTo(-L / 2, yC - 0.35); sh.closePath();
+  for (let i = 0; i < n; i++) {
+    const cu = -L / 2 + pitch * (i + 0.5);
+    for (let t = 0; t < nT; t++) {
+      const yb = yS + t * (Ho + CORN), yc = yb + Ho, h = new THREE.Path(); h.moveTo(cu - hw, yb); h.lineTo(cu + hw, yb);
+      for (let j = 0; j <= 12; j++) { const tt = 1 - j / 12; h.lineTo(cu + (tt - 0.5) * 2 * hw, archY(tt, yc - rise, rise, hw)); }
+      sh.holes.push(h);
+    }
+  }
+  const g = new THREE.ExtrudeGeometry(sh, { depth: 0.4 * SC, bevelEnabled: false, curveSegments: 1 });
+  g.rotateY(dir * Math.PI / 2); g.translate(xf, 0, zc);
+  g.setIndex(Array.from({ length: g.attributes.position.count }, (_, i) => i));
+  uvWorld(g, 0, 0, 0); list.push(g);
+  boxW(list, Math.min(xf, xf + dir * 0.5 * SC), Math.max(xf, xf + dir * 0.5 * SC), yS - 0.16, yS + 0.02, z0, z1);   // sill course
+}
 function spokeWalls(Gs, Gh) {
   for (const [xc, i, j, c] of RADIAL) {
     const hc = Math.min(H[c], H[c + 1]), y1 = Math.sqrt(RM[i] ** 2 - xc * xc), y2 = Math.sqrt(RM[j] ** 2 - xc * xc);
     boxW(Gs, xc - W / 2, xc + W / 2, WY - 0.02, WY + hc - CORN, y2, y1);
     boxW(Gs, xc - W / 2 - 0.25 * SC, xc + W / 2 + 0.25 * SC, WY + hc - CORN, WY + hc, y2, y1);
     boxW(Gh, xc - W / 2 - 0.3 * SC, xc + W / 2 + 0.3 * SC, WY - 0.02, WY + Math.min(hc, 13), y2, y1);
+    const yC = WY + hc - CORN, za = y2 + W / 2 + 0.1, zb = y1 - W / 2 - 0.1;
+    for (const dir of [-1, 1]) {
+      faceArcade(Gs, xc + dir * W / 2, dir, za, zb, hc);
+      for (let z = za + 0.2; z < zb - 0.4; z += 0.74 * SC) { const xf = xc + dir * W / 2, xo = xf + dir * 0.12 * SC; boxW(Gs, Math.min(xf, xo), Math.max(xf, xo), yC - 0.3, yC, z, z + 0.37 * SC); }   // dentils under the cornice
+    }
   }
 }
 function buildRoof(grp, d) {
@@ -1361,7 +1392,7 @@ function drawPlan(d, dome) {
   const P2 = (r, a) => [r * Math.cos(a * DEG), r * Math.sin(a * DEG)];     // plan (x, y north); svg y = -y
   const poly = (pts, fill) => `<polygon fill="${fill}" points="${pts.map(([x, y]) => f(x) + ',' + f(-y)).join(' ')}"/>`;
   const bear = +$('#bearing').value, rot = bear - 180;
-  s.push(`<g transform="rotate(${rot})">`);
+  s.push(`<g transform="rotate(${rot})${$('#mirror').value === '1' ? ' scale(-1 1)' : ''}">`);
   s.push(`<circle r="72" fill="#e9e2d3" stroke="#cfc4ae" stroke-width=".4"/><circle r="${R0 + 1}" fill="#e6ddcc" stroke="#b9ad99" stroke-width=".3"/>`);
   for (const a of [0, 90, 180, 270]) { const c = Math.cos(a * DEG), sn = Math.sin(a * DEG); s.push(poly([[-10.5 * sn + 72 * c, 10.5 * c + 72 * sn], [10.5 * sn + 72 * c, -10.5 * c + 72 * sn], [10.5 * sn + 80 * c, -10.5 * c + 80 * sn], [-10.5 * sn + 80 * c, 10.5 * c + 80 * sn]], '#e9e2d3')); }
   for (let k = 0; k < 4; k++) {
@@ -1393,11 +1424,11 @@ function updateSpecs(d, dome) {
     ['Ring heights', H.map(ftr).join(' · ') + fib],
     ['Wall thickness', ftin(W) + (canon ? ' = φ ft' : '')], ['Path width', ftin(P) + ' clear'], ['Wall : path', ratioText() + (RATIOS[RIX][1] ? ' = 1 : ' + RATIOS[RIX][1] : '')],
     ['Spoke corridors', ftin(Q) + ' = path ÷ φ'], ['Center chamber', 'Ø ' + ftin(2 * RC) + ' (held as wall : path changes)'],
-    ['Arcade bays', '34 · 21 · 13 · 8'], ['Parapet sill', ftin(SILL) + ' = 2φ'], ['Cornice, plinth', ftin(CORN) + ' = 1/φ'],
+    ['Arcade bays', '34 · 21 · 13 · 8; spoke bays ≈ ' + ftin(P) + ', opening : pier = φ : 1'], ['Parapet sill', ftin(SILL) + ' = 2φ'], ['Cornice, plinth', ftin(CORN) + ' = 1/φ'],
     ['Roof', dome ? (dome.grand ? 'Grand dome, ' : 'Ribbed center dome with lantern, ') + (d.finish === 'stone' ? 'coffered stone' : 'glass on bronze ribs') + ', Ø ' + ftin(dome.base) : 'Open sky'],
     ['Oculus', dome && dome.ocu ? 'Ø ' + ftin(dome.ocu) + ' = dome ÷ φ⁴' : dome && dome.lantern ? 'lantern instead; dome : lantern rise = φ² : 1' : 'none'],
     ['Walk to center', '≈ ' + Math.round(INSIDE / 10) * 10 + ' ft from the doorway'], ['Round trip', '≈ ' + (Math.round(INSIDE * 2 / 10) * 10).toLocaleString() + ' ft'],
-    ['Entrance', ftin(Q) + ' doorway facing ' + BEARING_NAMES[$('#bearing').value].toLowerCase()],
+    ['Entrance', ftin(Q) + ' doorway facing ' + BEARING_NAMES[$('#bearing').value].toLowerCase() + ', first turn ' + ($('#mirror').value === '1' ? 'left' : 'right')],
     ['Plaza', 'Ø 144′' + (DIA === DIA0 ? ' = 89 × φ' : '')], ['Center inlay', d.inlay === 'penta' ? 'pentagram and golden spiral' : (d.inlay === 'sun55' ? '55 and 89' : '34 and 55') + ' counter-rotating spirals'], ['Center drains', '34 on the golden angle, 137.5°']
   ];
   $('#specs').innerHTML = specs.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
@@ -1406,7 +1437,7 @@ function updateSpecs(d, dome) {
 }
 
 // ---------- UI ----------
-const KEYS = ['time', 'season', 'palette', 'infill', 'dia', 'ratio', 'profile', 'roof', 'finish', 'centerPiece', 'inlay', 'bearing', 'lat'], CHECKS = ['tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tTorches', 'tDrains', 'tIvy', 'tFloor'];
+const KEYS = ['time', 'season', 'palette', 'infill', 'dia', 'ratio', 'profile', 'roof', 'finish', 'centerPiece', 'inlay', 'bearing', 'mirror', 'lat'], CHECKS = ['tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tTorches', 'tDrains', 'tIvy', 'tFloor'];
 function save() { try { const o = {}; KEYS.forEach(k => o[k] = $('#' + k).value); CHECKS.forEach(k => o[k] = $('#' + k).checked); o.heights = H; localStorage.setItem('phiCircle2', JSON.stringify(o)); } catch (e) {} }
 function restore() { try { const s = JSON.parse(localStorage.getItem('phiCircle2') || 'null'); if (!s) return; KEYS.forEach(k => { const el = $('#' + k); if (s[k] === undefined) return; if (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === s[k])) el.value = s[k]; }); CHECKS.forEach(k => { if (s[k] !== undefined) $('#' + k).checked = s[k]; });
   const p = $('#profile').value;
@@ -1447,7 +1478,8 @@ function setInfill() {
   REF.ivy.visible = $('#tIvy').checked && !hedge;
   renderer.shadowMap.needsUpdate = true; invalidate();
 }
-function setBearing() { world.rotation.y = Math.PI - (+$('#bearing').value) * DEG; world.updateMatrixWorld(); if (!walk && current !== 'plan') goView(current); drawPlan(D(), REF.dome); updateSpecs(D(), REF.dome); renderer.shadowMap.needsUpdate = true; invalidate(); }
+function setMirror() { world.scale.x = $('#mirror').value === '1' ? -1 : 1; world.updateMatrixWorld(); }
+function setBearing() { setMirror(); world.rotation.y = Math.PI - (+$('#bearing').value) * DEG; world.updateMatrixWorld(); if (!walk && current !== 'plan') goView(current); drawPlan(D(), REF.dome); updateSpecs(D(), REF.dome); renderer.shadowMap.needsUpdate = true; invalidate(); }
 function setSheet(open) { $('#sheet').classList.toggle('off', !open); $('#sheetBtn').setAttribute('aria-expanded', String(open)); sheetOffset(); }
 function setTab(t) { const dz = t === 'design'; $('#tabDesign').setAttribute('aria-selected', String(dz)); $('#tabPlan').setAttribute('aria-selected', String(!dz)); $('#paneDesign').hidden = !dz; $('#panePlan').hidden = dz; }
 let toastT = 0;
@@ -1459,7 +1491,7 @@ function designNotes() {
     'Walls: ' + (presetOf(H) === 'custom' ? 'custom' : name('profile').split(' · ')[0]) + ', ' + H.map(ftr).join(' · ') + ', ' + name('infill').toLowerCase(),
     'Roof: ' + (dome ? name('roof') + ', ' + name('finish').toLowerCase() + (dome.ocu ? ', oculus Ø ' + ftin(dome.ocu) : ', no oculus') : 'open sky'),
     'Center: ' + name('centerPiece'),
-    'Entrance faces: ' + name('bearing') + ' · Latitude: ' + name('lat'),
+    'Entrance faces: ' + name('bearing') + ' · First turn: ' + (name('mirror').split(' · ')[0].toLowerCase()) + ' · Latitude: ' + name('lat'),
     'Center inlay: ' + name('inlay'),
     'Palette: ' + name('palette') + ' · Torches ' + (d.torches ? 'on' : 'off') + ' · Drainage ' + (d.drains ? 'on' : 'off') + ' · Ivy ' + ($('#tIvy').checked ? 'on' : 'off') + ' · Floor lights ' + ($('#tFloor').checked ? 'on' : 'off'),
     'View: ' + current + ' · Sun ' + $('#timeLbl').textContent + ', ' + name('season'),
@@ -1489,6 +1521,7 @@ function bindUI() {
   $('#tTorches').addEventListener('change', e => { REF.torches.visible = e.target.checked; updateSun(); save(); });
   $('#tDrains').addEventListener('change', e => { REF.drains.visible = e.target.checked; invalidate(); save(); });
   $('#bearing').addEventListener('change', () => { setBearing(); save(); });
+  $('#mirror').addEventListener('change', () => { setBearing(); save(); });
   $('#tPeople').addEventListener('change', e => { peopleGroup.visible = e.target.checked; renderer.shadowMap.needsUpdate = true; invalidate(); save(); });
   $('#tLabels').addEventListener('change', e => { labelObjs.forEach(o => o.visible = e.target.checked); invalidate(); save(); });
   const mini = (box, btn, show) => { $(box).hidden = !show; $(btn).hidden = show; sheetOffset(); offTarget += 0.001; };
@@ -1566,7 +1599,7 @@ async function boot() {
   setLoad(60, 'Planting the plaza…'); await frame();
   buildTrees(); buildPeople();
   setLoad(85, 'Lighting the sky…'); await frame();
-  bindUI(); world.rotation.y = Math.PI - (+$('#bearing').value) * DEG; world.updateMatrixWorld(); drawPlan(D(), REF.dome);
+  bindUI(); setMirror(); world.rotation.y = Math.PI - (+$('#bearing').value) * DEG; world.updateMatrixWorld(); drawPlan(D(), REF.dome);
   peopleGroup.visible = $('#tPeople').checked; plazaTrees.visible = $('#tTrees').checked; gtao.enabled = $('#tAO').checked;
   if (innerWidth < 1100) setSheet(false); else sheetOffset();
   offCur = offTarget; applyOffset(); camera.updateProjectionMatrix();
