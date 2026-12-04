@@ -15,7 +15,7 @@ Mirrors the public steps in the owner's ledger. One step is one session and one 
 ## Phase 2 · Shared design core
 - [x] S7 Custom ring heights (Fibonacci 3 to 55), a wall : path control from 1 : 3 to 1 : 8 and a base diameter from 21′ to 89′ (Opus · high)
 - [x] S8 Mirror option (turn left first) and spoke-wall detailing (Sonnet · medium)
-- [ ] S9 Presets and saved designs, like the Yin Yang Generator (Sonnet · high)
+- [x] S9 Presets and saved designs, like the Yin Yang Generator (Sonnet · high)
 
 ## Phase 3 · Elements and decoration
 - [ ] S10 Stone, metal and pattern library (Sonnet · high)
