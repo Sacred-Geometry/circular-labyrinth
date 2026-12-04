@@ -13,7 +13,7 @@ Mirrors the public steps in the owner's ledger. One step is one session and one 
 - [x] S6 Publish v0.2 with this kit and turn on Pages (owner). Done when this file is on `main`.
 
 ## Phase 2 · Shared design core
-- [ ] S7 Custom ring heights and a wall : path control with presets 1 : 3 · 1 : 4.24 · 1 : 6.18 (Opus · high)
+- [x] S7 Custom ring heights (Fibonacci 3 to 55), a wall : path control from 1 : 3 to 1 : 8 and a base diameter from 21′ to 89′ (Opus · high)
 - [ ] S8 Mirror option (turn left first) and spoke-wall detailing (Sonnet · medium)
 - [ ] S9 Presets and saved designs, like the Yin Yang Generator (Sonnet · high)
 
