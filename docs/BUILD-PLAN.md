@@ -1,0 +1,36 @@
+# Build plan · circular-labyrinth
+
+Mirrors the public steps in the owner's ledger. One step is one session and one PR. Status: `[ ]` to do, `[x]` done, `[~]` ongoing.
+
+## Phase 0 · First rendering
+- [x] S1 First rendering v0.1, made in chat
+- [x] S2 Owner review of v0.1
+- [~] S3 Outside audit calls, at milestones and before releases (Sonnet · medium)
+
+## Phase 1 · Repo and kit
+- [x] S4 v0.2 from the owner's notes, made in chat
+- [x] S5 Add the unpack workflow (owner)
+- [x] S6 Publish v0.2 with this kit and turn on Pages (owner). Done when this file is on `main`.
+
+## Phase 2 · Shared design core
+- [ ] S7 Custom ring heights and a wall : path control with presets 1 : 3 · 1 : 4.24 · 1 : 6.18 (Opus · high)
+- [ ] S8 Mirror option (turn left first) and spoke-wall detailing (Sonnet · medium)
+- [ ] S9 Presets and saved designs, like the Yin Yang Generator (Sonnet · high)
+
+## Phase 3 · Elements and decoration
+- [ ] S10 Stone, metal and pattern library (Sonnet · high)
+- [ ] S11 Water features and drainage (Sonnet · high)
+- [ ] S12 Torches, braziers and a night program (Sonnet · medium)
+- [ ] S13 Wind elements (Sonnet · medium)
+- [ ] S14 Tesla coils and plasma devices on the rings (Sonnet · medium)
+- [ ] S15 Vines and planted walls (Sonnet · high)
+- [ ] S16 Statues library (Sonnet · high)
+
+## Phase 4 · Interactive info
+- [ ] S17 Golden measures overlay, φ calipers (Opus · medium)
+- [ ] S18 Info hotspots and guided tour (Sonnet · medium)
+- [ ] S19 Add your own images: plaques, mosaics, banners (Sonnet · high)
+
+## Phase 5 · Share and publish
+- [ ] S20 README, social preview and SEO pass (Haiku · low)
+- [ ] S21 Release v1.0 on GitHub Pages (owner)

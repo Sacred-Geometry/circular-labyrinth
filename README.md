@@ -1,0 +1,28 @@
+# Phi Circular Labyrinth
+
+A lifelike 3D concept rendering of a circular labyrinth for a public park, 89′ across and 34′ to the apex, built on the golden ratio.
+
+**Live:** https://sacred-geometry.github.io/circular-labyrinth/
+
+## What you can do
+- Orbit the monument, or use the Aerial, Approach, Entrance, Center, Plan and Elevation views.
+- **Walk the path** at eye level, in to the center and back out.
+- Move the sun through the day and the seasons at a chosen latitude, and see it at night by torch and floor light.
+- In **Design**: wall-height profiles, a grand glass or stone dome with an oculus or a ribbed center dome with a lantern, six center pieces, two sunflower floor inlays or a pentagram, entrance direction, torches, ivy and flowers, floor lights and drainage.
+- In the dock: four material palettes and the wall style (open arcades, lattice screens, blind arcades, a walk-through Greek colonnade or hedges).
+- **Plan & specs** shows the site plan with the walking route and every key dimension.
+
+## The golden ratio in the plan
+- Diameter 89′ and apex 34′ are Fibonacci numbers; 89 ÷ 34 ≈ φ².
+- Walls are φ ft thick and paths 10 ft wide, so wall : path = 1 : 10/φ = 1 : 6.18. Spoke corridors are 10/φ ft.
+- Arcade bays are 34 · 21 · 13 · 8 from the outer ring in. Even-step walls rise in fifths of 34′; Fibonacci profiles rise 5 · 8 · 13 · 21.
+- Each oculus is its dome's diameter ÷ φ⁴ (13′ for the grand dome). The center lantern dome splits its rise φ² : 1.
+- The center floor is a sunflower: seeds on the golden angle (137.5°), read as 34 and 55 counter-rotating spirals. The plaza is Ø 144′ = 89 × φ.
+
+## The path
+One path, no wrong turns. From the south doorway a straight corridor runs to the innermost circuit. Walk it counterclockwise, step out and walk the middle circuit clockwise, step out again and walk the outer circuit counterclockwise, then a second corridor leads to the center. The plan follows a 4-ring study model, re-proportioned to golden measures.
+
+## Credits
+Concept: [Bronze Square Labyrinth, other labyrinths](https://bronzesquare.wixsite.com/labyrinth/other-labyrinths) by Giacomo Aureo. Sister project: [Phi Pyramidal Square Labyrinth](https://sacred-geometry.github.io/square-labyrinth/). Rendered with [three.js](https://threejs.org/).
+
+Concept visualization for discussion, not for construction.
