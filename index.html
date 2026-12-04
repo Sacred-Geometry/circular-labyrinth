@@ -67,6 +67,13 @@ dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
 .field{display:grid;gap:5px;margin:0 0 12px}
 .field>span{font-size:13px;color:var(--muted)}
 .field select{width:100%}
+.field>label{font-size:13px;color:var(--muted)}
+.rng{display:grid;grid-template-columns:auto 1fr 7.5em;align-items:center;gap:8px;min-height:40px}
+.rng:has(>input:first-child){grid-template-columns:1fr 7.5em}
+.rng>label{font-size:13px;color:var(--muted);width:3.6em}
+.rng input{width:100%;height:36px;margin:0;accent-color:#8a5a2b}
+.rng output{font-size:13px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+#ringBox{gap:0}
 .checks{display:flex;flex-wrap:wrap;gap:0 16px;margin:0 0 10px}
 #notesBtn{width:100%;margin:4px 0 10px}
 .note{font-size:13px;color:var(--muted);margin:-6px 0 12px}
@@ -109,7 +116,7 @@ a{color:var(--bronze)}
   <button id="titleMin" class="x" aria-label="Minimize title">×</button>
   <h1>Phi Circular Labyrinth</h1>
   <p class="kick">Concept rendering for a public park monument</p>
-  <p class="sub"><b>89′ × 89′ × 34′</b> · <span id="subLine">wall to path 1 : 6.18</span></p>
+  <p class="sub"><b id="sizeLine">89′ × 89′ × 34′</b> · <span id="subLine">wall to path 1 : 6.18</span></p>
 </header>
 
 <button id="titleShow" class="glass pill" hidden>Title</button>
@@ -127,6 +134,12 @@ a{color:var(--bronze)}
 
   <section id="paneDesign" role="tabpanel" aria-labelledby="tabDesign">
     <h2>Form</h2>
+    <div class="field"><label for="dia">Base diameter</label>
+      <div class="rng"><input id="dia" type="range" min="21" max="89" step="1" value="89" list="diaStops"><output id="diaV" for="dia"></output></div>
+      <datalist id="diaStops"><option value="21"></option><option value="34"></option><option value="55"></option><option value="89"></option></datalist></div>
+    <div class="field"><label for="ratio">Wall : path</label>
+      <div class="rng"><input id="ratio" type="range" min="0" max="8" step="1" value="5"><output id="ratioV" for="ratio"></output></div></div>
+    <p class="note" id="ratioNote"></p>
     <label class="field"><span>Wall heights, outer to inner ring</span>
       <select id="profile">
         <option value="evenInv" selected>Even steps, inverted · 27.2′ · 20.4′ · 13.6′ · 6.8′</option>
@@ -134,7 +147,14 @@ a{color:var(--bronze)}
         <option value="pyramid">Fibonacci pyramid · 5′ · 8′ · 13′ · 21′</option>
         <option value="inverted">Fibonacci inverted · 21′ · 13′ · 8′ · 5′</option>
         <option value="level">Level · 13′ on every ring</option>
+        <option value="custom">Custom · set each ring below</option>
       </select></label>
+    <div class="field" id="ringBox" role="group" aria-label="Ring heights, Fibonacci steps 3 to 55 ft">
+      <div class="rng"><label for="h0">Ring 1</label><input id="h0" type="range" min="0" max="6" step="1"><output id="h0v" for="h0"></output></div>
+      <div class="rng"><label for="h1">Ring 2</label><input id="h1" type="range" min="0" max="6" step="1"><output id="h1v" for="h1"></output></div>
+      <div class="rng"><label for="h2">Ring 3</label><input id="h2" type="range" min="0" max="6" step="1"><output id="h2v" for="h2"></output></div>
+      <div class="rng"><label for="h3">Ring 4</label><input id="h3" type="range" min="0" max="6" step="1"><output id="h3v" for="h3"></output></div>
+    </div>
     <label class="field"><span>Roof</span>
       <select id="roof">
         <option value="grand" selected>Grand dome over the whole labyrinth</option>
@@ -203,7 +223,7 @@ a{color:var(--bronze)}
     <h2>Key dimensions</h2>
     <dl id="specs"></dl>
     <h2>The golden ratio in the plan</h2>
-    <p>Every governing measure is a Fibonacci number or a power of φ. The 89′ diameter and 34′ height are Fibonacci numbers, and 89 ÷ 34 = 2.618 ≈ φ². Walls are φ ft thick and paths 10 ft wide, so wall to path is 1 : 10/φ = 1 : 6.18. The spoke corridors are 10/φ ft wide, the parapet sill is 2φ ft, the cornice 1/φ ft and the plinth 1/φ ft.</p>
+    <p>Every governing measure is a Fibonacci number or a power of φ. On the default design the 89′ diameter and 34′ height are Fibonacci numbers, and 89 ÷ 34 = 2.618 ≈ φ². Walls are φ ft thick and paths 10 ft wide, so wall to path is 1 : 10/φ = 1 : 6.18. Change the diameter or the wall : path ratio and the center chamber keeps its proportion of the circle while the walls and paths share the rest; ring heights step through Fibonacci numbers 3 to 55 ft. The spoke corridors are 10/φ ft wide, the parapet sill is 2φ ft, the cornice 1/φ ft and the plinth 1/φ ft.</p>
     <p>The arcade bays are Fibonacci counts, 34 · 21 · 13 · 8 from the outer ring in. Even-step profiles divide the 34′ apex into fifths, 6′-9⅝″ each, so the tallest point stays at 89 ÷ φ². Fibonacci heights 5 · 8 · 13 · 21 rise by φ ring to ring. The ribbed center dome and its lantern split their rise φ² : 1. The center floor is a sunflower: seeds on the golden angle, read as 34 spirals one way and 55 the other (or 55 and 89). Each oculus is its dome's diameter ÷ φ⁴, so the grand dome's is 13′. The plaza is Ø 144′ = 89 × φ, and the 34 center drains are set on the golden angle, 137.5°.</p>
     <h2>About the design</h2>
     <p>A labyrinth is not a maze: there is one path and no wrong turns. From the south doorway a straight spoke corridor runs to the innermost circuit. Walk it counterclockwise, step out and walk the middle circuit clockwise, then step out again and walk the outer circuit counterclockwise. A second spoke beside the first then delivers you to the center. The plan follows the 4-ring study model, with paths widened to golden proportions.</p>
@@ -297,26 +317,56 @@ const small = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, in
 // ---------- golden layout (feet; plan x east, y north; world x east, y up, z south) ----------
 // From the 4-ring study model (STL: walls 1, paths 3, rings at r 3-4 / 7-8 / 11-12 / 15-16, three spoke walls on the south axis),
 // re-proportioned to an 89 ft circle measured from the outside in: walls phi ft, paths 10 ft (1 : 6.18), spokes 10/phi ft.
+// The plan is a function of two settings: the base diameter (21-89 ft) and wall : path. The center chamber is held at its
+// 89 ft size (scaled with the diameter) and the walls and paths share the rest, so 1 : 6.18 gives phi ft walls and 10 ft paths
+// and 1 : 3 comes out close to the study model scaled up (its chamber radius equals its path width).
 const PHI = (1 + Math.sqrt(5)) / 2;
-const R0 = 44.5, W = PHI, P = 10, Q = P / PHI, WY = 1 / PHI, EYE = 5.4, APEX = 34;
-const RO = [0, 1, 2, 3].map(k => R0 - k * (W + P)), RI = RO.map(r => r - W), RM = RO.map(r => r - W / 2), RC = RI[3];
-const CIRC = [0, 1, 2].map(k => RI[k] - P / 2);
-const XA = W / 2, XB0 = XA + Q, XB1 = XB0 + W, XC = (XB0 + XB1) / 2, XR = (XA + XB0) / 2;
+const WY = 1 / PHI, EYE = 5.4, APEX = 34;
+const DIA0 = 89, RC0 = DIA0 / 2 - 3 * 10 - 4 * PHI;   // canonical center chamber radius, 8′-0⅜″
 const SILL = 2 * PHI, CORN = 1 / PHI, DOOR = 10, BAYS = [34, 21, 13, 8], OCU = 1 / PHI ** 4;
+const DOOR_MIN = DOOR + 2 * CORN;   // a ring carries a dome only over a 10′ doorway, its lintel and the cornice
 const STEP = APEX / 5;   // even steps: the 34′ apex in fifths (6′-9⅝″)
 const PROFILES = { evenInv: [4, 3, 2, 1].map(k => k * STEP), evenPyr: [1, 2, 3, 4].map(k => k * STEP), pyramid: [5, 8, 13, 21], inverted: [21, 13, 8, 5], level: [13, 13, 13, 13] };
-const ROOFS = { evenInv: ['grand', 'open'], evenPyr: ['center', 'open'], pyramid: ['center', 'open'], inverted: ['grand', 'open'], level: ['grand', 'center', 'open'] };
+const FIBH = [3, 5, 8, 13, 21, 34, 55], HMAX = 55, FIB = [8, 13, 21, 34, 55, 89];   // ring height stops; Fibonacci apexes and diameters
+const RATIOS = [[3, ''], [4, ''], [PHI ** 3, 'φ³'], [5, ''], [6, ''], [10 / PHI, '10/φ'], [PHI ** 4, 'φ⁴'], [7, ''], [8, '']], RATIO0 = 5;
 const GOLDEN = 137.50776;
 const angX = (x, r) => 270 + Math.asin(x / r) / DEG;            // plan angle (deg, CCW from east) where the line x = const meets radius r on the south side
-// Ring ends, CCW from start to end. X: cut on a spoke-wall face; a: free end (a doorway of width 10/phi beside a spoke).
-const RING_END = [
-  [{ X: XB0 }, { X: XA }],                                         // outer ring: the entrance between spokes A and B
-  [{ a: angX(XB1, RM[1]) + Q / RM[1] / DEG }, { X: -XB0 }],        // ring 2: doorway east of spoke B; west end on spoke C
-  [{ X: XB0 }, { a: angX(-XB1, RM[2]) - Q / RM[2] / DEG }],        // ring 3: east end on spoke B; doorway west of spoke C
-  [{ X: -XA }, { X: -XB0 }]                                        // ring 4: the way into the center between spokes C and A
-];
 const endAng = (d, r, isEnd) => (d.X !== undefined ? angX(d.X, r) : d.a) + (isEnd ? 360 : 0);
-const RADIAL = [[0, 0, 1, 0], [0, 1, 2, 1], [0, 2, 3, 2], [XC, 0, 1, 0], [XC, 1, 2, 1], [-XC, 1, 2, 1], [-XC, 2, 3, 2]]; // spoke x, from RM[i] to RM[j], circuit
+let DIA, RIX, SC, R0, W, P, Q, RO, RI, RM, RC, CIRC, XA, XB0, XB1, XC, XR, RING_END, RADIAL, DOOR2, DOOR3;
+function setLayout(dia, rix) {
+  DIA = dia; RIX = rix; SC = dia / DIA0;   // SC scales the small overhangs (cornice, sill, hedge) on a smaller circle
+  const k = RATIOS[rix][0], s = dia / DIA0;
+  R0 = dia / 2; W = (R0 - RC0 * s) / (3 * k + 4); P = k * W; Q = P / PHI;
+  RO = [0, 1, 2, 3].map(n => R0 - n * (W + P)); RI = RO.map(r => r - W); RM = RO.map(r => r - W / 2); RC = RI[3];
+  CIRC = [0, 1, 2].map(n => RI[n] - P / 2);
+  XA = W / 2; XB0 = XA + Q; XB1 = XB0 + W; XC = (XB0 + XB1) / 2; XR = (XA + XB0) / 2;
+  // Ring ends, CCW from start to end. X: cut on a spoke-wall face; a: free end (a doorway of width path/phi beside a spoke).
+  RING_END = [
+    [{ X: XB0 }, { X: XA }],                                         // outer ring: the entrance between spokes A and B
+    [{ a: angX(XB1, RM[1]) + Q / RM[1] / DEG }, { X: -XB0 }],        // ring 2: doorway east of spoke B; west end on spoke C
+    [{ X: XB0 }, { a: angX(-XB1, RM[2]) - Q / RM[2] / DEG }],        // ring 3: east end on spoke B; doorway west of spoke C
+    [{ X: -XA }, { X: -XB0 }]                                        // ring 4: the way into the center between spokes C and A
+  ];
+  RADIAL = [[0, 0, 1, 0], [0, 1, 2, 1], [0, 2, 3, 2], [XC, 0, 1, 0], [XC, 1, 2, 1], [-XC, 1, 2, 1], [-XC, 2, 3, 2]]; // spoke x, from RM[i] to RM[j], circuit
+  DOOR3 = (RING_END[2][1].a + angX(-XB1, RM[2])) / 2 + 360; DOOR2 = (angX(XB1, RM[1]) + RING_END[1][0].a) / 2;
+}
+setLayout(DIA0, RATIO0);
+// Can ring k carry a dome? It must clear a 10′ doorway, and a Fibonacci apex no higher than 55′ must leave the dome a rise
+// of at least its base ÷ φ⁴ (grand) or ÷ φ² (center, which shares its rise with the lantern), and at most a hemisphere (grand)
+// or φ³ × its radius (center).
+// The apex is the diameter ÷ φ² (34′ on the 89′ circle) or the next Fibonacci height above it that fits.
+function domeFit(kind, h = H) {
+  const grand = kind === 'grand', k = grand ? 0 : 3, a = RO[k] + 0.25, hk = h[k];
+  if (hk < DOOR_MIN - 1e-6) return { ok: false, why: 'low', k, h: hk };
+  const lo = Math.max(DIA / PHI ** 2, hk + (grand ? a / PHI ** 4 : a / PHI ** 2));
+  // the grand dome must also clear the inner rings by a foot: its height over ring j is yc + sqrt(R² − r²)
+  const clears = apex => !grand || [1, 2, 3].every(j => { const rise = apex - hk, R = (a * a + rise * rise) / (2 * rise), r = RO[j] + 0.25; return hk + rise - R + Math.sqrt(R * R - r * r) >= h[j] + 1; });
+  const tries = FIB.filter(f => f >= lo - 0.05 && f <= HMAX);
+  if (!tries.length) return { ok: false, why: 'tall', k, h: hk };
+  const max = grand ? a : a * PHI ** 3, apex = tries.find(f => f - hk <= max && clears(f));
+  if (!apex) return tries[0] - hk > max ? { ok: false, why: 'steep', k, h: hk, apex: tries[0] } : { ok: false, why: 'inner', k, h: hk };
+  return { ok: true, apex, k, h: hk, rise: apex - hk };
+}
 const FR = ['', '⅛', '¼', '⅜', '½', '⅝', '¾', '⅞'];
 const ftin = f => { let e = Math.round(f * 96); const ft = Math.floor(e / 96); e -= ft * 96; return ft + '′-' + Math.floor(e / 8) + FR[e % 8] + '″'; };
 
@@ -717,7 +767,7 @@ function applyPalette(key) {
 // ---------- scene graph ----------
 const world = new THREE.Group(); scene.add(world);
 const labelObjs = [], anims = [];
-let monument = null, REF = {}, plazaTrees, peopleGroup, starField, sky, envSky, envScene, sunLight, hemi, H = PROFILES.pyramid;
+let monument = null, REF = {}, plazaTrees, peopleGroup, starField, sky, envSky, envScene, sunLight, hemi, H = PROFILES.evenInv.slice();
 const D = () => ({ profile: $('#profile').value, roof: $('#roof').value, finish: $('#finish').value, oculus: $('#tOculus').checked, center: $('#centerPiece').value, torches: $('#tTorches').checked, drains: $('#tDrains').checked, infill: $('#infill').value, inlay: $('#inlay').value });
 
 // one ring: arcades, piers, sill and cornice; returns pier angles for the sconces
@@ -739,35 +789,36 @@ function ringWall(k, h, Gs, Gh, Gscr, Gsol, bears) {
   for (const [a, b] of openings) {
     annSeg(Gs, ri, ro, pO, a, pI, a, yF, yC); piers.push((Math.max(pO, pI) + a) / 2);
     annFull(Gs, ri, ro, a, b, yF, yS, { ends: false });
-    annFull(Gs, ri - 0.12, ro + 0.12, a - 0.0, b, yS - 0.16, yS + 0.02);
+    annFull(Gs, ri - 0.12 * SC, ro + 0.12 * SC, a - 0.0, b, yS - 0.16, yS + 0.02);
     for (const t of tiers) {
       archHead(Gs, ri, ro, a, b, t.ys, t.rise, hw, t.ytop);
       archPanel(Gscr, rm - 0.05, rm + 0.05, a, b, t.yb, t.ys, t.rise, hw);
-      archPanel(Gsol, ri + 0.3, ro - 0.3, a, b, t.yb, t.ys, t.rise, hw);
+      archPanel(Gsol, ri + 0.3 * SC, ro - 0.3 * SC, a, b, t.yb, t.ys, t.rise, hw);
     }
     pO = pI = b;
   }
   annSeg(Gs, ri, ro, pO, eO, pI, eI, yF, yC); if (openings.length) piers.push((pO + Math.min(eO, eI)) / 2);
-  const cO = ro + 0.25, cI = ri - 0.25;
+  const cO = ro + 0.25 * SC, cI = ri - 0.25 * SC, hO = ro + 0.3 * SC, hI = ri - 0.3 * SC;
   if (bears) {   // a dome sits on this ring: lintel over the doorway gap and a continuous cornice
     if (k === 0) { const hwd = ((sO + sI) / 2 + 360 - (eO + eI) / 2) * DEG * rm / 2; archHead(Gs, ri, ro, eO, sO + 360, ys0(hwd), hwd, hwd, yC, eI, sI + 360); }   // grand dome: arched entrance, crown 10′
     else annSeg(Gs, ri, ro, eO, sO + 360, eI, sI + 360, WY + DOOR, yC, { bottom: true, ends: false });
     annFull(Gs, cI, cO, 0, 360, yC, yT, { ends: false, bottom: true });
   } else annSeg(Gs, cI, cO, endAng(S, cO), endAng(E, cO, 1), endAng(S, cI), endAng(E, cI, 1), yC, yT, { bottom: true });
-  annSeg(Gh, ri - 0.3, ro + 0.3, endAng(S, ro + 0.3), endAng(E, ro + 0.3, 1), endAng(S, ri - 0.3), endAng(E, ri - 0.3, 1), yF, WY + Math.min(h, 13));
+  annSeg(Gh, hI, hO, endAng(S, hO), endAng(E, hO, 1), endAng(S, hI), endAng(E, hI, 1), yF, WY + Math.min(h, 13));
   return { piers, s0, s1, yT, open: openings.length > 0 };
 }
 function spokeWalls(Gs, Gh) {
   for (const [xc, i, j, c] of RADIAL) {
     const hc = Math.min(H[c], H[c + 1]), y1 = Math.sqrt(RM[i] ** 2 - xc * xc), y2 = Math.sqrt(RM[j] ** 2 - xc * xc);
     boxW(Gs, xc - W / 2, xc + W / 2, WY - 0.02, WY + hc - CORN, y2, y1);
-    boxW(Gs, xc - W / 2 - 0.25, xc + W / 2 + 0.25, WY + hc - CORN, WY + hc, y2, y1);
-    boxW(Gh, xc - W / 2 - 0.3, xc + W / 2 + 0.3, WY - 0.02, WY + Math.min(hc, 13), y2, y1);
+    boxW(Gs, xc - W / 2 - 0.25 * SC, xc + W / 2 + 0.25 * SC, WY + hc - CORN, WY + hc, y2, y1);
+    boxW(Gh, xc - W / 2 - 0.3 * SC, xc + W / 2 + 0.3 * SC, WY - 0.02, WY + Math.min(hc, 13), y2, y1);
   }
 }
 function buildRoof(grp, d) {
   if (d.roof === 'open') return;
-  const grand = d.roof === 'grand', k = grand ? 0 : 3, ys = WY + H[k], a = RO[k] + 0.25, rise = WY + APEX - ys, ro = grand ? (d.oculus ? a * OCU : 0) : a / PHI ** 3;
+  const fit = domeFit(d.roof); if (!fit.ok) return;
+  const grand = d.roof === 'grand', k = grand ? 0 : 3, ys = WY + H[k], a = RO[k] + 0.25, rise = WY + fit.apex - ys, ro = grand ? (d.oculus ? a * OCU : 0) : a / PHI ** 3;
   const lt = grand ? 0 : rise / (PHI * PHI + 1), dr = rise - lt;   // center: dome : lantern = φ² : 1
   const N = 44, th = grand ? 1.3 : 0.75, outer = [], inner = [];
   if (grand) {
@@ -790,7 +841,7 @@ function buildRoof(grp, d) {
     for (const j of [Math.round(N * 0.3), Math.round(N * 0.6), Math.round(N * 0.85), N]) { const tg = new THREE.TorusGeometry(outer[j].x, grand ? 0.22 : 0.13, 6, seg); tg.rotateX(Math.PI / 2); tg.translate(0, outer[j].y, 0); tg.deleteAttribute('uv'); tg.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(tg.attributes.position.count * 2), 2)); R.push(tg); }
     addMesh(grp, R, M.metal);
   }
-  if (!grand) {   // lantern: posts, glazed drum, gilded cupola and finial to the 34′ apex
+  if (!grand) {   // lantern: posts, glazed drum, gilded cupola and finial to the apex
     const yb = outer[N].y, lh = lt * 0.55, dsk = lt * 0.08, cap = lt * 0.25, fin = lt * 0.12, L = [], A = [];
     for (let m = 0; m < 8; m++) { const q = (m + 0.5) / 8 * Math.PI * 2, x = (ro - 0.2) * Math.sin(q), z = (ro - 0.2) * Math.cos(q); boxW(L, x - 0.16, x + 0.16, yb - 0.05, yb + lh, z - 0.16, z + 0.16); }
     const disc = fixCylUV(new THREE.CylinderGeometry(ro + 0.3, ro + 0.15, dsk, 40)); disc.translate(0, yb + lh + dsk / 2, 0); L.push(disc);
@@ -798,13 +849,16 @@ function buildRoof(grp, d) {
     const gl = new THREE.Mesh(new THREE.CylinderGeometry(ro - 0.4, ro - 0.4, lh, 32, 1, true), M.glass); gl.position.y = yb + lh / 2; grp.add(gl);
     const cpts = []; for (let i = 0; i <= 16; i++) { const t = i / 16 * Math.PI / 2; cpts.push(new V2((ro + 0.1) * Math.cos(t), cap * Math.sin(t))); }
     const cu = new THREE.Mesh(new THREE.LatheGeometry(cpts, 40), M.accent); cu.position.y = yb + lh + dsk; cu.castShadow = true; grp.add(cu);
-    const fs = new THREE.Mesh(new THREE.SphereGeometry(fin / 2, 20, 14), M.accent); fs.position.y = WY + APEX - fin / 2; grp.add(fs);
+    const fs = new THREE.Mesh(new THREE.SphereGeometry(fin / 2, 20, 14), M.accent); fs.position.y = WY + fit.apex - fin / 2; grp.add(fs);
   }
-  return { apex: WY + APEX, ocu: grand ? 2 * ro : 0, base: 2 * a, grand, lantern: !grand };
+  return { apex: WY + fit.apex, apexH: fit.apex, ocu: grand ? 2 * ro : 0, base: 2 * a, grand, lantern: !grand };
 }
-function buildCenter(grp, d) {
+const PIECE_R = { sphere: 1.7, spiral: 3, fountain: 3.7, flame: 1.7, tesla: 1.95, none: 1 };   // plan radius of each center piece at full size
+function buildCenter(grp0, d) {
   const y0 = WY, med = new THREE.Mesh(new THREE.CircleGeometry(RC - 0.35, 96).rotateX(-Math.PI / 2), M.inlay);
-  med.position.y = WY + 0.004; med.receiveShadow = true; grp.add(med);
+  med.position.y = WY + 0.004; med.receiveShadow = true; grp0.add(med);
+  // a small chamber (a small diameter) scales the piece down to keep a walkway around it
+  const cs = Math.min(1, (RC - 1.2) / PIECE_R[d.center]), grp = new THREE.Group(); grp.scale.setScalar(cs); grp.position.y = WY * (1 - cs); grp0.add(grp);
   const S = [], A = [], K = [];
   let top = WY + 1, light = null;
   const cyl = (list, r0, r1, h, yb, seg = 48) => { const g = new THREE.CylinderGeometry(r0, r1, h, seg); g.translate(0, yb + h / 2, 0); fixCylUV(g); list.push(g); };
@@ -857,7 +911,7 @@ function buildCenter(grp, d) {
     top = yt + 1;
   }
   addMesh(grp, S, M.stone); addMesh(grp, A, M.accent); addMesh(grp, K, M.dark);
-  return { top, light };
+  return { top: WY + (top - WY) * cs, light };
 }
 function buildTorches(grp, rings) {
   const B = [], F = [], spots = [], counts = [21, 13, 8, 5];
@@ -916,15 +970,15 @@ function colonnade(k, h, Gc, rg, bears) {
   for (const e of [rg.s0 + pw * 0.6, rg.s1 - pw * 0.6]) if (angs.every(a => Math.abs(a - e) > bay * 0.45)) angs.push(e);
   for (const a of angs) { const x = rm * Math.cos(a * DEG), z = -rm * Math.sin(a * DEG); column(Gc, x, z, WY, h - ent, a * DEG); }
   const sO = endAng(S, RO[k]), eO = endAng(E, RO[k], 1), sI = endAng(S, RI[k]), eI = endAng(E, RI[k], 1);
-  annSeg(Gc, RI[k] + 0.1, RO[k] - 0.1, sO, eO, sI, eI, yT - ent, yT - ent * 0.38, { bottom: true });
-  const cO = RO[k] + 0.25, cI = RI[k] - 0.25; annSeg(Gc, cI, cO, endAng(S, cO), endAng(E, cO, 1), endAng(S, cI), endAng(E, cI, 1), yT - ent * 0.38, yT, { bottom: true });
+  annSeg(Gc, RI[k] + 0.1 * SC, RO[k] - 0.1 * SC, sO, eO, sI, eI, yT - ent, yT - ent * 0.38, { bottom: true });
+  const cO = RO[k] + 0.25 * SC, cI = RI[k] - 0.25 * SC; annSeg(Gc, cI, cO, endAng(S, cO), endAng(E, cO, 1), endAng(S, cI), endAng(E, cI, 1), yT - ent * 0.38, yT, { bottom: true });
 }
 function spokeColonnade(Gc) {
   for (const [xc, i, j, c] of RADIAL) {
     const hc = Math.min(H[c], H[c + 1]), ent = Math.min(1.6, Math.max(0.9, hc * 0.13)), y1 = Math.sqrt(RM[i] ** 2 - xc * xc), y2 = Math.sqrt(RM[j] ** 2 - xc * xc), n = Math.max(1, Math.round((y1 - y2) / 7.2));
     for (let q = 0; q <= n; q++) { const z = y2 + 1.2 + (y1 - y2 - 2.4) * q / n; column(Gc, xc, z, WY, hc - ent, 0); }
-    boxW(Gc, xc - W / 2 + 0.1, xc + W / 2 - 0.1, WY + hc - ent, WY + hc - ent * 0.38, y2, y1);
-    boxW(Gc, xc - W / 2 - 0.25, xc + W / 2 + 0.25, WY + hc - ent * 0.38, WY + hc, y2, y1);
+    boxW(Gc, xc - W / 2 + 0.1 * SC, xc + W / 2 - 0.1 * SC, WY + hc - ent, WY + hc - ent * 0.38, y2, y1);
+    boxW(Gc, xc - W / 2 - 0.25 * SC, xc + W / 2 + 0.25 * SC, WY + hc - ent * 0.38, WY + hc, y2, y1);
   }
 }
 // hanging ivy and flowers along every cornice and spoke top
@@ -933,7 +987,7 @@ function buildIvy(grp, rings, bearK) {
   const strand = (x, z, y, nx, nz, ry, len) => { for (let t = 0; t < len; t += 0.22) { const sw = Math.sin(t * 1.7 + x) * 0.18; L(x + nx * (0.08 + sw) + (r() - 0.5) * 0.22, y - t, z + nz * (0.08 + sw) + (r() - 0.5) * 0.22, ry + (r() - 0.5) * 1.2, 0.3 + r() * 0.18, (r() - 0.5) * 0.9); if (r() < 0.07) F(x + nx * 0.25, y - t, z + nz * 0.25, ry, 0.42 + r() * 0.2); } };
   rings.forEach((rg, k) => {
     const h = H[k], y = WY + h, a0 = k === bearK ? 0 : rg.s0, a1 = k === bearK ? 360 : rg.s1;
-    for (const [rad, sg] of [[RO[k] + 0.3, 1], [RI[k] - 0.3, -1]]) {
+    for (const [rad, sg] of [[RO[k] + 0.3 * SC, 1], [RI[k] - 0.3 * SC, -1]]) {
       const n = Math.floor((a1 - a0) * DEG * rad / 0.4);
       for (let i = 0; i < n; i++) {
         const a = (a0 + (a1 - a0) * (i + r() * 0.6) / n) * DEG, c = Math.cos(a), s = -Math.sin(a), x = rad * c, z = rad * s, ry = Math.atan2(c, s);
@@ -945,7 +999,7 @@ function buildIvy(grp, rings, bearK) {
   });
   for (const [xc, i, j, c] of RADIAL) {
     const hc = Math.min(H[c], H[c + 1]), y1 = Math.sqrt(RM[i] ** 2 - xc * xc), y2 = Math.sqrt(RM[j] ** 2 - xc * xc), y = WY + hc;
-    for (const sx of [-1, 1]) for (let z = y2; z < y1; z += 0.55) { const x = xc + sx * (W / 2 + 0.28); L(x, y + 0.05, z, Math.PI / 2 + (r() - 0.5), 0.5 + r() * 0.25, 1.2); if (r() < 0.14) strand(x, z, y, sx, 0, Math.PI / 2, 0.8 + r() ** 1.6 * Math.min(5, hc * 0.45)); }
+    for (const sx of [-1, 1]) for (let z = y2; z < y1; z += 0.55) { const x = xc + sx * (W / 2 + 0.28 * SC); L(x, y + 0.05, z, Math.PI / 2 + (r() - 0.5), 0.5 + r() * 0.25, 1.2); if (r() < 0.14) strand(x, z, y, sx, 0, Math.PI / 2, 0.8 + r() ** 1.6 * Math.min(5, hc * 0.45)); }
   }
   const mk = (arr, mat, cols) => {
     const g = new THREE.PlaneGeometry(1, 1), im = new THREE.InstancedMesh(g, mat, arr.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color();
@@ -965,8 +1019,8 @@ function buildFloorLights(grp, rings, bearK) {
       let a = 90 + (i + 0.5) * 360 / counts[k]; while (a < a0) a += 360; while (a > a0 + 360) a -= 360; if (a > a1) continue;
       const c = Math.cos(a * DEG), s = -Math.sin(a * DEG), x = rad * c, z = rad * s;
       const f = new THREE.CircleGeometry(0.22, 14).rotateX(-Math.PI / 2); f.translate(x, WY + 0.02, z); fx.push(f);
-      const p = new THREE.CircleGeometry(2.6, 24).rotateX(-Math.PI / 2); p.translate(x, WY + 0.025, z); pools.push(p);
-      const w = new THREE.PlaneGeometry(3.2, hW); w.translate(0, hW / 2, 0); w.rotateY(Math.atan2(c, s)); w.translate((RI[k] - 0.04) * c, WY, (RI[k] - 0.04) * s); washes.push(w);
+      const p = new THREE.CircleGeometry(Math.min(2.6, P * 0.26), 24).rotateX(-Math.PI / 2); p.translate(x, WY + 0.025, z); pools.push(p);
+      const w = new THREE.PlaneGeometry(Math.min(3.2, P * 0.32), hW); w.translate(0, hW / 2, 0); w.rotateY(Math.atan2(c, s)); w.translate((RI[k] - 0.04) * c, WY, (RI[k] - 0.04) * s); washes.push(w);
     }
   });
   addMesh(grp, fx, M.glass, false);
@@ -974,12 +1028,12 @@ function buildFloorLights(grp, rings, bearK) {
   pm.renderOrder = wm.renderOrder = 4; pm.userData.noAO = wm.userData.noAO = true; grp.add(pm, wm);
 }
 function buildMonument() {
-  const d = D(); H = PROFILES[d.profile];
+  const d = D();
   if (monument) { world.remove(monument); monument.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
   labelObjs.splice(0).forEach(o => o.parent && o.parent.remove(o));
   anims.length = 0;
   monument = new THREE.Group(); world.add(monument);
-  const bearK = d.roof === 'center' ? 3 : d.roof === 'grand' ? 0 : -1;
+  const bearK = d.roof !== 'open' && domeFit(d.roof).ok ? (d.roof === 'center' ? 3 : 0) : -1;
   const ringsRef = [], scr = [], sol = [], rings = [];
   for (let k = 0; k < 4; k++) {
     const Gs = [], Gh = [], Gc = [], st = new THREE.Group(), hd = new THREE.Group(), co = new THREE.Group();
@@ -996,7 +1050,7 @@ function buildMonument() {
   const drains = new THREE.Group(); monument.add(drains); buildDrains(drains, rings, d); drains.visible = d.drains;
   // night uplights on the inner circuit, washing the drum and the dome
   const ups = [], G = [];
-  for (let i = 0; i < 8; i++) { const a = 22.5 + i * 45; if (a > 240 && a < 300) continue; const r = CIRC[2] - 3.4, x = r * Math.cos(a * DEG), z = -r * Math.sin(a * DEG); boxW(G, x - 0.6, x + 0.6, WY - 0.01, WY + 0.05, z - 0.6, z + 0.6); const s = new THREE.SpotLight('#ffd7a1', 0, 90, 0.5, 0.7, 1.3); s.position.set(x, WY + 0.3, z); s.target.position.set(x * 0.45, WY + Math.max(...H) + 3, z * 0.45); s.visible = false; monument.add(s, s.target); ups.push(s); }
+  for (let i = 0; i < 8; i++) { const a = 22.5 + i * 45; if (a > 240 && a < 300) continue; const r = CIRC[2] - Math.min(3.4, P * 0.34), x = r * Math.cos(a * DEG), z = -r * Math.sin(a * DEG); boxW(G, x - 0.6, x + 0.6, WY - 0.01, WY + 0.05, z - 0.6, z + 0.6); const s = new THREE.SpotLight('#ffd7a1', 0, 90, 0.5, 0.7, 1.3); s.position.set(x, WY + 0.3, z); s.target.position.set(x * 0.45, WY + Math.max(...H) + 3, z * 0.45); s.visible = false; monument.add(s, s.target); ups.push(s); }
   addMesh(monument, G, M.glass, false);
   REF = { rings: ringsRef, radS, radH, radC, ivy, floorL, screen, solid, roof, center, torches, drains, torchLights: tl, centerLight: cp.light, ups, dome, top: cp.top, rings2: rings };
   buildLabels(d, dome, cp);
@@ -1004,14 +1058,17 @@ function buildMonument() {
   renderer.shadowMap.needsUpdate = true; invalidate();
 }
 
+let baseGroup = null;
 function buildBase() {
+  if (baseGroup) { world.remove(baseGroup); baseGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  baseGroup = new THREE.Group(); world.add(baseGroup);
   // plinth 1/phi ft high, one foot proud of the outer ring, paved on top
   const pg = fixCylUV(new THREE.CylinderGeometry(R0 + 1, R0 + 1, WY, 160)); pg.translate(0, WY / 2, 0);
-  const plinth = new THREE.Mesh(pg, [M.stone, M.walk, M.stone]); plinth.receiveShadow = plinth.castShadow = true; world.add(plinth);
+  const plinth = new THREE.Mesh(pg, [M.stone, M.walk, M.stone]); plinth.receiveShadow = plinth.castShadow = true; baseGroup.add(plinth);
   // entrance ramp, 1:12
   const L = WY * 12, sh = new THREE.Shape([new V2(0, 0), new V2(L, 0), new V2(0, WY - 0.14)]);
   const rg = new THREE.ExtrudeGeometry(sh, { depth: Q, bevelEnabled: false }); rg.rotateY(-Math.PI / 2); rg.translate(XR + Q / 2, 0.14, R0 + 0.98);
-  const rp = new THREE.Mesh(rg, M.walk); rp.receiveShadow = rp.castShadow = true; world.add(rp);
+  const rp = new THREE.Mesh(rg, M.walk); rp.receiveShadow = rp.castShadow = true; baseGroup.add(rp);
 }
 function buildSite() {
   const ground = new THREE.Mesh(new THREE.CircleGeometry(7000, 72).rotateX(-Math.PI / 2), M.grass);
@@ -1094,16 +1151,18 @@ function personGeo(walking) {
   return mergeGeometries(parts);
 }
 function buildPeople() {
-  peopleGroup = new THREE.Group(); world.add(peopleGroup);
+  const vis = peopleGroup ? peopleGroup.visible : true;
+  if (peopleGroup) { world.remove(peopleGroup); peopleGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  peopleGroup = new THREE.Group(); peopleGroup.visible = vis; world.add(peopleGroup);
   const r = rng(55), spots = [], add = (x, y, z, face, walk, s = 1) => spots.push({ x, y, z, face, walk, s });
   [[30, 58, -2.4, 1], [34, 61, -2.1, 0], [-40, 52, 3.1, 1], [-12, 64, 2.8, 0], [58, 14, -1.6, 1], [55, -30, -1.4, 0], [-60, -10, 1.5, 1], [-44, -50, 0.6, 1], [40, -56, 0.2, 0], [8, 120, 3.14, 1], [-6, 150, 0.1, 1], [12, 66, 3.0, 0, 0.62], [14, 67, -2.9, 0]]
     .forEach(([x, z, f, w, s]) => add(x, 0.14, z, f, w, s || (0.94 + r() * 0.12)));
   const curve = walkCurves.in;
   for (const f of [0.2, 0.33, 0.47, 0.62, 0.78, 0.9]) {
-    const p = curve.getPointAt(f), tg = curve.getTangentAt(f), side = new V3(-tg.z, 0, tg.x).multiplyScalar(f * 10 % 2 > 1 ? 2.4 : -2.4);
+    const p = curve.getPointAt(f), tg = curve.getTangentAt(f), side = new V3(-tg.z, 0, tg.x).multiplyScalar((f * 10 % 2 > 1 ? 1 : -1) * Math.min(2.4, P * 0.24));
     add(p.x + side.x, WY, p.z + side.z, Math.atan2(tg.x, tg.z), 1, 0.92 + r() * 0.14);
   }
-  add(-5.6, WY, -2.6, 2.2, 0);
+  if (RC > 4) add(-5.6 * RC / RC0, WY, -2.6 * RC / RC0, 2.2, 0);
   const geos = [personGeo(false), personGeo(true)], m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
   [0, 1].forEach(w => {
     const mine = spots.filter(s => s.walk === w), im = new THREE.InstancedMesh(geos[w], M.people, mine.length);
@@ -1117,8 +1176,8 @@ function buildLabels(d, dome, cp) {
   tag('Entrance <b>' + ftin(Q) + '</b>', XR, WY + 9, R0 + 6);
   tag('Center <b>Ø ' + ftin(2 * RC) + '</b>', 0, Math.max(cp.top, WY + 7) + 2, 0);
   for (let k = 0; k < 4; k++) { const a = [28, 52, 76, 104][k] * DEG; tag('Ring ' + (k + 1) + ' <b>' + ftin(H[k]) + '</b>', RM[k] * Math.cos(a), WY + H[k] + 2.4, -RM[k] * Math.sin(a)); }
-  if (dome) tag((dome.ocu ? 'Oculus Ø ' + ftin(dome.ocu) + ' · ' : '') + 'apex <b>' + ftin(APEX) + '</b>', 0, WY + APEX + 3, 0);
-  const pts = [], zd = R0 + 16, hTop = dome ? WY + APEX : WY + Math.max(...H), xh = -(R0 + 16), add = (a, b) => pts.push(a, b);
+  if (dome) tag((dome.ocu ? 'Oculus Ø ' + ftin(dome.ocu) + ' · ' : '') + 'apex <b>' + ftin(dome.apexH) + '</b>', 0, dome.apex + 3, 0);
+  const pts = [], zd = R0 + 16, hTop = dome ? dome.apex : WY + Math.max(...H), xh = -(R0 + 16), add = (a, b) => pts.push(a, b);
   add(new V3(-R0, 0.5, zd), new V3(R0, 0.5, zd)); add(new V3(-R0, 0.5, zd - 3), new V3(-R0, 0.5, zd + 3)); add(new V3(R0, 0.5, zd - 3), new V3(R0, 0.5, zd + 3));
   add(new V3(-R0, 0.5, 0), new V3(-R0, 0.5, zd - 3)); add(new V3(R0, 0.5, 0), new V3(R0, 0.5, zd - 3));
   add(new V3(xh, WY, 0), new V3(xh, hTop, 0)); add(new V3(xh - 3, hTop, 0), new V3(-1.5, hTop, 0)); add(new V3(xh - 3, WY, 0), new V3(-(R0 + 1), WY, 0));
@@ -1204,33 +1263,42 @@ const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.
 composer.addPass(new OutputPass());
 
 // ---------- walking route (plan coordinates, then local world) ----------
-const DOOR3 = (RING_END[2][1].a + angX(-XB1, RM[2])) / 2 + 360, DOOR2 = (angX(XB1, RM[1]) + RING_END[1][0].a) / 2;
 function routePlan() {
   const pts = [], arc = (r, a0, a1) => { const n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 3)); for (let i = 0; i <= n; i++) { const a = (a0 + (a1 - a0) * i / n) * DEG; pts.push([r * Math.cos(a), r * Math.sin(a)]); } };
-  pts.push([XR, -(R0 + 26)], [XR, -(R0 + 6)], [XR, -(R0 - 3)], [XR, -(CIRC[0])], [XR, -(CIRC[1])], [XR, -(CIRC[2] + 3)]);
+  const lead = 0.3 * P;   // straight run before each turn, 3 ft on 10 ft paths
+  pts.push([XR, -(R0 + 26)], [XR, -(R0 + 6)], [XR, -(R0 - lead)], [XR, -(CIRC[0])], [XR, -(CIRC[1])], [XR, -(CIRC[2] + lead)]);
   arc(CIRC[2], angX(XR, CIRC[2]) + 4, DOOR3);
   arc(CIRC[1], DOOR3, DOOR2);
   arc(CIRC[0], DOOR2, angX(-XR, CIRC[0]) + 360 - 4);
-  pts.push([-XR, -(CIRC[1])], [-XR, -(CIRC[2])], [-XR, -(RC + 1)], [-XR * 0.9, -4.1]);
+  pts.push([-XR, -(CIRC[1])], [-XR, -(CIRC[2])], [-XR, -(RC + 0.1 * P)], [-XR * 0.9, -RC * 0.51]);
   return pts;
 }
-const ROUTE = routePlan(), walkCurves = {};
-for (const k of ['in', 'out']) {
-  const src = k === 'in' ? ROUTE : ROUTE.slice().reverse();
-  const c = new THREE.CatmullRomCurve3(src.map(([x, y]) => new V3(x, WY + EYE, -y)), false, 'centripetal', 0.5);
-  c.arcLengthDivisions = 3000; walkCurves[k] = c; walkCurves['len' + (k === 'in' ? 'In' : 'Out')] = c.getLength();
+let ROUTE, TOTAL, INSIDE, VIEWS;
+const walkCurves = {};
+function layoutRoute() {
+  ROUTE = routePlan();
+  for (const k of ['in', 'out']) {
+    const src = k === 'in' ? ROUTE : ROUTE.slice().reverse();
+    const c = new THREE.CatmullRomCurve3(src.map(([x, y]) => new V3(x, WY + EYE, -y)), false, 'centripetal', 0.5);
+    c.arcLengthDivisions = 3000; walkCurves[k] = c; walkCurves['len' + (k === 'in' ? 'In' : 'Out')] = c.getLength();
+  }
+  TOTAL = walkCurves.lenIn + walkCurves.lenOut; INSIDE = walkCurves.lenIn - 26;
+  VIEWS = viewDefs();
 }
-const TOTAL = walkCurves.lenIn + walkCurves.lenOut, INSIDE = walkCurves.lenIn - 26;
 
 // ---------- views (local frame: entrance to the south) ----------
-const VIEWS = {
-  aerial: { p: [100, 104, 126], t: [0, 7, 0], fov: 38 },
-  approach: { p: [9, 5.6, 124], t: [3, 15, 0], fov: 50 },
-  entrance: { p: [XR, WY + 5.4, R0 + 9], t: [XR, WY + 7.5, R0 - 25], fov: 62 },
-  center: { p: [-3.2, WY + 5.4, 5.2], t: [0.4, WY + 21, -1.2], fov: 78 },
-  plan: { p: [0, 560, 0.01], t: [0, 0, 0], fov: 18, fixed: true },
-  elevation: { p: [0, 19, 230], t: [0, 16, 0], fov: 30 }
-};
+function viewDefs() {
+  const v = Math.max(0.5, R0 / 44.5), c = Math.min(1, RC / RC0);   // pull the aerial views in on a smaller circle; keep the center view inside the chamber
+  return {
+    aerial: { p: [100 * v, 104 * v, 126 * v], t: [0, 7 * v, 0], fov: 38 },
+    approach: { p: [9, 5.6, 124], t: [3, 15, 0], fov: 50 },
+    entrance: { p: [XR, WY + 5.4, R0 + 9], t: [XR, WY + 7.5, R0 - 25], fov: 62 },
+    center: { p: [-3.2 * c, WY + 5.4, 5.2 * c], t: [0.4 * c, WY + 21, -1.2 * c], fov: 78 },
+    plan: { p: [0, 560, 0.01], t: [0, 0, 0], fov: 18, fixed: true },
+    elevation: { p: [0, 19, 230 * Math.max(0.6, v)], t: [0, 16, 0], fov: 30 }
+  };
+}
+layoutRoute();
 let tween = null, walk = null, dirty = 2, current = 'aerial', offCur = 0, offTarget = 0;
 const toW = v => v.clone().applyMatrix4(world.matrixWorld);
 function sheetOffset() { offTarget = (!$('#sheet').classList.contains('off') && innerWidth > 860) ? ($('#sheet').offsetWidth + 16) / 2 : 0; invalidate(); }
@@ -1265,7 +1333,7 @@ function updateWalk(dt) {
   if (walk.paused) return;
   const speed = 4.5 * +$('#walkSpeed').value;
   let pos, target, done;
-  const lookUp = new V3(0, REF.dome ? WY + APEX - 2 : Math.max(REF.top, WY + 8), 0);
+  const lookUp = new V3(0, REF.dome ? REF.dome.apex - 2 : Math.max(REF.top, WY + 8), 0);
   if (walk.phase === 'in' || walk.phase === 'out') {
     const c = walkCurves[walk.phase], L = walkCurves[walk.phase === 'in' ? 'lenIn' : 'lenOut'];
     walk.d = Math.min(L, walk.d + speed * dt); const u = walk.d / L;
@@ -1297,7 +1365,7 @@ function drawPlan(d, dome) {
   s.push(`<circle r="72" fill="#e9e2d3" stroke="#cfc4ae" stroke-width=".4"/><circle r="${R0 + 1}" fill="#e6ddcc" stroke="#b9ad99" stroke-width=".3"/>`);
   for (const a of [0, 90, 180, 270]) { const c = Math.cos(a * DEG), sn = Math.sin(a * DEG); s.push(poly([[-10.5 * sn + 72 * c, 10.5 * c + 72 * sn], [10.5 * sn + 72 * c, -10.5 * c + 72 * sn], [10.5 * sn + 80 * c, -10.5 * c + 80 * sn], [-10.5 * sn + 80 * c, 10.5 * c + 80 * sn]], '#e9e2d3')); }
   for (let k = 0; k < 4; k++) {
-    const [S, E] = RING_END[k], bears = (d.roof === 'center' && k === 3) || (d.roof === 'grand' && k === 0);
+    const [S, E] = RING_END[k], bears = !!dome && k === (dome.grand ? 0 : 3);
     const sO = endAng(S, RO[k]), eO = endAng(E, RO[k], 1), sI = endAng(S, RI[k]), eI = endAng(E, RI[k], 1), n = 90, pts = [];
     for (let i = 0; i <= n; i++) pts.push(P2(RO[k], sO + (eO - sO) * i / n));
     for (let i = n; i >= 0; i--) pts.push(P2(RI[k], sI + (eI - sI) * i / n));
@@ -1316,35 +1384,57 @@ function drawPlan(d, dome) {
   $('#plan').innerHTML = s.join('');
 }
 function updateSpecs(d, dome) {
-  const fib = d.profile.startsWith('even') ? ' (steps of 34′ ÷ 5)' : d.profile === 'level' ? ' (Fibonacci)' : ' (each × φ)';
+  const pre = presetOf(H), fib = pre.startsWith('even') ? ' (steps of 34′ ÷ 5)' : pre === 'pyramid' || pre === 'inverted' ? ' (each × φ)' : H.every(h => FIBH.includes(h)) ? ' (Fibonacci)' : '';
+  const top = dome ? dome.apexH : Math.max(...H), ratio = DIA / top, near = [1, 2, 3].find(n => Math.abs(ratio - PHI ** n) < 0.02), canon = DIA === DIA0 && RIX === RATIO0;
   const specs = [
-    ['Diameter', ftin(2 * R0) + ' (Fibonacci 89)'],
-    ['Height to apex', dome ? ftin(APEX) + ' (Fibonacci 34)' : ftin(Math.max(...H)) + ' walls, open sky'],
-    ['Diameter ÷ height', dome ? (89 / 34).toFixed(4) + ' ≈ φ²' : (89 / Math.max(...H)).toFixed(3)],
-    ['Ring heights', H.map(h => ftin(h).replace(/-0″$/, '')).join(' · ') + fib],
-    ['Wall thickness', ftin(W) + ' = φ ft'], ['Path width', ftin(P) + ' clear'], ['Wall : path', '1 : ' + (P / W).toFixed(3) + ' = 1 : 10/φ'],
-    ['Spoke corridors', ftin(Q) + ' = 10/φ ft'], ['Center chamber', 'Ø ' + ftin(2 * RC)],
+    ['Diameter', ftr(2 * R0) + (FIB.includes(DIA) ? ' (Fibonacci ' + DIA + ')' : '')],
+    ['Height to apex', dome ? ftr(dome.apexH) + ' (Fibonacci ' + dome.apexH + ')' : ftr(top) + ' walls, open sky'],
+    ['Diameter ÷ height', ratio.toFixed(dome ? 4 : 3) + (near ? ' ≈ φ' + ['', '', '²', '³'][near] : '')],
+    ['Ring heights', H.map(ftr).join(' · ') + fib],
+    ['Wall thickness', ftin(W) + (canon ? ' = φ ft' : '')], ['Path width', ftin(P) + ' clear'], ['Wall : path', ratioText() + (RATIOS[RIX][1] ? ' = 1 : ' + RATIOS[RIX][1] : '')],
+    ['Spoke corridors', ftin(Q) + ' = path ÷ φ'], ['Center chamber', 'Ø ' + ftin(2 * RC) + ' (held as wall : path changes)'],
     ['Arcade bays', '34 · 21 · 13 · 8'], ['Parapet sill', ftin(SILL) + ' = 2φ'], ['Cornice, plinth', ftin(CORN) + ' = 1/φ'],
     ['Roof', dome ? (dome.grand ? 'Grand dome, ' : 'Ribbed center dome with lantern, ') + (d.finish === 'stone' ? 'coffered stone' : 'glass on bronze ribs') + ', Ø ' + ftin(dome.base) : 'Open sky'],
     ['Oculus', dome && dome.ocu ? 'Ø ' + ftin(dome.ocu) + ' = dome ÷ φ⁴' : dome && dome.lantern ? 'lantern instead; dome : lantern rise = φ² : 1' : 'none'],
     ['Walk to center', '≈ ' + Math.round(INSIDE / 10) * 10 + ' ft from the doorway'], ['Round trip', '≈ ' + (Math.round(INSIDE * 2 / 10) * 10).toLocaleString() + ' ft'],
     ['Entrance', ftin(Q) + ' doorway facing ' + BEARING_NAMES[$('#bearing').value].toLowerCase()],
-    ['Plaza', 'Ø 144′ = 89 × φ'], ['Center inlay', d.inlay === 'penta' ? 'pentagram and golden spiral' : (d.inlay === 'sun55' ? '55 and 89' : '34 and 55') + ' counter-rotating spirals'], ['Center drains', '34 on the golden angle, 137.5°']
+    ['Plaza', 'Ø 144′' + (DIA === DIA0 ? ' = 89 × φ' : '')], ['Center inlay', d.inlay === 'penta' ? 'pentagram and golden spiral' : (d.inlay === 'sun55' ? '55 and 89' : '34 and 55') + ' counter-rotating spirals'], ['Center drains', '34 on the golden angle, 137.5°']
   ];
   $('#specs').innerHTML = specs.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  $('#sizeLine').textContent = ftr(2 * R0) + ' × ' + ftr(2 * R0) + ' × ' + ftr(top);
   $('#subLine').textContent = dome ? (dome.grand ? 'grand dome' + (dome.ocu ? ' with oculus' : '') : 'ribbed dome and lantern') : 'open to the sky';
 }
 
 // ---------- UI ----------
-const KEYS = ['time', 'season', 'palette', 'infill', 'profile', 'roof', 'finish', 'centerPiece', 'inlay', 'bearing', 'lat'], CHECKS = ['tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tTorches', 'tDrains', 'tIvy', 'tFloor'];
-function save() { try { const o = {}; KEYS.forEach(k => o[k] = $('#' + k).value); CHECKS.forEach(k => o[k] = $('#' + k).checked); localStorage.setItem('phiCircle2', JSON.stringify(o)); } catch (e) {} }
-function restore() { try { const s = JSON.parse(localStorage.getItem('phiCircle2') || 'null'); if (!s) return; KEYS.forEach(k => { const el = $('#' + k); if (s[k] === undefined) return; if (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === s[k])) el.value = s[k]; }); CHECKS.forEach(k => { if (s[k] !== undefined) $('#' + k).checked = s[k]; }); } catch (e) {} }
+const KEYS = ['time', 'season', 'palette', 'infill', 'dia', 'ratio', 'profile', 'roof', 'finish', 'centerPiece', 'inlay', 'bearing', 'lat'], CHECKS = ['tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tTorches', 'tDrains', 'tIvy', 'tFloor'];
+function save() { try { const o = {}; KEYS.forEach(k => o[k] = $('#' + k).value); CHECKS.forEach(k => o[k] = $('#' + k).checked); o.heights = H; localStorage.setItem('phiCircle2', JSON.stringify(o)); } catch (e) {} }
+function restore() { try { const s = JSON.parse(localStorage.getItem('phiCircle2') || 'null'); if (!s) return; KEYS.forEach(k => { const el = $('#' + k); if (s[k] === undefined) return; if (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === s[k])) el.value = s[k]; }); CHECKS.forEach(k => { if (s[k] !== undefined) $('#' + k).checked = s[k]; });
+  const p = $('#profile').value;
+  if (p !== 'custom') H = PROFILES[p].slice(); else if (Array.isArray(s.heights) && s.heights.length === 4) H = s.heights.map(h => Math.min(HMAX, Math.max(FIBH[0], +h || 13)));
+} catch (e) {} }
+const ftr = f => ftin(f).replace(/-0″$/, '');
+const ratioText = () => { const k = RATIOS[RIX][0]; return '1 : ' + (Number.isInteger(k) ? k : k.toFixed(2)); };
+const presetOf = h => Object.keys(PROFILES).find(p => PROFILES[p].every((v, i) => Math.abs(v - h[i]) < 1e-6)) || 'custom';
+const hStop = h => FIBH.reduce((b, f, i) => Math.abs(f - h) < Math.abs(FIBH[b] - h) ? i : b, 0);
+function syncForm() {
+  H.forEach((h, k) => { $('#h' + k).value = hStop(h); $('#h' + k + 'v').textContent = ftr(h); });
+  $('#profile').value = presetOf(H);
+  $('#diaV').textContent = DIA + '′' + (FIB.includes(DIA) ? ' · Fibonacci' : '');
+  $('#ratioV').textContent = ratioText() + (RATIOS[RIX][1] ? ' · ' + RATIOS[RIX][1] : '');
+  $('#ratioNote').textContent = 'Walls ' + ftin(W) + ', paths ' + ftin(P) + ', center Ø ' + ftin(2 * RC) + (RIX === 0 ? ', close to the study model' : RIX === RATIO0 ? (DIA === DIA0 ? ': φ ft walls, 10 ft paths' : '') : '') + '.';
+}
 function syncRoofOptions() {
-  const ok = ROOFS[$('#profile').value];
+  syncForm();
+  const fits = { grand: domeFit('grand'), center: domeFit('center') }, ok = ['grand', 'center', 'open'].filter(r => r === 'open' || fits[r].ok);
   [...$('#roof').options].forEach(o => { o.disabled = !ok.includes(o.value); });
   if (!ok.includes($('#roof').value)) $('#roof').value = ok[0];
-  const st = ftin(STEP), msg = { evenInv: 'Walls rise in ' + st + ' steps (34′ ÷ 5) to the ' + ftin(4 * STEP) + ' outer ring; the grand dome adds the last step to 34′.', evenPyr: 'Walls rise in ' + st + ' steps to the ' + ftin(4 * STEP) + ' drum; the ribbed dome and lantern add the last step to 34′.', pyramid: 'A grand dome needs a taller outer ring than the pyramid’s 5′, so choose an inverted or level profile for it.', inverted: 'The 5′ inner ring is too low to carry a center dome, so the grand dome covers this profile.', level: 'Both domes work on 13′ walls; each rises 21′ to the 34′ apex.' };
-  $('#roofNote').textContent = msg[$('#profile').value];
+  const ring = f => (f.k ? 'inner ' : 'outer ') + ftr(f.h) + ' ring';
+  const say = (name, f) => name + (f.ok ? ' rises ' + ftr(f.rise) + ' from the ' + ring(f) + ' to a ' + f.apex + '′ apex.'
+    : f.why === 'low' ? ': the ' + ring(f) + ' is too low for a 10′ doorway; it needs ' + ftin(DOOR_MIN) + '.'
+    : f.why === 'tall' ? ': no room above the ' + ring(f) + ' under the 55′ limit.'
+    : f.why === 'inner' ? ': the inner rings stand too tall for a dome from the ' + ring(f) + ' under the 55′ limit.'
+    : ': from the ' + ring(f) + ' it would rise ' + (f.k ? 'more than φ³ × its radius' : 'past a hemisphere') + ' to reach the next Fibonacci apex, ' + f.apex + '′.');
+  $('#roofNote').textContent = say('Grand dome', fits.grand) + ' ' + say('Center dome', fits.center);
   $('#finish').disabled = $('#roof').value === 'open'; $('#tOculus').disabled = $('#roof').value !== 'grand';
 }
 function setInlay() { const inl = makeInlay($('#inlay').value); if (M.inlay.map) { M.inlay.map.dispose(); M.inlay.metalnessMap.dispose(); } M.inlay.map = inl.map; M.inlay.metalnessMap = inl.metal; M.inlay.metalness = 1; M.inlay.needsUpdate = true; }
@@ -1365,7 +1455,8 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; 
 function designNotes() {
   const d = D(), name = id => $('#' + id).selectedOptions[0].textContent, dome = REF.dome;
   return ['Phi Circular Labyrinth · design notes',
-    'Walls: ' + name('profile') + ', ' + name('infill').toLowerCase(),
+    'Plan: Ø ' + DIA + '′, wall : path ' + ratioText() + ' (walls ' + ftin(W) + ', paths ' + ftin(P) + ', center Ø ' + ftin(2 * RC) + ')',
+    'Walls: ' + (presetOf(H) === 'custom' ? 'custom' : name('profile').split(' · ')[0]) + ', ' + H.map(ftr).join(' · ') + ', ' + name('infill').toLowerCase(),
     'Roof: ' + (dome ? name('roof') + ', ' + name('finish').toLowerCase() + (dome.ocu ? ', oculus Ø ' + ftin(dome.ocu) : ', no oculus') : 'open sky'),
     'Center: ' + name('centerPiece'),
     'Entrance faces: ' + name('bearing') + ' · Latitude: ' + name('lat'),
@@ -1382,7 +1473,16 @@ function bindUI() {
   $('#palette').addEventListener('change', () => { applyPalette($('#palette').value); save(); });
   $('#infill').addEventListener('change', () => { setInfill(); save(); });
   const rebuild = () => { syncRoofOptions(); buildMonument(); markView(current); updateSun(); save(); };
-  for (const id of ['profile', 'roof', 'finish', 'centerPiece', 'tOculus']) $('#' + id).addEventListener('change', rebuild);
+  for (const id of ['roof', 'finish', 'centerPiece', 'tOculus']) $('#' + id).addEventListener('change', rebuild);
+  $('#profile').addEventListener('change', e => { if (e.target.value !== 'custom') H = PROFILES[e.target.value].slice(); rebuild(); });
+  for (let k = 0; k < 4; k++) $('#h' + k).addEventListener('input', e => { H[k] = FIBH[+e.target.value]; rebuild(); });
+  let relayT = 0;
+  const relayout = () => { cancelAnimationFrame(relayT); relayT = requestAnimationFrame(() => {
+    setLayout(+$('#dia').value, +$('#ratio').value); layoutRoute(); buildBase(); buildPeople(); rebuild();
+    if (walk) stopWalk(); else goView(current); }); };
+  $('#ratio').addEventListener('input', relayout);
+  $('#dia').addEventListener('input', () => { $('#diaV').textContent = $('#dia').value + '′'; });
+  $('#dia').addEventListener('change', relayout);
   $('#inlay').addEventListener('change', () => { setInlay(); rebuild(); });
   $('#tIvy').addEventListener('change', () => { setInfill(); save(); });
   $('#tFloor').addEventListener('change', e => { REF.floorL.visible = e.target.checked; invalidate(); save(); });
@@ -1459,7 +1559,7 @@ async function boot() {
   M.bark.map = makeBark(); M.leaf.map = makeLeaves(false); M.hedge.map = makeLeaves(true);
   M.screen.alphaMap = makeLattice(); M.drain.map = makeGrate(); M.copper.map = makeCoil();
   M.ivy.map = makeIvyLeaf(); M.flower.map = makeFlower(); M.pool.map = makeGlow('rgba(255,200,140,.55)'); M.wash.map = makeWash();
-  restore(); syncRoofOptions(); setInlay();
+  restore(); setLayout(+$('#dia').value, +$('#ratio').value); layoutRoute(); syncRoofOptions(); setInlay();
   applyPalette($('#palette').value);
   setLoad(35, 'Turning the arcades…'); await frame();
   setupSky(); buildBase(); buildSite(); buildMonument();
@@ -1470,7 +1570,7 @@ async function boot() {
   peopleGroup.visible = $('#tPeople').checked; plazaTrees.visible = $('#tTrees').checked; gtao.enabled = $('#tAO').checked;
   if (innerWidth < 1100) setSheet(false); else sheetOffset();
   offCur = offTarget; applyOffset(); camera.updateProjectionMatrix();
-  window.__lab = { M, makeInlay, renderer, scene, camera, controls, goView, sunLight, REF: () => REF, ROUTE, walkCurves, INSIDE, RO, RI, RC, CIRC, Q };
+  window.__lab = { M, makeInlay, renderer, scene, camera, controls, goView, sunLight, REF: () => REF, walkCurves, get ROUTE() { return ROUTE; }, get INSIDE() { return INSIDE; }, get RO() { return RO; }, get RI() { return RI; }, get RC() { return RC; }, get CIRC() { return CIRC; }, get Q() { return Q; }, get H() { return H; }, domeFit };
   updateSun(); refreshEnv();
   const h = location.hash.slice(1); goView(VIEWS[h] || h === 'walk' ? h : 'aerial', true);
   renderer.shadowMap.needsUpdate = true;
