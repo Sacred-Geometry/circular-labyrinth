@@ -280,6 +280,28 @@ a{color:var(--bronze)}
       <label class="tog"><input type="checkbox" id="tIvy" checked>Ivy and flowers</label>
       <label class="tog"><input type="checkbox" id="tFloor" checked>Floor lights</label>
     </div>
+    <h2>Torches and night</h2>
+    <label class="field"><span>Torch style</span>
+      <select id="torchStyle">
+        <option value="sconce">Wall sconce</option>
+        <option value="brazier">Standing brazier</option>
+        <option value="lantern">Lantern</option>
+      </select></label>
+    <label class="field"><span>Flame color</span>
+      <select id="flameColor">
+        <option value="warm">Warm, wood fire</option>
+        <option value="blue">Gas blue</option>
+      </select></label>
+    <label class="field"><span>Torches per circuit</span>
+      <select id="torchCount">
+        <option value="lite">13 · 8 · 5 · 3</option>
+        <option value="std" selected>21 · 13 · 8 · 5</option>
+        <option value="full">34 · 21 · 13 · 8</option>
+      </select></label>
+    <div class="checks"><label class="tog"><input type="checkbox" id="tSeq" checked>Light them in turn at dusk</label></div>
+    <label class="field"><span>Night glow</span><input type="range" id="glow" min="0" max="100" step="5" value="50" aria-label="Night glow"></label>
+    <button id="duskPlay">Play the dusk program</button>
+    <p class="note">Outer circuit first, then inward, each torch at its own moment as the light falls. Night glow sets the bloom on the flames and the Tesla coil; 0 turns it off. The sun time and season below the dock set the dusk.</p>
     <button id="notesBtn">Copy design notes</button>
     <p class="fine">Copies the current settings as text, ready to paste into chat with your notes.</p>
   </section>
@@ -870,9 +892,9 @@ function latheUV(points, seg, uScale, rows) {
 
 // ---------- materials ----------
 const flameMat = () => new THREE.ShaderMaterial({
-  uniforms: { uTime: { value: 0 }, uBright: { value: 1.2 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-  vertexShader: 'varying vec2 vUv; varying vec2 vW; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }',
-  fragmentShader: `uniform float uTime; uniform float uBright; varying vec2 vUv; varying vec2 vW;
+  uniforms: { uTime: { value: 0 }, uBright: { value: 1.2 }, uNight: { value: 1 }, uBlue: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  vertexShader: 'attribute float aThr; varying float vThr; varying vec2 vUv; varying vec2 vW; void main(){ vThr = aThr; vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: `uniform float uTime; uniform float uBright; uniform float uNight; uniform float uBlue; varying float vThr; varying vec2 vUv; varying vec2 vW;
     float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
     void main(){ float o = dot(vW, vec2(0.37, 0.71)); float t = uTime + o;
@@ -880,8 +902,9 @@ const flameMat = () => new THREE.ShaderMaterial({
       float x = abs(vUv.x - 0.5) * 2.0, hgt = vUv.y;
       float wdt = max(0.04, (1.0 - hgt) * (0.55 + q * 0.55));
       float s = (1.0 - smoothstep(0.0, 1.0, x / wdt)) * smoothstep(0.0, 0.1, hgt) * (1.0 - smoothstep(0.45 + q * 0.4, 1.0, hgt));
-      vec3 c = mix(vec3(1.0, 0.32, 0.04), vec3(1.0, 0.86, 0.5), smoothstep(0.25, 0.95, s));
-      gl_FragColor = vec4(c * s * uBright, s); }`
+      vec3 c = mix(mix(vec3(1.0, 0.32, 0.04), vec3(1.0, 0.86, 0.5), smoothstep(0.25, 0.95, s)), mix(vec3(0.04, 0.26, 1.0), vec3(0.72, 0.92, 1.0), smoothstep(0.25, 0.95, s)), uBlue);
+      float on = smoothstep(vThr, vThr + 0.1, uNight);
+      gl_FragColor = vec4(c * s * uBright * on, s * on); }`
 });
 const M = {
   stone: new THREE.MeshStandardMaterial({ roughness: 0.86, bumpScale: 1.6 }),
@@ -1102,7 +1125,7 @@ function buildCenter(grp0, d) {
     cyl(S, 0.78, 0.95, SILL, y0); cyl(S, 1.15, 1.0, 0.3, y0 + SILL);
     const bowl = new THREE.Mesh(new THREE.LatheGeometry([new V2(0.5, 0), new V2(1.2, 0.25), new V2(1.62, 0.75), new V2(1.7, 0.85)], 48), M.metal); bowl.position.y = y0 + SILL + 0.3; bowl.castShadow = true; grp.add(bowl);
     const F = []; for (let i = 0; i < 3; i++) { const p = new THREE.PlaneGeometry(2.6, 4.4); p.translate(0, 2.2, 0); p.rotateY(i * Math.PI / 3); F.push(p); }
-    const fm = new THREE.Mesh(mergeGeometries(F), M.flameBig); fm.position.y = y0 + SILL + 0.7; fm.renderOrder = 3; grp.add(fm);
+    const fg = mergeGeometries(F); fg.setAttribute('aThr', new THREE.Float32BufferAttribute(new Float32Array(fg.attributes.position.count), 1)); const fm = new THREE.Mesh(fg, M.flameBig); fm.position.y = y0 + SILL + 0.7; fm.renderOrder = 3; grp.add(fm);
     light = new THREE.PointLight('#ff9a4a', 0, 60, 1.6); light.position.y = y0 + SILL + 2.4; grp.add(light);
     top = y0 + SILL + 5;
   } else if (d.center === 'tesla') {
@@ -1123,8 +1146,10 @@ function buildCenter(grp0, d) {
   addMesh(grp, S, M.stone); addMesh(grp, A, M.accent); addMesh(grp, K, M.dark);
   return { top: WY + (top - WY) * cs, light };
 }
+const TORCH_COUNTS = { lite: [13, 8, 5, 3], std: [21, 13, 8, 5], full: [34, 21, 13, 8] };
 function buildTorches(grp, rings) {
-  const B = [], F = [], spots = [], counts = [21, 13, 8, 5];
+  const B = [], F = [], style = $('#torchStyle').value, counts = TORCH_COUNTS[$('#torchCount').value] || TORCH_COUNTS.std, T = [];
+  const cyl = (rt, rb, hh, x, y, z, seg = 14) => { const g = new THREE.CylinderGeometry(rt, rb, hh, seg); g.translate(x, y, z); fixCylUV(g); B.push(g); };
   rings.forEach((rg, k) => {
     const h = H[k], lowWall = h <= 6, r = lowWall ? RM[k] : RI[k] - 0.55, y = lowWall ? WY + h + 0.35 : WY + Math.min(h - 1.6, 6.2);
     const used = new Set();
@@ -1132,18 +1157,47 @@ function buildTorches(grp, rings) {
       let a = 90 + i * 360 / counts[k]; while (a < rg.s0) a += 360; while (a > rg.s0 + 360) a -= 360;
       if (rg.open && rg.piers.length) { let best = rg.piers[0]; for (const p of rg.piers) if (Math.abs(p - a) < Math.abs(best - a)) best = p; a = best; }
       if (a < rg.s0 + 2 || a > rg.s1 - 2 || used.has(a.toFixed(2))) continue; used.add(a.toFixed(2));
-      const c = Math.cos(a * DEG), s = -Math.sin(a * DEG), x = r * c, z = r * s;
-      if (lowWall) { const g = new THREE.CylinderGeometry(0.42, 0.24, 0.35, 14); g.translate(x, y - 0.18, z); fixCylUV(g); B.push(g); }
-      else { boxSeg(B, RI[k] * c, RI[k] * s, x, z, 0.14, y - 0.55, y - 0.4); const g = new THREE.CylinderGeometry(0.4, 0.2, 0.34, 14); g.translate(x, y - 0.17, z); fixCylUV(g); B.push(g); }
-      for (let j = 0; j < 2; j++) { const p = new THREE.PlaneGeometry(0.85, 1.5); p.translate(0, 0.75, 0); p.rotateY(j * Math.PI / 2 + a * DEG); p.translate(x, y - 0.05, z); F.push(p); }
-      spots.push(new V3(x, y + 0.9, z));
+      T.push({ a, k, h, lowWall, r, y });
     }
+  });
+  // the dusk program: outer circuit first, then inward, each torch lit a little after the one before (night 0.12 to 0.82)
+  const spots = [];
+  T.forEach((t, n) => {
+    const { a, k, lowWall, r, y } = t, thr = 0.12 + 0.7 * n / Math.max(1, T.length - 1), c = Math.cos(a * DEG), s = -Math.sin(a * DEG), x = r * c, z = r * s;
+    let fy, fw = 0.85, fh = 1.5, ly;
+    if (style === 'brazier') {
+      const yb = lowWall ? WY + t.h : WY, ph = lowWall ? 1.6 : 3.2;
+      cyl(0.32, 0.36, 0.15, x, yb + 0.075, z); cyl(0.1, 0.17, ph, x, yb + ph / 2, z, 10); cyl(0.52, 0.22, 0.32, x, yb + ph + 0.16, z, 16);
+      fy = yb + ph + 0.28; fw = 1.0; fh = 1.75; ly = fy + 0.9;
+    } else if (style === 'lantern') {
+      let yl;
+      if (lowWall) { yl = WY + t.h + 0.9; cyl(0.07, 0.13, 0.9, x, WY + t.h + 0.45, z, 10); }
+      else { yl = y - 0.4; boxSeg(B, RI[k] * c, RI[k] * s, x, z, 0.14, y - 0.55, y - 0.4); }
+      cyl(0.26, 0.2, 0.08, x, yl + 0.04, z, 12); cyl(0.05, 0.34, 0.2, x, yl + 0.98, z, 12);
+      for (const [ox, oz] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) cyl(0.03, 0.03, 0.8, x + ox, yl + 0.48, z + oz, 6);
+      fy = yl + 0.1; fw = 0.5; fh = 0.95; ly = yl + 0.5;
+    } else {
+      if (lowWall) cyl(0.24, 0.42, 0.35, x, y - 0.18, z);
+      else { boxSeg(B, RI[k] * c, RI[k] * s, x, z, 0.14, y - 0.55, y - 0.4); cyl(0.2, 0.4, 0.34, x, y - 0.17, z); }
+      fy = y - 0.05; ly = y + 0.9;
+    }
+    for (let j = 0; j < 2; j++) { const p = new THREE.PlaneGeometry(fw, fh); p.translate(0, fh / 2, 0); p.rotateY(j * Math.PI / 2 + a * DEG); p.translate(x, fy, z); p.setAttribute('aThr', new THREE.Float32BufferAttribute(new Float32Array(4).fill(thr), 1)); F.push(p); }
+    spots.push({ v: new V3(x, ly, z), thr });
   });
   addMesh(grp, B, M.metal);
   if (F.length) { const fm = new THREE.Mesh(mergeGeometries(F), M.flame); fm.renderOrder = 3; grp.add(fm); F.forEach(g => g.dispose()); }
   const lights = [];
-  for (let i = 0; i < 6 && spots.length; i++) { const l = new THREE.PointLight('#ffa257', 0, 34, 1.7); l.position.copy(spots[Math.floor(i * spots.length / 6)]); grp.add(l); lights.push(l); }
+  for (let i = 0; i < 6 && spots.length; i++) { const sp = spots[Math.floor(i * spots.length / 6)], l = new THREE.PointLight('#ffa257', 0, 34, 1.7); l.position.copy(sp.v); l.userData.thr = sp.thr; grp.add(l); lights.push(l); }
   return lights;
+}
+function rebuildTorches() {
+  const g = REF.torches; g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); g.clear();
+  REF.torchLights = buildTorches(g, REF.rings2);
+  updateSun(); updateSpecs(D(), REF.dome); save();
+}
+function torchSpec() {
+  const c = TORCH_COUNTS[$('#torchCount').value] || TORCH_COUNTS.std;
+  return { sconce: 'wall sconces', brazier: 'standing braziers', lantern: 'lanterns' }[$('#torchStyle').value] + ', ' + c.join(' · ') + ' per circuit (Fibonacci), ' + ($('#flameColor').value === 'blue' ? 'gas blue' : 'warm') + ' flame' + ($('#tSeq').checked ? ', lit in turn at dusk' : '');
 }
 function buildDrains(grp, rings, d) {
   const G = [];
@@ -1605,11 +1659,14 @@ function updateSun() {
   const lit = night > 0.35;
   (REF.ups || []).forEach(l => { l.visible = lit; l.intensity = 650 * night; });
   M.pool.opacity = 0.5 * smooth(0.25, 0.9, night); M.wash.opacity = 0.42 * smooth(0.25, 0.9, night);
-  (REF.torchLights || []).forEach(l => { l.visible = lit && $('#tTorches').checked; });
+  const seq = $('#tSeq').checked, blue = $('#flameColor').value === 'blue', glow = +$('#glow').value / 50, tOn = $('#tTorches').checked;
+  M.flame.uniforms.uNight.value = seq ? night : 1; M.flame.uniforms.uBlue.value = M.flameBig.uniforms.uBlue.value = blue ? 1 : 0;
+  (REF.torchLights || []).forEach(l => { l.visible = tOn && (seq ? night > 0.1 : lit); l.color.set(blue ? '#6aa6ff' : '#ffa257'); l.userData.on = seq ? smooth(l.userData.thr, l.userData.thr + 0.1, night) : 1; l.intensity = 260 * night * l.userData.on; });
+  if (REF.centerLight && $('#centerPiece').value === 'flame') REF.centerLight.color.set(blue ? '#6aa6ff' : '#ff9a4a');
   metalEnv = 1.3 * Math.max(day, 0.12);
   M.glass.emissiveIntensity = 3 * night; M.lampHead.emissiveIntensity = 3.2 * night;
-  M.flame.uniforms.uBright.value = 0.9 + 1.3 * night; M.flameBig.uniforms.uBright.value = 1.1 + 1.1 * night;
-  bloom.enabled = night > 0.05 || $('#centerPiece').value === 'tesla'; bloom.strength = Math.max(0.4 * night, $('#centerPiece').value === 'tesla' ? 0.35 : 0); bloom.threshold = 0.85;
+  M.flame.uniforms.uBright.value = 0.8 + 0.7 * night; M.flameBig.uniforms.uBright.value = 1.0 + 0.6 * night;
+  const tes = $('#centerPiece').value === 'tesla'; bloom.strength = Math.max(0.22 * night, tes ? 0.2 : 0) * glow; bloom.enabled = glow > 0 && (night > 0.05 || tes); bloom.radius = 0.4; bloom.threshold = 0.9;
   const h = Math.floor(hour), mm = Math.round((hour - h) * 60), ap = h >= 12 ? 'pm' : 'am', h12 = ((h + 11) % 12) + 1;
   $('#timeLbl').textContent = h12 + ':' + String(mm).padStart(2, '0') + ' ' + ap;
   $('#fineSun').textContent = 'Concept visualization for discussion. Not for construction. Sun study at ' + $('#lat').selectedOptions[0].textContent.split(' · ')[0] + ', solar time.';
@@ -1784,7 +1841,7 @@ function updateSpecs(d, dome) {
     ['Walk to center', '≈ ' + Math.round(INSIDE / 10) * 10 + ' ft from the doorway'], ['Round trip', '≈ ' + (Math.round(INSIDE * 2 / 10) * 10).toLocaleString() + ' ft'],
     ['Entrance', ftin(Q) + ' doorway facing ' + BEARING_NAMES[$('#bearing').value].toLowerCase() + ', first turn ' + ($('#mirror').value === '1' ? 'left' : 'right')],
     ['Plaza', 'Ø 144′' + (DIA === DIA0 ? ' = 89 × φ' : '')], ['Center inlay', d.inlay === 'image' ? 'your own image in a metal ring' : d.inlay === 'penta' ? 'pentagram and golden spiral' : (d.inlay === 'sun55' ? '55 and 89' : '34 and 55') + ' counter-rotating spirals'],
-    ['Stone, metal', $('#stone').selectedOptions[0].textContent.split(' · ')[0] + ', ' + $('#metal').selectedOptions[0].textContent.toLowerCase()], ['Coursing', COURSING[$('#pattern').value]], ['Center drains', '34 on the golden angle, 137.5°'], ['Water', waterSpec()]
+    ['Stone, metal', $('#stone').selectedOptions[0].textContent.split(' · ')[0] + ', ' + $('#metal').selectedOptions[0].textContent.toLowerCase()], ['Coursing', COURSING[$('#pattern').value]], ['Center drains', '34 on the golden angle, 137.5°'], ['Torches', d.torches ? torchSpec() : 'off'], ['Water', waterSpec()]
   ];
   $('#specs').innerHTML = specs.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
   $('#sizeLine').textContent = ftr(2 * R0) + ' × ' + ftr(2 * R0) + ' × ' + ftr(top);
@@ -1792,7 +1849,7 @@ function updateSpecs(d, dome) {
 }
 
 // ---------- UI ----------
-const KEYS = ['time', 'season', 'stone', 'metal', 'pattern', 'infill', 'dia', 'ratio', 'profile', 'roof', 'finish', 'centerPiece', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate'], CHECKS = ['tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tCascade'];
+const KEYS = ['time', 'season', 'stone', 'metal', 'pattern', 'infill', 'dia', 'ratio', 'profile', 'roof', 'finish', 'centerPiece', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tCascade'];
 // Before S10 one palette set both: bronze · travertine, silver · granite, gold · white marble, corten · concrete.
 const LEGACY_PALETTE = { bronze: ['travertine', 'bronze'], silver: ['granite', 'silver'], gold: ['marble', 'gold'], corten: ['concrete', 'steel'] };
 function save() { try { const o = {}; KEYS.forEach(k => o[k] = $('#' + k).value); CHECKS.forEach(k => o[k] = $('#' + k).checked); o.heights = H; localStorage.setItem('phiCircle2', JSON.stringify(o)); } catch (e) {} syncPreset(); }
@@ -1897,9 +1954,9 @@ function designNotes() {
 // A design is a flat JSON object (getConfig). Named presets are full designs; "My presets" live in localStorage; Copy/Paste JSON
 // moves a design between browsers and sites. Unknown or invalid keys are ignored, so a partial object is a valid design too.
 const CFG_APP = 'phi-circular-labyrinth', MYKEY = 'phiCircle2.presets', MY_MAX = 30;
-const CFG_SEL = ['roof', 'finish', 'centerPiece', 'inlay', 'infill', 'stone', 'metal', 'pattern', 'bearing', 'mirror', 'lat', 'season'];
-const CFG_CHK = { oculus: 'tOculus', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor', rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', cascade: 'tCascade' };
-const CFG_DEFAULT = { dia: DIA0, ratio: RATIO0, heights: PROFILES.evenInv, roof: 'grand', finish: 'glass', oculus: true, centerPiece: 'sphere', inlay: 'sun34', infill: 'open', stone: 'travertine', metal: 'bronze', pattern: 'ashlar', torches: true, drains: true, ivy: true, floor: true, rills: false, reflect: false, spouts: false, cascade: false, time: 14, season: '80' };
+const CFG_SEL = ['torchStyle', 'flameColor', 'torchCount', 'roof', 'finish', 'centerPiece', 'inlay', 'infill', 'stone', 'metal', 'pattern', 'bearing', 'mirror', 'lat', 'season'];
+const CFG_CHK = { seq: 'tSeq', oculus: 'tOculus', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor', rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', cascade: 'tCascade' };
+const CFG_DEFAULT = { torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, dia: DIA0, ratio: RATIO0, heights: PROFILES.evenInv, roof: 'grand', finish: 'glass', oculus: true, centerPiece: 'sphere', inlay: 'sun34', infill: 'open', stone: 'travertine', metal: 'bronze', pattern: 'ashlar', torches: true, drains: true, ivy: true, floor: true, rills: false, reflect: false, spouts: false, cascade: false, time: 14, season: '80' };
 const PRESETS = {
   classic: { label: 'Classic pyramid', note: 'Fibonacci pyramid walls, 5′ · 8′ · 13′ · 21′, under a ribbed stone center dome. Bronze and travertine, open arcades.',
     cfg: { heights: PROFILES.pyramid, roof: 'center', finish: 'stone' } },
@@ -2074,6 +2131,17 @@ function bindUI() {
   $('#tIvy').addEventListener('change', () => { setInfill(); save(); });
   $('#tFloor').addEventListener('change', e => { REF.floorL.visible = e.target.checked; invalidate(); save(); });
   $('#tTorches').addEventListener('change', e => { REF.torches.visible = e.target.checked; updateSun(); save(); });
+  for (const id of ['torchStyle', 'torchCount']) $('#' + id).addEventListener('change', rebuildTorches);
+  for (const id of ['flameColor', 'tSeq']) $('#' + id).addEventListener('change', () => { updateSun(); updateSpecs(D(), REF.dome); save(); });
+  $('#glow').addEventListener('input', () => { updateSun(); save(); });
+  let duskT = 0;
+  $('#duskPlay').addEventListener('click', () => {
+    cancelAnimationFrame(duskT); $('#tSeq').checked = true; $('#tTorches').checked = true; REF.torches.visible = true;
+    const t0 = performance.now(), from = 16, to = 21.5, dur = reduced ? 1 : 12000;
+    const tick = () => { const k = Math.min(1, (performance.now() - t0) / dur); $('#time').value = Math.round((from + (to - from) * k) * 4) / 4; updateSun(); if (k < 1) duskT = requestAnimationFrame(tick); else save(); };
+    tick();
+  });
+  $('#time').addEventListener('pointerdown', () => cancelAnimationFrame(duskT));
   $('#tDrains').addEventListener('change', e => { REF.drains.visible = e.target.checked || rainOn; invalidate(); save(); });
   for (const k of Object.keys(WATER)) $('#' + WATER[k]).addEventListener('change', () => { buildWater(); updateSpecs(D(), REF.dome); drawPlan(D(), REF.dome); if (rainOn) buildRain(D(), REF.dome); save(); });
   $('#rainRate').addEventListener('change', () => { if (rainOn) buildRain(D(), REF.dome); save(); });
@@ -2125,7 +2193,7 @@ function loop() {
     for (const f of anims) f(dt, elapsed);
     M.flame.uniforms.uTime.value = elapsed; M.flameBig.uniforms.uTime.value = elapsed;
     const fl = 0.8 + 0.2 * Math.sin(elapsed * 17) * Math.sin(elapsed * 5.3);
-    (REF.torchLights || []).forEach((l, i) => { l.intensity = 260 * night * (0.85 + 0.15 * Math.sin(elapsed * (11 + i) + i)); });
+    (REF.torchLights || []).forEach((l, i) => { l.intensity = 260 * night * (l.userData.on ?? 1) * (0.85 + 0.15 * Math.sin(elapsed * (11 + i) + i)); });
     if (REF.centerLight) { const tes = $('#centerPiece').value === 'tesla'; REF.centerLight.intensity = (tes ? 55 * (REF.centerLight.userData.flick || 1) : 240 * fl) * (0.3 + night); }
     moving = true;
   }
