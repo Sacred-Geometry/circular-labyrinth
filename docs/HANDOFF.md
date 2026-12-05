@@ -8,10 +8,9 @@ Updated 5 Dec 2026, after S13. Phase 3 (Elements and decoration) continues.
 ## This session (S13)
 - **Wind** section in Design: `#windDir` (8 compass points, wind *from*, default SW), `#windStr` (calm, light, fresh, strong, gale; default light), `#tBanners`, `#tChimes`. All four are in the design JSON (`windDir`, `windStr`, `banners`, `chimes`, still `v: 2`).
 - `setWind()` (called from `setBearing()`) turns the fixed compass into the monument's frame and sets the shared uniforms `WU`. `windTick(dt, t)` runs in `loop()`: it adds gusts, advances the cloth phase, spins the sculpture and turns its vane. Calm stops all motion, so the page idles.
-- `buildBanners()`: 13 banners (φ² × φ⁴ ft) hung from the outer cornice over the piers, bent in the vertex shader (`M.banner`). They are hidden when ring 0's stone is hidden (hedge, colonnade).
+- `buildBanners()`: 13 banners (φ² × φ⁴ ft) on the outer cornice over the piers, bent in the vertex shader (`M.banner`); hidden with hedge or colonnade walls. Banners and chimes cast no shadows.
 - `buildChimes()`: one chime per open arcade bay (66 at the default), five bars in φ^(−½) steps, shader sway (`M.chime`, follows the metal choice). Shown only with Open arcades.
 - Center piece `kinetic`: 13′ mast, rotors of 8 · 5 · 3 arms at 3′ · 5′ · 8′, vane at the top. `buildCenter()` now returns `rotors` and `vane`; `ringWall()` also returns `openings`, `tiers`, `hw`.
-- Banners and chimes cast no shadows (the shadow map is static and would not follow the shader bend).
 
 ## Known problems
 - Wind chimes make no sound, and the banner cloth is a shader bend, not a simulation.
@@ -24,4 +23,4 @@ Updated 5 Dec 2026, after S13. Phase 3 (Elements and decoration) continues.
 - Not yet ported to square-labyrinth: S7 controls, the S8 mirror, the S9 presets, JSON and PNG, the S10 materials and the S11 water and the S12 torch controls and the S13 wind elements (`buildWater`, `setRain`, `buildRain`, `holeSpots`, `buildTorches`, `rebuildTorches`, `setWind`, `windTick`, `buildBanners`, `buildChimes`).
 
 ## Next
-Next unticked step in `docs/BUILD-PLAN.md`.
+S14 (Sonnet · medium): Tesla coils and plasma devices on the rings.
