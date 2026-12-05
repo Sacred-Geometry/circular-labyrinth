@@ -2556,11 +2556,13 @@ function setInlay() {
   if ($('#inlay').value === 'image' && !IMG) $('#inlay').value = 'sun34';
   const mode = $('#inlay').value, inl = makeInlay(mode, METALS[$('#metal').value].ink);
   if (M.inlay.map) { M.inlay.map.dispose(); M.inlay.metalnessMap.dispose(); }
-  M.inlay.map = inl.map; M.inlay.metalnessMap = inl.metal; M.inlay.metalness = 1; M.inlay.roughness = mode === 'image' ? 0.55 : 0.22; M.inlay.needsUpdate = true; syncImgUi(); setArt();
+  M.inlay.map = inl.map; M.inlay.metalnessMap = inl.metal; if (mode === 'image') { unmirror(inl.map); unmirror(inl.metal); } M.inlay.metalness = 1; M.inlay.roughness = mode === 'image' ? 0.55 : 0.22; M.inlay.needsUpdate = true; syncImgUi(); setArt();
 }
 // the plaque and the banners take the metal's ink, the picture and the inscription
+// the Mirror setting flips the whole world, which would print text and pictures backwards: turn them back
+function unmirror(t) { const f = $('#mirror').value === '1'; t.wrapS = THREE.RepeatWrapping; t.repeat.x = f ? -1 : 1; t.offset.x = f ? 1 : 0; return t; }
 function setArt() {
-  const swap = (m, t) => { const first = !m.map; if (m.map) m.map.dispose(); m.map = t; if (first) m.needsUpdate = true; };
+  const swap = (m, t) => { const first = !m.map; if (m.map) m.map.dispose(); m.map = unmirror(t); if (first) m.needsUpdate = true; };
   swap(M.plaque, plaqueTexture(METALS[$('#metal').value].ink, $('#plaqueText').value.trim()));
   swap(M.banner, bannerTexture($('#tBannerImg').checked ? IMG_SRC : null));
   invalidate();
@@ -2621,7 +2623,7 @@ function setInfill() {
   if (REF.cascade) REF.cascade.visible = REF.rings[0].stone.visible;
   renderer.shadowMap.needsUpdate = true; invalidate();
 }
-function setMirror() { world.scale.x = $('#mirror').value === '1' ? -1 : 1; world.updateMatrixWorld(); }
+function setMirror() { world.scale.x = $('#mirror').value === '1' ? -1 : 1; world.updateMatrixWorld(); if (M.inlay.map) { setInlay(); invalidate(); } }
 function setBearing() { setMirror(); world.rotation.y = Math.PI - (+$('#bearing').value) * DEG; world.updateMatrixWorld(); setWind(); if (!walk && current !== 'plan') goView(current); drawPlan(D(), REF.dome); updateSpecs(D(), REF.dome); renderer.shadowMap.needsUpdate = true; invalidate(); }
 function setSheet(open) { $('#sheet').classList.toggle('off', !open); $('#sheetBtn').setAttribute('aria-expanded', String(open)); sheetOffset(); }
 function setTab(t) { const dz = t === 'design'; $('#tabDesign').setAttribute('aria-selected', String(dz)); $('#tabPlan').setAttribute('aria-selected', String(!dz)); $('#paneDesign').hidden = !dz; $('#panePlan').hidden = dz; }
