@@ -18,7 +18,7 @@ Mirrors the public steps in the owner's ledger. One step is one session and one 
 - [x] S9 Presets and saved designs, like the Yin Yang Generator (Sonnet · high)
 
 ## Phase 3 · Elements and decoration
-- [ ] S10 Stone, metal and pattern library (Sonnet · high)
+- [x] S10 Stone, metal and pattern library (Sonnet · high)
 - [ ] S11 Water features and drainage (Sonnet · high)
 - [ ] S12 Torches, braziers and a night program (Sonnet · medium)
 - [ ] S13 Wind elements (Sonnet · medium)
