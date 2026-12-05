@@ -200,6 +200,7 @@ a{color:var(--bronze)}
         <option value="fountain">Fountain</option>
         <option value="flame">Eternal flame</option>
         <option value="tesla">Tesla coil</option>
+        <option value="kinetic">Kinetic wind sculpture, 13′</option>
         <option value="none">Open floor, inlay only</option>
       </select></label>
     <label class="field"><span>Center floor inlay</span>
@@ -273,6 +274,25 @@ a{color:var(--bronze)}
       <label class="tog"><input type="checkbox" id="tCascade">Cascade down the drum</label>
     </div>
     <p class="note">Two rills, eight spouts into the slot drains, thirteen drum scuppers. Press <b>Rain</b> in the dock to follow the water.</p>
+    <h2>Wind</h2>
+    <label class="field"><span>Wind from</span>
+      <select id="windDir">
+        <option value="n">North</option><option value="ne">Northeast</option><option value="e">East</option><option value="se">Southeast</option>
+        <option value="s">South</option><option value="sw" selected>Southwest</option><option value="w">West</option><option value="nw">Northwest</option>
+      </select></label>
+    <label class="field"><span>Strength</span>
+      <select id="windStr">
+        <option value="calm">Calm</option>
+        <option value="light" selected>Light breeze</option>
+        <option value="fresh">Fresh breeze</option>
+        <option value="strong">Strong wind</option>
+        <option value="gale">Gale</option>
+      </select></label>
+    <div class="checks">
+      <label class="tog"><input type="checkbox" id="tBanners" checked>Banners on the drum</label>
+      <label class="tog"><input type="checkbox" id="tChimes" checked>Wind chimes in the arcades</label>
+    </div>
+    <p class="note">Thirteen banners hang from the cornice, a chime in every open arcade bay, and the kinetic center piece turns its three rotors and points its vane into the wind. The compass is fixed, so turning the entrance changes how the wind meets the walls. Calm hangs them still.</p>
     <h2>Features</h2>
     <div class="checks">
       <label class="tog"><input type="checkbox" id="tTorches" checked>Torches</label>
@@ -961,13 +981,122 @@ function applyStone() {
 }
 function applyMetal() {
   const P = METALS[$('#metal').value];
-  for (const k of ['metal', 'accent', 'screen']) {
-    const src = k === 'screen' ? P.metal : P[k], m = M[k];
+  for (const k of ['metal', 'accent', 'screen', 'chime']) {
+    const src = k === 'screen' || k === 'chime' ? P.metal : P[k], m = M[k];
     m.color.set(src.color); m.metalness = src.metalness; m.roughness = src.roughness; m.map = METAL_VAR; m.roughnessMap = METAL_VAR; m.needsUpdate = true;
   }
   renderer.shadowMap.needsUpdate = true; invalidate();
 }
 const applyMaterials = () => { applyStone(); applyMetal(); };
+
+// ---------- wind ----------
+// Banners and chimes bend in the vertex shader, driven by one shared set of uniforms; the kinetic sculpture turns in windTick().
+const WIND_FROM = { n: 0, ne: 45, e: 90, se: 135, s: 180, sw: 225, w: 270, nw: 315 }, WIND_STR = { calm: 0, light: 0.25, fresh: 0.5, strong: 0.75, gale: 1 };
+const WU = { uT: { value: 0 }, uS: { value: 0 }, uW: { value: new THREE.Vector2(0, 1) } };
+let windBase = 0.25, windFrom = new THREE.Vector2(0, -1), vaneYaw = null;
+function setWind() {   // the compass is fixed; the monument turns with the Entrance setting, so the wind is read in its own frame
+  windBase = WIND_STR[$('#windStr').value] ?? 0.25;
+  const to = ((WIND_FROM[$('#windDir').value] ?? 225) + 180) * DEG;
+  const v = new V3(Math.sin(to), 0, -Math.cos(to)).transformDirection(new THREE.Matrix4().copy(world.matrixWorld).invert());
+  WU.uW.value.set(v.x, v.z).normalize(); windFrom.set(-v.x, -v.z).normalize(); WU.uS.value = windBase; invalidate();
+}
+function windTick(dt, t) {   // returns true while something moves
+  const a = REF.rotors || [], vane = REF.vane;
+  const gust = windBase * (0.82 + 0.18 * Math.sin(t * 0.7) * Math.sin(t * 0.23 + 1));
+  WU.uS.value = gust; let moving = false;
+  if (windBase > 0 && (REF.banners || REF.chimes || a.length)) { WU.uT.value += dt * (1.2 + 3.5 * gust); moving = true; }
+  for (const r of a) if (gust > 0) r.g.rotation.y += dt * r.k * gust * 6;
+  if (vane) {
+    const want = Math.atan2(-windFrom.y, windFrom.x);
+    if (vaneYaw === null) vaneYaw = want;
+    let d = want - vaneYaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+    if (Math.abs(d) > 0.002) { vaneYaw += d * Math.min(1, dt * 2.2) + (windBase > 0 ? Math.sin(t * 1.9) * 0.0015 * windBase : 0); moving = true; } else if (windBase > 0) { vaneYaw += Math.sin(t * 1.9) * 0.0015 * windBase; moving = true; }
+    vane.rotation.y = vaneYaw;
+  }
+  return moving;
+}
+function windShader(m, attrs, body) {
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, WU);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT; uniform float uS; uniform vec2 uW;\n' + attrs)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + body);
+  };
+  m.customProgramCacheKey = () => 'wind' + body.length;
+  return m;
+}
+function bannerTexture() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#8c2430'; g.fillRect(0, 0, 128, 256);
+  g.strokeStyle = '#e0b95c'; g.lineWidth = 6; g.strokeRect(8, 8, 112, 240);
+  g.lineWidth = 2; g.strokeRect(17, 17, 94, 222);
+  g.fillStyle = '#e0b95c'; g.fillRect(8, 214, 112, 12);   // hem
+  g.font = 'italic 84px Georgia, "Times New Roman", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('φ', 64, 112);
+  g.beginPath(); g.arc(64, 176, 12, 0, 7); g.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+M.banner = windShader(new THREE.MeshStandardMaterial({ map: bannerTexture(), roughness: 0.9, side: THREE.DoubleSide }),
+  'attribute vec2 aOut; attribute float aPh;',
+  `float fr = 1.0 - uv.y, f2 = fr * fr;
+  vec2 dw = uW * uS; float push = dot(dw, aOut); vec2 along = dw - aOut * push;
+  float ph = uT - fr * 4.0 + aPh;
+  float lift = max(push, 0.0) * 3.2 + (0.5 + 0.5 * sin(ph)) * uS * (0.3 + uS) * 0.9;
+  vec2 sd = along * 2.4 + vec2(-aOut.y, aOut.x) * sin(ph * 0.7 + 1.3) * uS * 0.5 * fr;
+  transformed.xz += (aOut * lift + sd) * f2;
+  transformed.y += (lift * lift + dot(sd, sd)) * 0.05 * f2;`);
+M.chime = windShader(new THREE.MeshStandardMaterial({}),
+  'attribute float aPiv; attribute float aPh; attribute float aBar;',
+  `float arm = max(aPiv - transformed.y, 0.0);
+  vec2 sw = vec2(cos(aPh), sin(aPh));
+  vec2 tl = uW * uS * 0.3 + sw * sin(uT * 1.3 + aPh * 5.0) * uS * 0.12 + vec2(-sw.y, sw.x) * sin(uT * 2.1 + aBar * 2.4) * uS * 0.07 * (1.0 + aBar * 0.3);
+  transformed.xz += tl * arm;`);
+// thirteen banners on the cornice of the outer ring, φ² wide and φ⁴ long, hung from a bronze rod over the piers
+function buildBanners(grp, rg) {
+  const L = Math.min(PHI4, H[0] - CORN - 1.2), w = PHI2;
+  if (L < 3.2) return 0;
+  const R = [], G = [], rb = RO[0] + 0.25 * SC + 0.3, yTop = rg.yT - CORN - 0.15, used = new Set(), n = 13;
+  for (let i = 0; i < n; i++) {
+    let a = 90 + i * 360 / n;
+    if (rg.open && rg.piers.length) { let best = 1e9; for (const p of rg.piers) { const dd = Math.abs(((p - a + 540) % 360) - 180); if (dd < best) { best = dd; var pa = p; } } if (best < 360 / n / 2) a = pa; }
+    const key = Math.round(a * 10) % 3600; if (used.has(key)) continue; used.add(key);
+    const c = Math.cos(a * DEG), s = -Math.sin(a * DEG), x = rb * c, z = rb * s; if (inGate(x, z)) continue;
+    const g = new THREE.PlaneGeometry(w, L, 3, 12); g.translate(0, -L / 2, 0); g.rotateY(Math.atan2(c, s)); g.translate(x, yTop, z);
+    const m = g.attributes.position.count;
+    g.setAttribute('aOut', new THREE.BufferAttribute(new Float32Array(Array.from({ length: m * 2 }, (_, j) => j % 2 ? s : c)), 2));
+    g.setAttribute('aPh', new THREE.BufferAttribute(new Float32Array(m).fill(i * 2.39996), 1)); G.push(g);
+    const tx = -s, tz = c;   // tangent
+    rod(R, new V3(x - tx * (w / 2 + 0.2), yTop + 0.05, z - tz * (w / 2 + 0.2)), new V3(x + tx * (w / 2 + 0.2), yTop + 0.05, z + tz * (w / 2 + 0.2)), 0.1);
+  }
+  if (!G.length) return 0;
+  const me = new THREE.Mesh(mergeGeometries(G, false), M.banner); me.frustumCulled = false; grp.add(me); G.forEach(g => g.dispose());
+  addMesh(grp, R, M.metal, false); return G.length;
+}
+// a chime in every open arcade bay, hung from the crown of the lowest arch: five bars in φ^(−½) steps, a cord and a sail
+function buildChimes(grp, rings) {
+  const G = []; let count = 0;
+  rings.forEach((rg, k) => {
+    if (!rg.open || !rg.tiers.length) return;
+    const t0 = rg.tiers[0], yc = t0.ys + t0.rise, rm = RM[k], hang = yc - t0.yb;
+    const Lt = Math.min(PHI3, hang - 0.9); if (Lt < 1.1) return;
+    for (const [a0, b0] of rg.openings) {
+      const c = (a0 + b0) / 2 * DEG, x = rm * Math.cos(c), z = -rm * Math.sin(c), rc = Math.min(0.42, rg.hw * 0.3), top = yc - 0.05, ph = count * 2.39996, cord = Lt * 0.2;
+      const add = (g, bar) => { g.translate(x, 0, z); fixCylUV(g); const m = g.attributes.position.count; g.setAttribute('aPiv', new THREE.BufferAttribute(new Float32Array(m).fill(top), 1)); g.setAttribute('aPh', new THREE.BufferAttribute(new Float32Array(m).fill(ph), 1)); g.setAttribute('aBar', new THREE.BufferAttribute(new Float32Array(m).fill(bar), 1)); G.push(g); };
+      const cyl = (r0, r1, h, yb, ox = 0, oz = 0, seg = 8) => { const g = new THREE.CylinderGeometry(r0, r1, h, seg); g.translate(ox, yb + h / 2, oz); return g; };
+      add(cyl(rc * 0.9, rc, 0.08, top - 0.08), 0); add(cyl(0.025, 0.025, cord, top - 0.08 - cord, 0, 0, 5), 0);
+      for (let i = 0; i < 5; i++) { const q = i * 2 * Math.PI / 5, len = (Lt - cord) * PHI ** (-i / 2) * 0.92; add(cyl(0.035, 0.035, len, top - 0.08 - cord - len, rc * 0.75 * Math.cos(q), rc * 0.75 * Math.sin(q), 6), i + 1); }
+      add(cyl(0.02, 0.02, Lt * 0.5, top - 0.08 - cord - Lt * 0.5, 0, 0, 5), 6); add(cyl(rc * 0.45, rc * 0.45, 0.02, top - 0.08 - cord - Lt * 0.5 - 0.02), 6);
+      count++;
+    }
+  });
+  if (!G.length) return 0;
+  const me = new THREE.Mesh(mergeGeometries(G, false), M.chime); me.frustumCulled = false; grp.add(me); G.forEach(g => g.dispose()); return count;
+}
+function windSpec(d) {
+  const name = id => $('#' + id).selectedOptions[0].textContent.toLowerCase(), li = [];
+  if ($('#tBanners').checked) li.push((REF.nBanners || 0) + ' banners on the drum, φ² × φ⁴ ft');
+  if ($('#tChimes').checked && $('#infill').value === 'open') li.push((REF.nChimes || 0) + ' chimes, five bars each in φ^(−½) steps');
+  if (d.center === 'kinetic') li.push('kinetic sculpture, rotors of 8 · 5 · 3 arms');
+  return (li.length ? li.join('; ') + '; ' : '') + 'wind from the ' + name('windDir') + ', ' + name('windStr');
+}
 
 // ---------- scene graph ----------
 const world = new THREE.Group(); scene.add(world);
@@ -1010,7 +1139,7 @@ function ringWall(k, h, Gs, Gh, Gscr, Gsol, bears) {
     annFull(Gs, cI, cO, 0, 360, yC, yT, { ends: false, bottom: true });
   } else annSeg(Gs, cI, cO, endAng(S, cO), endAng(E, cO, 1), endAng(S, cI), endAng(E, cI, 1), yC, yT, { bottom: true });
   annSeg(Gh, hI, hO, endAng(S, hO), endAng(E, hO, 1), endAng(S, hI), endAng(E, hI, 1), yF, WY + Math.min(h, 13));
-  return { piers, s0, s1, yT, open: openings.length > 0 };
+  return { piers, s0, s1, yT, open: openings.length > 0, openings, tiers, hw };
 }
 // blind arcade on one face of a spoke wall: a raised sheet with arched recesses, in the rings' tiers and golden bay proportions
 function faceArcade(list, xf, dir, z0, z1, hc) {
@@ -1086,14 +1215,14 @@ function buildRoof(grp, d) {
   }
   return { apex: WY + fit.apex, apexH: fit.apex, ocu: grand ? 2 * ro : 0, base: 2 * a, grand, lantern: !grand, a, ro, ys, hAt };
 }
-const PIECE_R = { sphere: 1.7, spiral: 3, fountain: 3.7, flame: 1.7, tesla: 1.95, none: 1 };   // plan radius of each center piece at full size
+const PIECE_R = { sphere: 1.7, spiral: 3, fountain: 3.7, flame: 1.7, tesla: 1.95, kinetic: 2.2, none: 1 };   // plan radius of each center piece at full size
 function buildCenter(grp0, d) {
   const y0 = WY, med = new THREE.Mesh(new THREE.CircleGeometry(RC - 0.35, 96).rotateX(-Math.PI / 2), M.inlay);
   med.position.y = WY + 0.004; med.receiveShadow = true; grp0.add(med);
   // a small chamber (a small diameter) scales the piece down to keep a walkway around it
   const cs = Math.min(1, (RC - 1.2) / PIECE_R[d.center]), grp = new THREE.Group(); grp.scale.setScalar(cs); grp.position.y = WY * (1 - cs); grp0.add(grp);
   const S = [], A = [], K = [];
-  let top = WY + 1, light = null;
+  let top = WY + 1, light = null, rotors = [], vane = null;
   const cyl = (list, r0, r1, h, yb, seg = 48) => { const g = new THREE.CylinderGeometry(r0, r1, h, seg); g.translate(0, yb + h / 2, 0); fixCylUV(g); list.push(g); };
   if (d.center === 'sphere') {
     cyl(S, 1.0, 1.236, SILL, y0); cyl(S, 1.4, 1.4, 0.3, y0 + SILL);
@@ -1142,9 +1271,29 @@ function buildCenter(grp0, d) {
       const k = 3 + (r() * 4 | 0); for (let i = 0; i < k; i++) { const q = r() * Math.PI * 2, c = Math.cos(q), s = Math.sin(q), p = new V3(c * 1.95, yt + (r() - 0.5) * 0.5, -s * 1.95), dir = new V3(c, (r() - 0.35) * 0.9, -s).normalize(); bolt(p, dir, 3 + r() * 4.5, 0); }
       ag.setDrawRange(0, n * 2); ag.attributes.position.needsUpdate = true; if (light) light.userData.flick = 0.55 + r() * 0.9; });
     top = yt + 1;
+  } else if (d.center === 'kinetic') {
+    // a 13′ mast: three rotors of 8 · 5 · 3 arms at 3′ · 5′ · 8′, turned against each other, and a vane at the top that points into the wind
+    cyl(S, 1.0, 1.236, SILL, y0); cyl(A, 0.1, 0.14, 12.6, y0 + SILL, 12);
+    [[3, 8, 2.0, 1], [5, 5, 1.236, -1.3], [8, 3, 0.764, 1.6]].forEach(([hgt, n, len, k], ti) => {
+      const g = new THREE.Group(); g.position.y = y0 + hgt; g.rotation.y = ti * 2.39996; grp.add(g);
+      const Ar = [], Pd = [];
+      for (let i = 0; i < n; i++) {
+        const q = i * 2 * Math.PI / n, c = Math.cos(q), s = -Math.sin(q);
+        rod(Ar, new V3(0, 0, 0), new V3(c * len, 0, s * len), 0.05);
+        const pg = new THREE.CylinderGeometry(len * 0.2, len * 0.2, 0.03, 20); pg.rotateZ(Math.PI / 2 - 0.6); pg.rotateY(q); pg.translate(c * len, 0, s * len); Pd.push(pg);
+      }
+      addMesh(g, Ar, M.metal, false); addMesh(g, Pd, M.accent, false); rotors.push({ g, k });
+    });
+    vane = new THREE.Group(); vane.position.y = y0 + 12.7; grp.add(vane);
+    const Vm = []; rod(Vm, new V3(-0.5, 0, 0), new V3(1.1, 0, 0), 0.06);
+    const head = new THREE.ConeGeometry(0.16, 0.5, 12); head.rotateZ(-Math.PI / 2); head.translate(1.35, 0, 0); Vm.push(head);
+    const fin = new THREE.BoxGeometry(0.7, 0.55, 0.025); fin.translate(-0.7, 0, 0); Vm.push(fin);
+    addMesh(vane, Vm, M.accent, false);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 14), M.accent); ball.position.y = y0 + 12.6 + 0.05; grp.add(ball);
+    top = y0 + 13.4;
   }
   addMesh(grp, S, M.stone); addMesh(grp, A, M.accent); addMesh(grp, K, M.dark);
-  return { top: WY + (top - WY) * cs, light };
+  return { top: WY + (top - WY) * cs, light, rotors, vane };
 }
 const TORCH_COUNTS = { lite: [13, 8, 5, 3], std: [21, 13, 8, 5], full: [34, 21, 13, 8] };
 function buildTorches(grp, rings) {
@@ -1469,6 +1618,8 @@ function buildMonument() {
   }
   const Gs = [], Gh = [], Gc = [], radS = new THREE.Group(), radH = new THREE.Group(), radC = new THREE.Group(); spokeWalls(Gs, Gh); spokeColonnade(Gc); addMesh(radS, Gs, M.stone); addMesh(radH, Gh, M.hedge); addMesh(radC, Gc, M.stone); monument.add(radS, radH, radC);
   const ivy = new THREE.Group(); monument.add(ivy); buildIvy(ivy, rings, bearK);
+  const banners = new THREE.Group(); monument.add(banners); const nBanners = buildBanners(banners, rings[0]);
+  const chimes = new THREE.Group(); monument.add(chimes); const nChimes = buildChimes(chimes, rings);
   const floorL = new THREE.Group(); monument.add(floorL); buildFloorLights(floorL, rings, bearK); floorL.visible = $('#tFloor').checked;
   const screen = new THREE.Group(), solid = new THREE.Group(); addMesh(screen, scr, M.screen); addMesh(solid, sol, M.stone); monument.add(screen, solid);
   const roof = new THREE.Group(); monument.add(roof); const dome = buildRoof(roof, d);
@@ -1479,7 +1630,7 @@ function buildMonument() {
   const ups = [], G = [];
   for (let i = 0; i < 8; i++) { const a = 22.5 + i * 45; if (a > 240 && a < 300) continue; const r = CIRC[2] - Math.min(3.4, P * 0.34), x = r * Math.cos(a * DEG), z = -r * Math.sin(a * DEG); boxW(G, x - 0.6, x + 0.6, WY - 0.01, WY + 0.05, z - 0.6, z + 0.6); const s = new THREE.SpotLight('#ffd7a1', 0, 90, 0.5, 0.7, 1.3); s.position.set(x, WY + 0.3, z); s.target.position.set(x * 0.45, WY + Math.max(...H) + 3, z * 0.45); s.visible = false; monument.add(s, s.target); ups.push(s); }
   addMesh(monument, G, M.glass, false);
-  REF = { rings: ringsRef, radS, radH, radC, ivy, floorL, screen, solid, roof, center, torches, drains, torchLights: tl, centerLight: cp.light, ups, dome, top: cp.top, rings2: rings };
+  REF = { banners: nBanners ? banners : null, chimes: nChimes ? chimes : null, nBanners, nChimes, rotors: cp.rotors, vane: cp.vane, rings: ringsRef, radS, radH, radC, ivy, floorL, screen, solid, roof, center, torches, drains, torchLights: tl, centerLight: cp.light, ups, dome, top: cp.top, rings2: rings };
   buildWater(); if (rainOn) buildRain(d, dome);
   buildLabels(d, dome, cp);
   setInfill(); updateSpecs(d, dome); drawPlan(d, dome);
@@ -1841,7 +1992,7 @@ function updateSpecs(d, dome) {
     ['Walk to center', '≈ ' + Math.round(INSIDE / 10) * 10 + ' ft from the doorway'], ['Round trip', '≈ ' + (Math.round(INSIDE * 2 / 10) * 10).toLocaleString() + ' ft'],
     ['Entrance', ftin(Q) + ' doorway facing ' + BEARING_NAMES[$('#bearing').value].toLowerCase() + ', first turn ' + ($('#mirror').value === '1' ? 'left' : 'right')],
     ['Plaza', 'Ø 144′' + (DIA === DIA0 ? ' = 89 × φ' : '')], ['Center inlay', d.inlay === 'image' ? 'your own image in a metal ring' : d.inlay === 'penta' ? 'pentagram and golden spiral' : (d.inlay === 'sun55' ? '55 and 89' : '34 and 55') + ' counter-rotating spirals'],
-    ['Stone, metal', $('#stone').selectedOptions[0].textContent.split(' · ')[0] + ', ' + $('#metal').selectedOptions[0].textContent.toLowerCase()], ['Coursing', COURSING[$('#pattern').value]], ['Center drains', '34 on the golden angle, 137.5°'], ['Torches', d.torches ? torchSpec() : 'off'], ['Water', waterSpec()]
+    ['Stone, metal', $('#stone').selectedOptions[0].textContent.split(' · ')[0] + ', ' + $('#metal').selectedOptions[0].textContent.toLowerCase()], ['Coursing', COURSING[$('#pattern').value]], ['Center drains', '34 on the golden angle, 137.5°'], ['Torches', d.torches ? torchSpec() : 'off'], ['Water', waterSpec()], ['Wind', windSpec(d)]
   ];
   $('#specs').innerHTML = specs.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
   $('#sizeLine').textContent = ftr(2 * R0) + ' × ' + ftr(2 * R0) + ' × ' + ftr(top);
@@ -1849,7 +2000,7 @@ function updateSpecs(d, dome) {
 }
 
 // ---------- UI ----------
-const KEYS = ['time', 'season', 'stone', 'metal', 'pattern', 'infill', 'dia', 'ratio', 'profile', 'roof', 'finish', 'centerPiece', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tCascade'];
+const KEYS = ['time', 'season', 'stone', 'metal', 'pattern', 'infill', 'dia', 'ratio', 'profile', 'roof', 'finish', 'centerPiece', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow', 'windDir', 'windStr'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tCascade', 'tBanners', 'tChimes'];
 // Before S10 one palette set both: bronze · travertine, silver · granite, gold · white marble, corten · concrete.
 const LEGACY_PALETTE = { bronze: ['travertine', 'bronze'], silver: ['granite', 'silver'], gold: ['marble', 'gold'], corten: ['concrete', 'steel'] };
 function save() { try { const o = {}; KEYS.forEach(k => o[k] = $('#' + k).value); CHECKS.forEach(k => o[k] = $('#' + k).checked); o.heights = H; localStorage.setItem('phiCircle2', JSON.stringify(o)); } catch (e) {} syncPreset(); }
@@ -1926,12 +2077,14 @@ function setInfill() {
   REF.rings.forEach(r => { r.stone.visible = (!hedge && !colo) || r.bears; r.hedge.visible = hedge && !r.bears; r.colo.visible = colo && !r.bears; });
   REF.radS.visible = !hedge && !colo; REF.radH.visible = hedge; REF.radC.visible = colo; REF.screen.visible = v === 'screen'; REF.solid.visible = v === 'solid';
   REF.ivy.visible = $('#tIvy').checked && !hedge;
+  if (REF.banners) REF.banners.visible = $('#tBanners').checked && REF.rings[0].stone.visible;   // they hang from the outer cornice
+  if (REF.chimes) REF.chimes.visible = $('#tChimes').checked && v === 'open';
   if (REF.spouts) REF.spouts.visible = !hedge && !colo;   // the spouts are fixed to stone spoke walls
   if (REF.cascade) REF.cascade.visible = REF.rings[0].stone.visible;
   renderer.shadowMap.needsUpdate = true; invalidate();
 }
 function setMirror() { world.scale.x = $('#mirror').value === '1' ? -1 : 1; world.updateMatrixWorld(); }
-function setBearing() { setMirror(); world.rotation.y = Math.PI - (+$('#bearing').value) * DEG; world.updateMatrixWorld(); if (!walk && current !== 'plan') goView(current); drawPlan(D(), REF.dome); updateSpecs(D(), REF.dome); renderer.shadowMap.needsUpdate = true; invalidate(); }
+function setBearing() { setMirror(); world.rotation.y = Math.PI - (+$('#bearing').value) * DEG; world.updateMatrixWorld(); setWind(); if (!walk && current !== 'plan') goView(current); drawPlan(D(), REF.dome); updateSpecs(D(), REF.dome); renderer.shadowMap.needsUpdate = true; invalidate(); }
 function setSheet(open) { $('#sheet').classList.toggle('off', !open); $('#sheetBtn').setAttribute('aria-expanded', String(open)); sheetOffset(); }
 function setTab(t) { const dz = t === 'design'; $('#tabDesign').setAttribute('aria-selected', String(dz)); $('#tabPlan').setAttribute('aria-selected', String(!dz)); $('#paneDesign').hidden = !dz; $('#panePlan').hidden = dz; }
 let toastT = 0;
@@ -1947,6 +2100,7 @@ function designNotes() {
     'Center inlay: ' + name('inlay').split(' · ')[0] + (IMG && $('#inlay').value === 'image' ? ' (uploaded in this browser)' : ''),
     'Materials: ' + name('stone').split(' · ')[0] + ' · ' + name('metal') + ' · ' + name('pattern').split(' · ')[0] + ' · Torches ' + (d.torches ? 'on' : 'off') + ' · Drainage ' + (d.drains ? 'on' : 'off') + ' · Ivy ' + ($('#tIvy').checked ? 'on' : 'off') + ' · Floor lights ' + ($('#tFloor').checked ? 'on' : 'off'),
     'Water: ' + (Object.keys(WATER).filter(wetOn).map(k => ({ rills: 'rills', reflect: 'reflecting ring', spouts: 'wall spouts', cascade: 'drum cascade' })[k]).join(', ') || 'center piece only'),
+    'Wind: ' + windSpec(d),
     'View: ' + current + ' · Sun ' + $('#timeLbl').textContent + ', ' + name('season'),
     'My notes: '].join('\n');
 }
@@ -1954,9 +2108,9 @@ function designNotes() {
 // A design is a flat JSON object (getConfig). Named presets are full designs; "My presets" live in localStorage; Copy/Paste JSON
 // moves a design between browsers and sites. Unknown or invalid keys are ignored, so a partial object is a valid design too.
 const CFG_APP = 'phi-circular-labyrinth', MYKEY = 'phiCircle2.presets', MY_MAX = 30;
-const CFG_SEL = ['torchStyle', 'flameColor', 'torchCount', 'roof', 'finish', 'centerPiece', 'inlay', 'infill', 'stone', 'metal', 'pattern', 'bearing', 'mirror', 'lat', 'season'];
-const CFG_CHK = { seq: 'tSeq', oculus: 'tOculus', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor', rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', cascade: 'tCascade' };
-const CFG_DEFAULT = { torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, dia: DIA0, ratio: RATIO0, heights: PROFILES.evenInv, roof: 'grand', finish: 'glass', oculus: true, centerPiece: 'sphere', inlay: 'sun34', infill: 'open', stone: 'travertine', metal: 'bronze', pattern: 'ashlar', torches: true, drains: true, ivy: true, floor: true, rills: false, reflect: false, spouts: false, cascade: false, time: 14, season: '80' };
+const CFG_SEL = ['torchStyle', 'flameColor', 'torchCount', 'roof', 'finish', 'centerPiece', 'inlay', 'infill', 'stone', 'metal', 'pattern', 'bearing', 'mirror', 'lat', 'season', 'windDir', 'windStr'];
+const CFG_CHK = { seq: 'tSeq', oculus: 'tOculus', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor', rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', cascade: 'tCascade', banners: 'tBanners', chimes: 'tChimes' };
+const CFG_DEFAULT = { torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, dia: DIA0, ratio: RATIO0, heights: PROFILES.evenInv, roof: 'grand', finish: 'glass', oculus: true, centerPiece: 'sphere', inlay: 'sun34', infill: 'open', stone: 'travertine', metal: 'bronze', pattern: 'ashlar', torches: true, drains: true, ivy: true, floor: true, rills: false, reflect: false, spouts: false, cascade: false, banners: true, chimes: true, windDir: 'sw', windStr: 'light', time: 14, season: '80' };
 const PRESETS = {
   classic: { label: 'Classic pyramid', note: 'Fibonacci pyramid walls, 5′ · 8′ · 13′ · 21′, under a ribbed stone center dome. Bronze and travertine, open arcades.',
     cfg: { heights: PROFILES.pyramid, roof: 'center', finish: 'stone' } },
@@ -2134,6 +2288,8 @@ function bindUI() {
   for (const id of ['torchStyle', 'torchCount']) $('#' + id).addEventListener('change', rebuildTorches);
   for (const id of ['flameColor', 'tSeq']) $('#' + id).addEventListener('change', () => { updateSun(); updateSpecs(D(), REF.dome); save(); });
   $('#glow').addEventListener('input', () => { updateSun(); save(); });
+  for (const id of ['windDir', 'windStr']) $('#' + id).addEventListener('change', () => { setWind(); updateSpecs(D(), REF.dome); save(); });
+  for (const id of ['tBanners', 'tChimes']) $('#' + id).addEventListener('change', () => { setInfill(); updateSpecs(D(), REF.dome); save(); });
   let duskT = 0;
   $('#duskPlay').addEventListener('click', () => {
     cancelAnimationFrame(duskT); $('#tSeq').checked = true; $('#tTorches').checked = true; REF.torches.visible = true;
@@ -2197,6 +2353,7 @@ function loop() {
     if (REF.centerLight) { const tes = $('#centerPiece').value === 'tesla'; REF.centerLight.intensity = (tes ? 55 * (REF.centerLight.userData.flick || 1) : 240 * fl) * (0.3 + night); }
     moving = true;
   }
+  if (live && windTick(dt, elapsed)) moving = true;
   if (walk) { updateWalk(dt); moving = true; }
   else if (controls.update()) moving = true;
   if (envDirty && performance.now() - lastEnv > 220) { refreshEnv(); moving = true; }
