@@ -1,6 +1,6 @@
 // Builds the statue library: three original figures, modelled here from primitives, written as meshopt-compressed glTF.
 // The figures are original work, released under CC0 1.0 (public domain). Every figure is 1 unit tall, feet on y = 0, facing +z;
-// the page scales it (center: 8 ft, niches: by recess). Proportions follow φ: head = height ÷ φ⁴, navel (belt) at height ÷ φ.
+// the page scales it (center: 8 ft, niches: by recess). Proportions follow Φ: head = height ÷ Φ⁴, navel (belt) at height ÷ Φ.
 //
 // Dev-only. Run from a scratch folder that has the tools installed (nothing here is needed to view the site):
 //   npm i three@0.170.0 @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer
@@ -34,10 +34,10 @@ class Fig {
   lathe(mat, pts, p = [0, 0, 0], s = [1, 1, 1]) { return this.add(mat, new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), Q), p, [0, 0, 0], s); }
 }
 
-const HEAD = PHI ** -4;                       // head height = figure ÷ φ⁴
-const NAVEL = 1 / PHI;                        // belt line at figure ÷ φ above the feet (the golden section)
+const HEAD = PHI ** -4;                       // head height = figure ÷ Φ⁴
+const NAVEL = 1 / PHI;                        // belt line at figure ÷ Φ above the feet (the golden section)
 const robe = (f, top, flare, hem) => f.lathe('accent', [[0, 0], [hem, 0], [hem * 0.97, 0.02], [flare, 0.2], [flare * 0.78, NAVEL * 0.75], [0.082, NAVEL], [0.088, NAVEL + 0.08], [0.108, top - 0.04], [0.07, top], [0.034, top + 0.012], [0, top + 0.014]]);
-const head = (f, top, p = 0) => {                                   // ellipsoid head whose height is φ⁻⁴ of the figure
+const head = (f, top, p = 0) => {                                   // ellipsoid head whose height is Φ⁻⁴ of the figure
   const hy = top + HEAD * 0.5 - 0.012; f.add('accent', new THREE.SphereGeometry(HEAD * 0.4, Q, 20), [0, hy, p], [0, 0, 0], [0.9, 1.25, 1]);
   f.add('accent', new THREE.CylinderGeometry(0.03, 0.036, 0.04, 16), [0, top + 0.012, 0]);
 };

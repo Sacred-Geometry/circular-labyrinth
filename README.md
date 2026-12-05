@@ -8,7 +8,7 @@ A lifelike 3D concept rendering of a circular labyrinth for a public park, 89′
 - Orbit the monument, or use the Aerial, Approach, Entrance, Center, Plan and Elevation views.
 - **Walk the path** at eye level, in to the center and back out, or turn on **Rain** to see the walls in weather.
 - Move the sun through the day and the seasons at a chosen latitude, and see it at night by torch and floor light.
-- In **Design**: wall-height profiles, a grand glass or stone dome with an oculus or a ribbed center dome with a lantern, six center pieces, floor inlays (sunflower, Fibonacci squares, pentagrams or rings), entrance direction and mirror, torches, plasma, wind and water, ivy, vines and planters, floor lights and drainage.
+- In **Design**: wall-height profiles, a grand glass or stone dome with an oculus or a ribbed center dome with a lantern, center pieces including a large plasma globe, floor inlays (sunflower, Flower of Life, pentagrams or rings), entrance direction and mirror, torches, plasma globes, wind (with banners in any rainbow color) and water, ivy, vines and planters, floor lights and drainage.
 - **Statues** from a built-in CC0 library, set in the spoke recesses.
 - **Your own image**: one upload is cropped into the center inlay, an entrance plaque with your own inscription, and the banners.
 - **Presets and saved designs**: five named presets (Classic pyramid, Pantheon, Glass pavilion, Garden hedge, Night fire), **My presets** saved in your browser, Copy/Paste JSON to share a design, and **Export PNG** of the current view.
@@ -16,11 +16,11 @@ A lifelike 3D concept rendering of a circular labyrinth for a public park, 89′
 - **Plan & specs** shows the site plan with the walking route and every key dimension.
 
 ## The golden ratio in the plan
-- Diameter 89′ and apex 34′ are Fibonacci numbers; 89 ÷ 34 ≈ φ².
-- Walls are φ ft thick and paths 10 ft wide, so wall : path = 1 : 10/φ = 1 : 6.18. Spoke corridors are 10/φ ft.
+- Diameter 89′ and apex 34′ are Fibonacci numbers; 89 ÷ 34 ≈ Φ².
+- Walls are Φ ft thick and paths 10 ft wide, so wall : path = 1 : 10/Φ = 1 : 6.18. Spoke corridors are 10/Φ ft.
 - Arcade bays are 34 · 21 · 13 · 8 from the outer ring in. Even-step walls rise in fifths of 34′; Fibonacci profiles rise 5 · 8 · 13 · 21.
-- Each oculus is its dome's diameter ÷ φ⁴ (13′ for the grand dome). The center lantern dome splits its rise φ² : 1.
-- The center floor is a sunflower: seeds on the golden angle (137.5°), read as 34 and 55 counter-rotating spirals. The plaza is Ø 144′ = 89 × φ.
+- Each oculus is its dome's diameter ÷ Φ⁴ (13′ for the grand dome). The center lantern dome splits its rise Φ² : 1.
+- The center floor is a sunflower: seeds on the golden angle (137.5°), read as 34 and 55 counter-rotating spirals. The plaza is Ø 144′ = 89 × Φ.
 
 ## The path
 One path, no wrong turns. From the south doorway a straight corridor runs to the innermost circuit. Walk it counterclockwise, step out and walk the middle circuit clockwise, step out again and walk the outer circuit counterclockwise, then a second corridor leads to the center. The plan follows a 4-ring study model, re-proportioned to golden measures.
