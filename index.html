@@ -293,6 +293,28 @@ a{color:var(--bronze)}
       <label class="tog"><input type="checkbox" id="tChimes" checked>Wind chimes in the arcades</label>
     </div>
     <p class="note">Thirteen banners hang from the cornice, a chime in every open arcade bay, and the kinetic center piece turns its three rotors and points its vane into the wind. The compass is fixed, so turning the entrance changes how the wind meets the walls. Calm hangs them still.</p>
+    <h2>Plasma</h2>
+    <label class="field"><span>Arc rate</span>
+      <select id="arcRate">
+        <option value="still">Still (glow only)</option>
+        <option value="slow">Slow</option>
+        <option value="lively" selected>Lively</option>
+        <option value="storm">Storm</option>
+      </select></label>
+    <label class="field"><span>Arc color</span>
+      <select id="arcColor">
+        <option value="violet" selected>Violet</option>
+        <option value="blue">Blue</option>
+        <option value="white">White</option>
+        <option value="rose">Rose</option>
+        <option value="green">Green</option>
+      </select></label>
+    <div class="checks">
+      <label class="tog"><input type="checkbox" id="tCoils" checked>Small coils on the ring cornices</label>
+      <label class="tog"><input type="checkbox" id="tGlobes" checked>Plasma globes in the arcades</label>
+      <label class="tog"><input type="checkbox" id="tFence" checked>Safety fences</label>
+    </div>
+    <p class="note">Coils of 21 · 13 · 8 · 5 on the four cornices (not on a ring that carries the dome), a glass plasma globe on the sill of every open arcade bay, and a low brass fence round each. Rate and color also drive the center Tesla coil. With globes on, the wind chimes hang shorter to clear them.</p>
     <h2>Features</h2>
     <div class="checks">
       <label class="tog"><input type="checkbox" id="tTorches" checked>Torches</label>
@@ -953,6 +975,7 @@ const M = {
   pool: new THREE.MeshBasicMaterial({ color: '#ffcf96', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }),
   wash: new THREE.MeshBasicMaterial({ color: '#ffd9a8', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }),
   flame: flameMat(), flameBig: flameMat(),
+  globe: new THREE.MeshStandardMaterial({ color: '#d9d2ff', roughness: 0.04, metalness: 0, transparent: true, opacity: 0.28, depthWrite: false, emissive: '#a98cff', emissiveIntensity: 0.45 }),
   arc: new THREE.LineBasicMaterial({ color: '#e9dcff', transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }),
   spray: new THREE.PointsMaterial({ color: '#e4f2fa', size: 0.17, transparent: true, opacity: 0.8, depthWrite: false }),
   rill: new THREE.MeshStandardMaterial({ color: '#27505f', roughness: 0.06, metalness: 0.15, bumpScale: 0.4 }),
@@ -1071,12 +1094,12 @@ function buildBanners(grp, rg) {
   addMesh(grp, R, M.metal, false); return G.length;
 }
 // a chime in every open arcade bay, hung from the crown of the lowest arch: five bars in φ^(−½) steps, a cord and a sail
-function buildChimes(grp, rings) {
+function buildChimes(grp, rings, clear = 0) {
   const G = []; let count = 0;
   rings.forEach((rg, k) => {
     if (!rg.open || !rg.tiers.length) return;
     const t0 = rg.tiers[0], yc = t0.ys + t0.rise, rm = RM[k], hang = yc - t0.yb;
-    const Lt = Math.min(PHI3, hang - 0.9); if (Lt < 1.1) return;
+    const Lt = Math.min(PHI3, hang - 0.9 - clear); if (Lt < 1.1) return;
     for (const [a0, b0] of rg.openings) {
       const c = (a0 + b0) / 2 * DEG, x = rm * Math.cos(c), z = -rm * Math.sin(c), rc = Math.min(0.42, rg.hw * 0.3), top = yc - 0.05, ph = count * 2.39996, cord = Lt * 0.2;
       const add = (g, bar) => { g.translate(x, 0, z); fixCylUV(g); const m = g.attributes.position.count; g.setAttribute('aPiv', new THREE.BufferAttribute(new Float32Array(m).fill(top), 1)); g.setAttribute('aPh', new THREE.BufferAttribute(new Float32Array(m).fill(ph), 1)); g.setAttribute('aBar', new THREE.BufferAttribute(new Float32Array(m).fill(bar), 1)); G.push(g); };
@@ -1098,6 +1121,93 @@ function windSpec(d) {
   return (li.length ? li.join('; ') + '; ' : '') + 'wind from the ' + name('windDir') + ', ' + name('windStr');
 }
 
+// ---------- plasma ----------
+// Small coils on the ring cornices and a plasma globe on the sill of every open arcade bay. Arcs are line segments redrawn at the chosen rate.
+const ARC_RATE = { still: 0, slow: 0.22, lively: 0.07, storm: 0.035 };
+const ARC_COL = { violet: ['#e9dcff', 'rgba(170,130,255,.55)', '#a98cff'], blue: ['#d4ecff', 'rgba(90,170,255,.55)', '#5aaaff'], white: ['#ffffff', 'rgba(235,235,255,.5)', '#e8e8ff'], rose: ['#ffd9ea', 'rgba(255,110,170,.55)', '#ff6eaa'], green: ['#d8ffe6', 'rgba(80,230,150,.5)', '#50e696'] };
+const COIL_N = [21, 13, 8, 5];
+const arcCol = () => ARC_COL[$('#arcColor').value] || ARC_COL.violet, arcDt = () => ARC_RATE[$('#arcRate').value] ?? 0.07;
+function setArcLook() { const c = arcCol(); M.arc.color.set(c[0]); M.globe.emissive.set(c[2]); }
+function arcPath(buf, n, p, dir, L, seg, jit, r) {   // one jagged filament from p along dir; returns the new segment count
+  let a = p.clone();
+  for (let i = 1; i <= seg; i++) { const b = p.clone().addScaledVector(dir, L * i / seg).add(new V3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(L * jit)); buf.set([a.x, a.y, a.z, b.x, b.y, b.z], n * 6); n++; a = b; }
+  return n;
+}
+function fenceAt(list, x, z, y0, rad, h) {   // six posts, a top rail and a mid rail
+  const pts = Array.from({ length: 6 }, (_, i) => { const q = i * Math.PI / 3; return [x + rad * Math.cos(q), z - rad * Math.sin(q)]; });
+  pts.forEach(([px, pz], i) => { const [qx, qz] = pts[(i + 1) % 6]; rod(list, new V3(px, y0, pz), new V3(px, y0 + h, pz), 0.06); rod(list, new V3(px, y0 + h, pz), new V3(qx, y0 + h, qz), 0.045); rod(list, new V3(px, y0 + h * 0.5, pz), new V3(qx, y0 + h * 0.5, qz), 0.03); });
+}
+function buildPlasma(grp, rings, bearK, d) {
+  const out = { coils: [], globes: null, nCoils: 0, nGlobes: 0, arcs: [] }, wantC = $('#tCoils').checked, wantG = $('#tGlobes').checked;
+  const spec = [];   // arc sources: [position, kind]
+  if (wantC) rings.forEach((rg, k) => {
+    if (k === bearK) return;
+    const rm = RM[k], cw = W + 0.5 * SC, sc = Math.min(1, cw / 2.2), want = COIL_N[k];
+    let angs = rg.open && rg.piers.length >= want ? Array.from({ length: want }, (_, i) => rg.piers[Math.floor(i * rg.piers.length / want)]) : Array.from({ length: want }, (_, i) => 90 + i * 360 / want);
+    angs = angs.map(a => { while (a < rg.s0) a += 360; while (a >= rg.s0 + 360) a -= 360; return a; }).filter(a => a >= rg.s0 + 2 && a <= rg.s1 - 2);
+    if (!angs.length) return;
+    const g = new THREE.Group(), f = new THREE.Group(), B = [], C = [], T = [], F = [], y0 = rg.yT;
+    for (const a of angs) {
+      const x = rm * Math.cos(a * DEG), z = -rm * Math.sin(a * DEG), hb = 0.25 * sc, hc = PHI2 * sc, rt = 0.34 * sc;
+      let gg = new THREE.CylinderGeometry(0.4 * sc, 0.46 * sc, hb, 20); gg.translate(x, y0 + hb / 2, z); B.push(gg);
+      gg = new THREE.CylinderGeometry(0.2 * sc, 0.2 * sc, hc, 20, 1, true); gg.translate(x, y0 + hb + hc / 2, z); C.push(gg);
+      gg = new THREE.TorusGeometry(rt, 0.12 * sc, 10, 28); gg.rotateX(Math.PI / 2); gg.translate(x, y0 + hb + hc + 0.1 * sc, z); T.push(gg);
+      fenceAt(F, x, z, y0, Math.min(0.62, cw * 0.3), 0.45 * sc);
+      spec.push({ kind: 'c', x, y: y0 + hb + hc + 0.1 * sc, z, r: rt, s: sc });
+    }
+    addMesh(g, B, M.accent); addMesh(g, T, M.accent); addMesh(g, C, M.copper); addMesh(f, F, M.metal, false); g.add(f); grp.add(g);
+    out.coils.push({ g, f, k }); out.nCoils += angs.length;
+  });
+  if (wantG && $('#infill').value === 'open') {
+    const g = new THREE.Group(), f = new THREE.Group(), P = [], S = [], F = [], yS = WY + SILL;
+    rings.forEach((rg, k) => {
+      if (!rg.open || !rg.tiers.length) return;
+      const gr = Math.min(W / (2 * PHI), rg.hw * 0.4), rm = RM[k];
+      for (const [a0, b0] of rg.openings) {
+        const c = (a0 + b0) / 2 * DEG, x = rm * Math.cos(c), z = -rm * Math.sin(c), yc = yS + 0.3 + gr;
+        let gg = new THREE.CylinderGeometry(gr * 0.5, gr * 0.62, 0.3, 16); gg.translate(x, yS + 0.15, z); P.push(gg);
+        gg = new THREE.SphereGeometry(gr, 24, 16); gg.translate(x, yc, z); S.push(gg);
+        fenceAt(F, x, z, yS, Math.min(W / 2 - 0.12, rg.hw * 0.8), 0.55);
+        spec.push({ kind: 'g', x, y: yc, z, r: gr });
+      }
+    });
+    if (S.length) {
+      addMesh(g, P, M.accent); const gm = new THREE.Mesh(mergeGeometries(S), M.globe); gm.renderOrder = 3; g.add(gm); S.forEach(q => q.dispose());
+      addMesh(f, F, M.metal, false); g.add(f); grp.add(g); out.globes = { g, f }; out.nGlobes = spec.filter(q => q.kind === 'g').length;
+    }
+  }
+  const cs = spec.filter(q => q.kind === 'c'), gs = spec.filter(q => q.kind === 'g'), r = rng(21);
+  const mk = (n) => { const buf = new Float32Array(Math.max(1, n) * 6), geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(buf, 3)); geo.setDrawRange(0, 0); const ls = new THREE.LineSegments(geo, M.arc); ls.frustumCulled = false; grp.add(ls); return { buf, geo, ls }; };
+  const CS = 2 * 7, GS = 3 * 5, ca = cs.length ? mk(cs.length * CS) : null, ga = gs.length ? mk(gs.length * GS) : null;
+  out.coilArcs = ca; out.globeArcs = ga;
+  if (ca || ga) {
+    let acc = 1, drawn = false;
+    anims.push(dt => {
+      acc += dt; const dA = arcDt();
+      if (dA === 0) { if (drawn) { ca && ca.geo.setDrawRange(0, 0); ga && ga.geo.setDrawRange(0, 0); drawn = false; } return; }
+      if (acc < dA) return; acc = 0; drawn = true;
+      if (ca && ca.ls.visible && out.coils.some(c => c.g.visible)) {
+        let n = 0;
+        for (const q of cs) for (let i = 0; i < 2; i++) { const t = r() * Math.PI * 2, cx = Math.cos(t), sz = -Math.sin(t); n = arcPath(ca.buf, n, new V3(q.x + cx * q.r, q.y, q.z + sz * q.r), new V3(cx, (r() - 0.2) * 0.9, sz).normalize(), (0.8 + r() * 1.1) * q.s, 7, 0.1, r); }
+        ca.geo.setDrawRange(0, n * 2); ca.geo.attributes.position.needsUpdate = true;
+      } else if (ca) ca.geo.setDrawRange(0, 0);
+      if (ga && out.globes && out.globes.g.visible) {
+        let n = 0;
+        for (const q of gs) for (let i = 0; i < 3; i++) { const u = r() * 2 - 1, t = r() * Math.PI * 2, sq = Math.sqrt(1 - u * u), dir = new V3(sq * Math.cos(t), u, sq * Math.sin(t)); n = arcPath(ga.buf, n, new V3(q.x, q.y, q.z), dir, q.r * 0.96, 5, 0.12, r); }
+        ga.geo.setDrawRange(0, n * 2); ga.geo.attributes.position.needsUpdate = true;
+      } else if (ga) ga.geo.setDrawRange(0, 0);
+    });
+  }
+  return out;
+}
+function plasmaSpec() {
+  const P = REF.plasma, name = id => $('#' + id).selectedOptions[0].textContent.toLowerCase().replace(/ \(.*\)/, ''), li = [];
+  if (P && P.nCoils) li.push(P.nCoils + ' small coils on the cornices (' + COIL_N.join(' · ') + ' per ring, none on a ring that carries the dome)');
+  if (P && P.nGlobes) li.push(P.nGlobes + ' plasma globes in the arcade bays');
+  if (li.length && $('#tFence').checked) li.push('brass safety fences');
+  if ($('#centerPiece').value === 'tesla') li.push('center Tesla coil');
+  return li.length ? li.join('; ') + '; arcs ' + name('arcRate') + ', ' + name('arcColor') : 'none';
+}
 // ---------- scene graph ----------
 const world = new THREE.Group(); scene.add(world);
 const labelObjs = [], anims = [];
@@ -1261,13 +1371,13 @@ function buildCenter(grp0, d) {
     cyl(K, 1.3, 1.5, 1.0, y0); const coil = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 7, 48, 1, true), M.copper); coil.position.y = y0 + 1 + 3.5; coil.castShadow = true; grp.add(coil);
     const yt = y0 + 8.3, tor = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.5, 24, 64), M.accent); tor.rotation.x = Math.PI / 2; tor.position.y = yt; tor.castShadow = true; grp.add(tor);
     cyl(A, 0.2, 0.2, 0.4, yt - 0.2, 24);
-    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeGlow('rgba(170,130,255,.55)'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); glow.scale.set(4.2, 4.2, 1); glow.position.y = yt; grp.add(glow);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeGlow(arcCol()[1]), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); glow.scale.set(4.2, 4.2, 1); glow.position.y = yt; grp.add(glow);
     const MAX = 600, buf = new Float32Array(MAX * 6), ag = new THREE.BufferGeometry(); ag.setAttribute('position', new THREE.BufferAttribute(buf, 3)); ag.setDrawRange(0, 0);
     const arcs = new THREE.LineSegments(ag, M.arc); arcs.frustumCulled = false; grp.add(arcs);
-    light = new THREE.PointLight('#a98cff', 0, 50, 1.6); light.position.y = yt; grp.add(light);
+    light = new THREE.PointLight(arcCol()[2], 0, 50, 1.6); light.position.y = yt; grp.add(light);
     const r = rng(9); let acc = 1, n = 0;
     const bolt = (p, dir, L, depth) => { const seg = 12; let a = p.clone(); for (let i = 1; i <= seg && n < MAX; i++) { const b = p.clone().addScaledVector(dir, L * i / seg).add(new V3((r() - 0.5), (r() - 0.5), (r() - 0.5)).multiplyScalar(L * 0.11)); buf.set([a.x, a.y, a.z, b.x, b.y, b.z], n * 6); n++; if (depth < 1 && r() < 0.13) bolt(b, dir.clone().add(new V3(r() - 0.5, r() - 0.6, r() - 0.5)).normalize(), L * 0.4, depth + 1); a = b; } };
-    anims.push((dt, t) => { acc += dt; glow.material.opacity = 0.4 + 0.25 * Math.sin(t * 31) * Math.sin(t * 7.3); if (acc < 0.07) return; acc = 0; n = 0;
+    anims.push((dt, t) => { acc += dt; const dA = arcDt(); glow.material.opacity = dA === 0 ? 0.5 : 0.4 + 0.25 * Math.sin(t * 31) * Math.sin(t * 7.3); if (dA === 0) { if (n) { n = 0; ag.setDrawRange(0, 0); } if (light) light.userData.flick = 1; return; } if (acc < dA) return; acc = 0; n = 0;
       const k = 3 + (r() * 4 | 0); for (let i = 0; i < k; i++) { const q = r() * Math.PI * 2, c = Math.cos(q), s = Math.sin(q), p = new V3(c * 1.95, yt + (r() - 0.5) * 0.5, -s * 1.95), dir = new V3(c, (r() - 0.35) * 0.9, -s).normalize(); bolt(p, dir, 3 + r() * 4.5, 0); }
       ag.setDrawRange(0, n * 2); ag.attributes.position.needsUpdate = true; if (light) light.userData.flick = 0.55 + r() * 0.9; });
     top = yt + 1;
@@ -1607,7 +1717,7 @@ function buildMonument() {
   const d = D();
   if (monument) { world.remove(monument); monument.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
   labelObjs.splice(0).forEach(o => o.parent && o.parent.remove(o));
-  anims.length = 0;
+  anims.length = 0; setArcLook();
   monument = new THREE.Group(); world.add(monument);
   const bearK = d.roof !== 'open' && domeFit(d.roof).ok ? (d.roof === 'center' ? 3 : 0) : -1;
   const ringsRef = [], scr = [], sol = [], rings = [];
@@ -1619,7 +1729,8 @@ function buildMonument() {
   const Gs = [], Gh = [], Gc = [], radS = new THREE.Group(), radH = new THREE.Group(), radC = new THREE.Group(); spokeWalls(Gs, Gh); spokeColonnade(Gc); addMesh(radS, Gs, M.stone); addMesh(radH, Gh, M.hedge); addMesh(radC, Gc, M.stone); monument.add(radS, radH, radC);
   const ivy = new THREE.Group(); monument.add(ivy); buildIvy(ivy, rings, bearK);
   const banners = new THREE.Group(); monument.add(banners); const nBanners = buildBanners(banners, rings[0]);
-  const chimes = new THREE.Group(); monument.add(chimes); const nChimes = buildChimes(chimes, rings);
+  const chimes = new THREE.Group(); monument.add(chimes); const nChimes = buildChimes(chimes, rings, $('#tGlobes').checked ? 0.3 + PHI + 0.2 : 0);
+  const plasma = new THREE.Group(); monument.add(plasma); const pl = buildPlasma(plasma, rings, bearK, d);
   const floorL = new THREE.Group(); monument.add(floorL); buildFloorLights(floorL, rings, bearK); floorL.visible = $('#tFloor').checked;
   const screen = new THREE.Group(), solid = new THREE.Group(); addMesh(screen, scr, M.screen); addMesh(solid, sol, M.stone); monument.add(screen, solid);
   const roof = new THREE.Group(); monument.add(roof); const dome = buildRoof(roof, d);
@@ -1630,7 +1741,7 @@ function buildMonument() {
   const ups = [], G = [];
   for (let i = 0; i < 8; i++) { const a = 22.5 + i * 45; if (a > 240 && a < 300) continue; const r = CIRC[2] - Math.min(3.4, P * 0.34), x = r * Math.cos(a * DEG), z = -r * Math.sin(a * DEG); boxW(G, x - 0.6, x + 0.6, WY - 0.01, WY + 0.05, z - 0.6, z + 0.6); const s = new THREE.SpotLight('#ffd7a1', 0, 90, 0.5, 0.7, 1.3); s.position.set(x, WY + 0.3, z); s.target.position.set(x * 0.45, WY + Math.max(...H) + 3, z * 0.45); s.visible = false; monument.add(s, s.target); ups.push(s); }
   addMesh(monument, G, M.glass, false);
-  REF = { banners: nBanners ? banners : null, chimes: nChimes ? chimes : null, nBanners, nChimes, rotors: cp.rotors, vane: cp.vane, rings: ringsRef, radS, radH, radC, ivy, floorL, screen, solid, roof, center, torches, drains, torchLights: tl, centerLight: cp.light, ups, dome, top: cp.top, rings2: rings };
+  REF = { plasma: pl, banners: nBanners ? banners : null, chimes: nChimes ? chimes : null, nBanners, nChimes, rotors: cp.rotors, vane: cp.vane, rings: ringsRef, radS, radH, radC, ivy, floorL, screen, solid, roof, center, torches, drains, torchLights: tl, centerLight: cp.light, ups, dome, top: cp.top, rings2: rings };
   buildWater(); if (rainOn) buildRain(d, dome);
   buildLabels(d, dome, cp);
   setInfill(); updateSpecs(d, dome); drawPlan(d, dome);
@@ -1992,7 +2103,7 @@ function updateSpecs(d, dome) {
     ['Walk to center', '≈ ' + Math.round(INSIDE / 10) * 10 + ' ft from the doorway'], ['Round trip', '≈ ' + (Math.round(INSIDE * 2 / 10) * 10).toLocaleString() + ' ft'],
     ['Entrance', ftin(Q) + ' doorway facing ' + BEARING_NAMES[$('#bearing').value].toLowerCase() + ', first turn ' + ($('#mirror').value === '1' ? 'left' : 'right')],
     ['Plaza', 'Ø 144′' + (DIA === DIA0 ? ' = 89 × φ' : '')], ['Center inlay', d.inlay === 'image' ? 'your own image in a metal ring' : d.inlay === 'penta' ? 'pentagram and golden spiral' : (d.inlay === 'sun55' ? '55 and 89' : '34 and 55') + ' counter-rotating spirals'],
-    ['Stone, metal', $('#stone').selectedOptions[0].textContent.split(' · ')[0] + ', ' + $('#metal').selectedOptions[0].textContent.toLowerCase()], ['Coursing', COURSING[$('#pattern').value]], ['Center drains', '34 on the golden angle, 137.5°'], ['Torches', d.torches ? torchSpec() : 'off'], ['Water', waterSpec()], ['Wind', windSpec(d)]
+    ['Stone, metal', $('#stone').selectedOptions[0].textContent.split(' · ')[0] + ', ' + $('#metal').selectedOptions[0].textContent.toLowerCase()], ['Coursing', COURSING[$('#pattern').value]], ['Center drains', '34 on the golden angle, 137.5°'], ['Torches', d.torches ? torchSpec() : 'off'], ['Water', waterSpec()], ['Wind', windSpec(d)], ['Plasma', plasmaSpec()]
   ];
   $('#specs').innerHTML = specs.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
   $('#sizeLine').textContent = ftr(2 * R0) + ' × ' + ftr(2 * R0) + ' × ' + ftr(top);
@@ -2000,7 +2111,7 @@ function updateSpecs(d, dome) {
 }
 
 // ---------- UI ----------
-const KEYS = ['time', 'season', 'stone', 'metal', 'pattern', 'infill', 'dia', 'ratio', 'profile', 'roof', 'finish', 'centerPiece', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow', 'windDir', 'windStr'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tCascade', 'tBanners', 'tChimes'];
+const KEYS = ['time', 'season', 'stone', 'metal', 'pattern', 'infill', 'dia', 'ratio', 'profile', 'roof', 'finish', 'centerPiece', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow', 'windDir', 'windStr', 'arcRate', 'arcColor'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tCascade', 'tBanners', 'tChimes', 'tCoils', 'tGlobes', 'tFence'];
 // Before S10 one palette set both: bronze · travertine, silver · granite, gold · white marble, corten · concrete.
 const LEGACY_PALETTE = { bronze: ['travertine', 'bronze'], silver: ['granite', 'silver'], gold: ['marble', 'gold'], corten: ['concrete', 'steel'] };
 function save() { try { const o = {}; KEYS.forEach(k => o[k] = $('#' + k).value); CHECKS.forEach(k => o[k] = $('#' + k).checked); o.heights = H; localStorage.setItem('phiCircle2', JSON.stringify(o)); } catch (e) {} syncPreset(); }
@@ -2079,6 +2190,8 @@ function setInfill() {
   REF.ivy.visible = $('#tIvy').checked && !hedge;
   if (REF.banners) REF.banners.visible = $('#tBanners').checked && REF.rings[0].stone.visible;   // they hang from the outer cornice
   if (REF.chimes) REF.chimes.visible = $('#tChimes').checked && v === 'open';
+  const PL = REF.plasma;
+  if (PL) { const fence = $('#tFence').checked; for (const c of PL.coils) { c.g.visible = REF.rings[c.k].stone.visible; c.f.visible = fence; } if (PL.coilArcs) PL.coilArcs.ls.visible = PL.coils.some(c => c.g.visible); if (PL.globes) { PL.globes.g.visible = v === 'open'; PL.globes.f.visible = fence; } if (PL.globeArcs) PL.globeArcs.ls.visible = !!PL.globes && v === 'open'; }
   if (REF.spouts) REF.spouts.visible = !hedge && !colo;   // the spouts are fixed to stone spoke walls
   if (REF.cascade) REF.cascade.visible = REF.rings[0].stone.visible;
   renderer.shadowMap.needsUpdate = true; invalidate();
@@ -2101,6 +2214,7 @@ function designNotes() {
     'Materials: ' + name('stone').split(' · ')[0] + ' · ' + name('metal') + ' · ' + name('pattern').split(' · ')[0] + ' · Torches ' + (d.torches ? 'on' : 'off') + ' · Drainage ' + (d.drains ? 'on' : 'off') + ' · Ivy ' + ($('#tIvy').checked ? 'on' : 'off') + ' · Floor lights ' + ($('#tFloor').checked ? 'on' : 'off'),
     'Water: ' + (Object.keys(WATER).filter(wetOn).map(k => ({ rills: 'rills', reflect: 'reflecting ring', spouts: 'wall spouts', cascade: 'drum cascade' })[k]).join(', ') || 'center piece only'),
     'Wind: ' + windSpec(d),
+    'Plasma: ' + plasmaSpec(),
     'View: ' + current + ' · Sun ' + $('#timeLbl').textContent + ', ' + name('season'),
     'My notes: '].join('\n');
 }
@@ -2108,9 +2222,9 @@ function designNotes() {
 // A design is a flat JSON object (getConfig). Named presets are full designs; "My presets" live in localStorage; Copy/Paste JSON
 // moves a design between browsers and sites. Unknown or invalid keys are ignored, so a partial object is a valid design too.
 const CFG_APP = 'phi-circular-labyrinth', MYKEY = 'phiCircle2.presets', MY_MAX = 30;
-const CFG_SEL = ['torchStyle', 'flameColor', 'torchCount', 'roof', 'finish', 'centerPiece', 'inlay', 'infill', 'stone', 'metal', 'pattern', 'bearing', 'mirror', 'lat', 'season', 'windDir', 'windStr'];
-const CFG_CHK = { seq: 'tSeq', oculus: 'tOculus', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor', rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', cascade: 'tCascade', banners: 'tBanners', chimes: 'tChimes' };
-const CFG_DEFAULT = { torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, dia: DIA0, ratio: RATIO0, heights: PROFILES.evenInv, roof: 'grand', finish: 'glass', oculus: true, centerPiece: 'sphere', inlay: 'sun34', infill: 'open', stone: 'travertine', metal: 'bronze', pattern: 'ashlar', torches: true, drains: true, ivy: true, floor: true, rills: false, reflect: false, spouts: false, cascade: false, banners: true, chimes: true, windDir: 'sw', windStr: 'light', time: 14, season: '80' };
+const CFG_SEL = ['torchStyle', 'flameColor', 'torchCount', 'roof', 'finish', 'centerPiece', 'inlay', 'infill', 'stone', 'metal', 'pattern', 'bearing', 'mirror', 'lat', 'season', 'windDir', 'windStr', 'arcRate', 'arcColor'];
+const CFG_CHK = { seq: 'tSeq', oculus: 'tOculus', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor', rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', cascade: 'tCascade', banners: 'tBanners', chimes: 'tChimes', coils: 'tCoils', globes: 'tGlobes', fence: 'tFence' };
+const CFG_DEFAULT = { torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, dia: DIA0, ratio: RATIO0, heights: PROFILES.evenInv, roof: 'grand', finish: 'glass', oculus: true, centerPiece: 'sphere', inlay: 'sun34', infill: 'open', stone: 'travertine', metal: 'bronze', pattern: 'ashlar', torches: true, drains: true, ivy: true, floor: true, rills: false, reflect: false, spouts: false, cascade: false, banners: true, chimes: true, coils: true, globes: true, fence: true, arcRate: 'lively', arcColor: 'violet', windDir: 'sw', windStr: 'light', time: 14, season: '80' };
 const PRESETS = {
   classic: { label: 'Classic pyramid', note: 'Fibonacci pyramid walls, 5′ · 8′ · 13′ · 21′, under a ribbed stone center dome. Bronze and travertine, open arcades.',
     cfg: { heights: PROFILES.pyramid, roof: 'center', finish: 'stone' } },
@@ -2289,6 +2403,9 @@ function bindUI() {
   for (const id of ['flameColor', 'tSeq']) $('#' + id).addEventListener('change', () => { updateSun(); updateSpecs(D(), REF.dome); save(); });
   $('#glow').addEventListener('input', () => { updateSun(); save(); });
   for (const id of ['windDir', 'windStr']) $('#' + id).addEventListener('change', () => { setWind(); updateSpecs(D(), REF.dome); save(); });
+  for (const id of ['tCoils', 'tGlobes', 'arcColor']) $('#' + id).addEventListener('change', rebuild);
+  $('#tFence').addEventListener('change', () => { setInfill(); updateSpecs(D(), REF.dome); save(); });
+  $('#arcRate').addEventListener('change', () => { invalidate(); updateSpecs(D(), REF.dome); save(); });
   for (const id of ['tBanners', 'tChimes']) $('#' + id).addEventListener('change', () => { setInfill(); updateSpecs(D(), REF.dome); save(); });
   let duskT = 0;
   $('#duskPlay').addEventListener('click', () => {

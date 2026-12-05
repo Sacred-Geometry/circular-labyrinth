@@ -22,7 +22,7 @@ Mirrors the public steps in the owner's ledger. One step is one session and one 
 - [x] S11 Water features and drainage (Sonnet · high)
 - [x] S12 Torches, braziers and a night program (Sonnet · medium)
 - [x] S13 Wind elements (Sonnet · medium)
-- [ ] S14 Tesla coils and plasma devices on the rings (Sonnet · medium)
+- [x] S14 Tesla coils and plasma devices on the rings (Sonnet · medium)
 - [ ] S15 Vines and planted walls (Sonnet · high)
 - [ ] S16 Statues library (Sonnet · high)
 
