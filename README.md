@@ -6,9 +6,11 @@ A lifelike 3D concept rendering of a circular labyrinth for a public park, 89′
 
 ## What you can do
 - Orbit the monument, or use the Aerial, Approach, Entrance, Center, Plan and Elevation views.
-- **Walk the path** at eye level, in to the center and back out.
+- **Walk the path** at eye level, in to the center and back out, or turn on **Rain** to see the walls in weather.
 - Move the sun through the day and the seasons at a chosen latitude, and see it at night by torch and floor light.
-- In **Design**: wall-height profiles, a grand glass or stone dome with an oculus or a ribbed center dome with a lantern, six center pieces, two sunflower floor inlays or a pentagram, entrance direction, torches, ivy and flowers, floor lights and drainage.
+- In **Design**: wall-height profiles, a grand glass or stone dome with an oculus or a ribbed center dome with a lantern, six center pieces, floor inlays (sunflower, Fibonacci squares, pentagrams or rings), entrance direction and mirror, torches, plasma, wind and water, ivy, vines and planters, floor lights and drainage.
+- **Statues** from a built-in CC0 library, set in the spoke recesses.
+- **Your own image**: one upload is cropped into the center inlay, an entrance plaque with your own inscription, and the banners.
 - **Presets and saved designs**: five named presets (Classic pyramid, Pantheon, Glass pavilion, Garden hedge, Night fire), **My presets** saved in your browser, Copy/Paste JSON to share a design, and **Export PNG** of the current view.
 - In the dock: four material palettes and the wall style (open arcades, lattice screens, blind arcades, a walk-through Greek colonnade or hedges).
 - **Plan & specs** shows the site plan with the walking route and every key dimension.
@@ -24,6 +26,6 @@ A lifelike 3D concept rendering of a circular labyrinth for a public park, 89′
 One path, no wrong turns. From the south doorway a straight corridor runs to the innermost circuit. Walk it counterclockwise, step out and walk the middle circuit clockwise, step out again and walk the outer circuit counterclockwise, then a second corridor leads to the center. The plan follows a 4-ring study model, re-proportioned to golden measures.
 
 ## Credits
-Concept: [Bronze Square Labyrinth, other labyrinths](https://bronzesquare.wixsite.com/labyrinth/other-labyrinths) by Giacomo Aureo. Sister project: [Phi Pyramidal Square Labyrinth](https://sacred-geometry.github.io/square-labyrinth/). Rendered with [three.js](https://threejs.org/).
+Concept: [Bronze Square Labyrinth, other labyrinths](https://bronzesquare.wixsite.com/labyrinth/other-labyrinths) by Giacomo Aureo. Sister project: [Phi Pyramidal Square Labyrinth](https://github.com/Sacred-Geometry/square-labyrinth) ([live](https://sacred-geometry.github.io/square-labyrinth/)). Rendered with [three.js](https://threejs.org/).
 
 Concept visualization for discussion, not for construction.
