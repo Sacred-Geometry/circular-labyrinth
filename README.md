@@ -5,7 +5,7 @@ A lifelike 3D concept rendering of a circular labyrinth for a public park, 89′
 **Live:** https://sacred-geometry.github.io/circular-labyrinth/
 
 ## What you can do
-- Orbit the monument, or use the Aerial, Approach, Entrance, Center, Plan and Elevation views.
+- Orbit the monument, or use the Aerial, Approach, Eye level (a level gaze at 5′-5″), Entrance, Center, Plan and Elevation views.
 - **Walk the path** at eye level, in to the center and back out, or turn on **Rain** to see the walls in weather.
 - Move the sun through the day and the seasons at a chosen latitude, and see it at night by torch and floor light.
 - In **Design**: wall-height profiles, a grand glass or stone dome with an oculus or a ribbed center dome with a lantern, center pieces including a large plasma globe, floor inlays (sunflower, Flower of Life, pentagrams or rings), entrance direction and mirror, torches, plasma globes, wind (with banners in any rainbow color) and water, ivy, vines and planters, floor lights and drainage.

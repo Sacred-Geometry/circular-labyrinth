@@ -454,6 +454,7 @@ a{color:var(--bronze)}
   <div class="grp" id="views" role="group" aria-label="Camera views">
     <button data-v="aerial">Aerial</button>
     <button data-v="approach">Approach</button>
+    <button data-v="eye">Eye level</button>
     <button data-v="entrance">Entrance</button>
     <button data-v="center">Center</button>
     <button data-v="plan">Plan</button>
@@ -2409,6 +2410,7 @@ function viewDefs() {
   return {
     aerial: { p: [100 * v, 104 * v, 126 * v], t: [0, 7 * v, 0], fov: 38 },
     approach: { p: [9, 5.6, 124], t: [3, 15, 0], fov: 50 },
+    eye: { p: [9, EYE, 124], t: [3, EYE, 0], fov: 58 },   // level gaze: the camera limit lifts any view that looks up, so this one looks straight ahead
     entrance: { p: [XR, WY + 5.4, R0 + 9], t: [XR, WY + 7.5, R0 - 25], fov: 62 },
     center: { p: [-3.2 * c, WY + 5.4, 5.2 * c], t: [0.4 * c, WY + 21, -1.2 * c], fov: 78 },
     plan: { p: [0, 560, 0.01], t: [0, 0, 0], fov: 18, fixed: true },
