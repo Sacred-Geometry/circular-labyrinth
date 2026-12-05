@@ -19,7 +19,7 @@ Mirrors the public steps in the owner's ledger. One step is one session and one 
 
 ## Phase 3 · Elements and decoration
 - [x] S10 Stone, metal and pattern library (Sonnet · high)
-- [ ] S11 Water features and drainage (Sonnet · high)
+- [x] S11 Water features and drainage (Sonnet · high)
 - [ ] S12 Torches, braziers and a night program (Sonnet · medium)
 - [ ] S13 Wind elements (Sonnet · medium)
 - [ ] S14 Tesla coils and plasma devices on the rings (Sonnet · medium)
