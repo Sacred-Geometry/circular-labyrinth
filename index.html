@@ -84,6 +84,11 @@ dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
 a{color:var(--bronze)}
 #walkHud{position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:10px 14px;display:none;gap:10px;align-items:center;width:min(560px,calc(100% - 32px))}
 #walkHud.on{display:flex}
+#rainHud{position:fixed;top:178px;left:16px;padding:10px 14px;display:none;width:min(420px,calc(100% - 32px));max-height:calc(100vh - 340px);overflow:auto}
+#rainHud.on{display:block}
+#rainHud .rh{display:flex;gap:10px;align-items:center;justify-content:space-between}#rainHud .rh b{font-size:15px}
+#rainTxt{margin:8px 0 6px;padding-left:18px;font-size:13px;line-height:1.4}#rainTxt li{margin:0 0 4px}
+#rainHud .fine{margin:0}.k{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 #walkBar{flex:1;height:6px;border-radius:9px;background:var(--chip);overflow:hidden}
 #walkBar i{display:block;height:100%;width:0;background:#8a5a2b}
 #walkTxt{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -104,7 +109,7 @@ a{color:var(--bronze)}
  #dock{left:8px;right:8px;bottom:8px;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity}
  .grp{flex-wrap:nowrap;flex:none}.sep{flex:none}
  #sheet{left:8px;right:8px;bottom:8px;max-height:70vh}
- #walkHud{top:auto;bottom:88px}
+ #walkHud{top:auto;bottom:88px}#rainHud{top:auto;bottom:88px;left:8px;right:8px;width:auto;max-height:38vh}
 }
 @media(prefers-reduced-motion:reduce){#sheet,#loader{transition:none}}
 </style>
@@ -260,6 +265,14 @@ a{color:var(--bronze)}
         <option value="51.5">52° N · London</option>
         <option value="-33.9">34° S · Sydney</option>
       </select></label>
+    <h2>Water</h2>
+    <div class="checks">
+      <label class="tog"><input type="checkbox" id="tRills">Rills in the spoke corridors</label>
+      <label class="tog"><input type="checkbox" id="tReflect">Reflecting ring outside the wall</label>
+      <label class="tog"><input type="checkbox" id="tSpouts">Wall spouts</label>
+      <label class="tog"><input type="checkbox" id="tCascade">Cascade down the drum</label>
+    </div>
+    <p class="note">Two rills, eight spouts into the slot drains, thirteen drum scuppers. Press <b>Rain</b> in the dock to follow the water.</p>
     <h2>Features</h2>
     <div class="checks">
       <label class="tog"><input type="checkbox" id="tTorches" checked>Torches</label>
@@ -278,6 +291,7 @@ a{color:var(--bronze)}
       <li><i style="background:#b9ad99"></i>Ring wall</li>
       <li><i style="background:#8f8370"></i>Spoke wall</li>
       <li><i style="background:#c9a24a"></i>Center inlay</li>
+      <li><i style="background:#6fa8c0"></i>Water</li>
       <li><i style="background:none;border-top:2px dashed #b8432a;height:0;margin-bottom:3px"></i>Walking route</li>
       <li><i style="background:none;border:1px dashed #7a4e22;height:8px"></i>Dome above</li>
     </ul>
@@ -287,6 +301,7 @@ a{color:var(--bronze)}
     <p>Every governing measure is a Fibonacci number or a power of φ. On the default design the 89′ diameter and 34′ height are Fibonacci numbers, and 89 ÷ 34 = 2.618 ≈ φ². Walls are φ ft thick and paths 10 ft wide, so wall to path is 1 : 10/φ = 1 : 6.18. Change the diameter or the wall : path ratio and the center chamber keeps its proportion of the circle while the walls and paths share the rest; ring heights step through Fibonacci numbers 3 to 55 ft. The spoke corridors are 10/φ ft wide, the parapet sill is 2φ ft, the cornice 1/φ ft and the plinth 1/φ ft.</p>
     <p>The arcade bays are Fibonacci counts, 34 · 21 · 13 · 8 from the outer ring in. Even-step profiles divide the 34′ apex into fifths, 6′-9⅝″ each, so the tallest point stays at 89 ÷ φ². Fibonacci heights 5 · 8 · 13 · 21 rise by φ ring to ring. The ribbed center dome and its lantern split their rise φ² : 1. The center floor is a sunflower: seeds on the golden angle, read as 34 spirals one way and 55 the other (or 55 and 89). Each oculus is its dome's diameter ÷ φ⁴, so the grand dome's is 13′. The plaza is Ø 144′ = 89 × φ, and the 34 center drains are set on the golden angle, 137.5°.</p>
     <p>The stone is laid to the same measures. Ashlar courses are φ ft high with blocks 2φ long, so each course is a 1 : 2φ block and four blocks make the 8φ ft texture repeat. Herringbone bricks are φ × 2φ ft. The spiral paving uses the Fibonacci squares 8 · 5 · 3 · 2 · 1 · 1 ft, which fill a 13′ × 8′ rectangle, and a quarter-circle through each square draws the golden spiral. Opus incertum has no fixed module, only stones averaging φ ft across.</p>
+    <p>Water follows the same measures. A rill is 1/φ ft wide between curbs 1/φ² wide and 1/φ³ high, with the water 1/φ⁴ deep. The reflecting ring is φ² ft wide and stands φ² ft outside the plinth, open on the entrance causeway. Eight spouts and thirteen drum scuppers keep to Fibonacci counts, and the cascade sheets are φ ft wide. Every spout and rill feeds the slot drains, which run on to the outer channel.</p>
     <h2>About the design</h2>
     <p>A labyrinth is not a maze: there is one path and no wrong turns. From the south doorway a straight spoke corridor runs to the innermost circuit. Walk it counterclockwise, step out and walk the middle circuit clockwise, then step out again and walk the outer circuit counterclockwise. A second spoke beside the first then delivers you to the center. The plan follows the 4-ring study model, with paths widened to golden proportions.</p>
     <h2>Credits</h2>
@@ -303,6 +318,14 @@ a{color:var(--bronze)}
   <button id="walkExit">Exit</button>
 </div>
 
+<div id="rainHud" class="glass" role="status">
+  <div class="rh"><b>Rain</b>
+    <select id="rainRate" aria-label="Rainfall"><option value="0.25">Light · ¼ in/h</option><option value="1" selected>Steady · 1 in/h</option><option value="2">Heavy · 2 in/h</option><option value="4">Storm · 4 in/h</option></select>
+    <button id="rainExit">Exit</button></div>
+  <ul id="rainTxt"></ul>
+  <p class="fine"><i class="k" style="background:#38bdf8"></i>moving dots show where the water runs; lit grates are the drains</p>
+</div>
+
 <nav id="dock" class="glass" aria-label="Rendering controls">
   <div class="grp" id="views" role="group" aria-label="Camera views">
     <button data-v="aerial">Aerial</button>
@@ -311,6 +334,7 @@ a{color:var(--bronze)}
     <button data-v="center">Center</button>
     <button data-v="plan">Plan</button>
     <button data-v="elevation">Elevation</button>
+    <button data-v="rain">Rain</button>
     <button data-v="walk">Walk the path</button>
   </div>
   <div class="sep"></div>
@@ -646,6 +670,22 @@ function makeGrate() {
   for (let i = 0; i < 8; i++) x.fillRect(i * 8 + 2, 0, 4, S);
   return texOf(c, 0.5);
 }
+// water: a tileable ripple for the rills' bump map, and falling streaks for the cascade sheets (alpha map)
+function makeRipple() {
+  const S = 128, c = cnv(S), x = c.getContext('2d'), im = x.createImageData(S, S), r = rng(77), ph = Array.from({ length: 7 }, () => [1 + (r() * 4 | 0), (r() * 2 | 0), r() * 6.2832]);
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { let v = 0; for (const [a, b, p] of ph) v += Math.sin((i * a + j * b) / S * 6.2832 + p); const g = Math.round(128 + v * 15), k = (j * S + i) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = g; im.data[k + 3] = 255; }
+  x.putImageData(im, 0, 0); return texOf(c, 3, false);
+}
+function makeStreak() {
+  const W = 64, Hh = 256, c = cnv(W, Hh), x = c.getContext('2d'), r = rng(88);
+  x.fillStyle = '#3c3c3c'; x.fillRect(0, 0, W, Hh);
+  for (let i = 0; i < 30; i++) {
+    const cx = 4 + r() * (W - 8), w = 1 + r() * 3, ph = r() * Hh, len = 70 + r() * 150, g = 170 + r() * 85;
+    for (const dy of [-Hh, 0, Hh]) { const gr = x.createLinearGradient(0, ph + dy, 0, ph + dy + len); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.3, `rgb(${g},${g},${g})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(cx - w / 2, ph + dy, w, len); }
+  }
+  x.globalCompositeOperation = 'multiply'; const e = x.createLinearGradient(0, 0, W, 0); e.addColorStop(0, '#000'); e.addColorStop(0.18, '#fff'); e.addColorStop(0.82, '#fff'); e.addColorStop(1, '#000'); x.fillStyle = e; x.fillRect(0, 0, W, Hh);
+  return texOf(c, 1, false);
+}
 // center inlay: a pentagram in a circle with a golden spiral, gold set in dark polished stone
 // The line colour (ink) follows the chosen metal. 'image' is the owner's own picture (IMG, a square canvas) in a metal ring.
 let IMG = null;
@@ -871,7 +911,14 @@ const M = {
   wash: new THREE.MeshBasicMaterial({ color: '#ffd9a8', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }),
   flame: flameMat(), flameBig: flameMat(),
   arc: new THREE.LineBasicMaterial({ color: '#e9dcff', transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }),
-  spray: new THREE.PointsMaterial({ color: '#e4f2fa', size: 0.17, transparent: true, opacity: 0.8, depthWrite: false })
+  spray: new THREE.PointsMaterial({ color: '#e4f2fa', size: 0.17, transparent: true, opacity: 0.8, depthWrite: false }),
+  rill: new THREE.MeshStandardMaterial({ color: '#27505f', roughness: 0.06, metalness: 0.15, bumpScale: 0.4 }),
+  fall: new THREE.MeshStandardMaterial({ color: '#eaf5fa', roughness: 0.15, transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide }),
+  sump: new THREE.MeshStandardMaterial({ color: '#2a2a28', metalness: 0.6, roughness: 0.5 }),
+  rain: new THREE.LineBasicMaterial({ color: '#cfe6f4', transparent: true, opacity: 0.5, depthWrite: false }),
+  flowDot: new THREE.PointsMaterial({ color: '#ffffff', size: 0.75, transparent: true, depthWrite: false }),
+  catchRing: new THREE.MeshBasicMaterial({ color: '#8fd6ff', transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }),
+  catch: new THREE.MeshBasicMaterial({ color: '#38a9e0', transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })
 };
 let METAL_VAR;
 // Stone and coursing pattern: the wall and floor textures. The metal's ink colours the spiral line in the spiral paving.
@@ -981,6 +1028,8 @@ function buildRoof(grp, d) {
   const fit = domeFit(d.roof); if (!fit.ok) return;
   const grand = d.roof === 'grand', k = grand ? 0 : 3, ys = WY + H[k], a = RO[k] + 0.25, rise = WY + fit.apex - ys, ro = grand ? (d.oculus ? a * OCU : 0) : a / PHI ** 3;
   const lt = grand ? 0 : rise / (PHI * PHI + 1), dr = rise - lt;   // center: dome : lantern = φ² : 1
+  const Rg = (a * a + rise * rise) / (2 * rise), ycg = ys + rise - Rg;   // height of the dome's outer surface at plan radius r (rain view)
+  const hAt = grand ? r => ycg + Math.sqrt(Math.max(0, Rg * Rg - r * r)) : r => r < ro ? ys + rise : ys + dr * Math.sqrt(Math.max(0, 1 - (r / a) ** 2));
   const N = 44, th = grand ? 1.3 : 0.75, outer = [], inner = [];
   if (grand) {
     const R = (a * a + rise * rise) / (2 * rise), yc = ys + rise - R, p0 = Math.asin(Math.min(1, a / R)), p1 = Math.asin(ro / R);
@@ -1012,7 +1061,7 @@ function buildRoof(grp, d) {
     const cu = new THREE.Mesh(new THREE.LatheGeometry(cpts, 40), M.accent); cu.position.y = yb + lh + dsk; cu.castShadow = true; grp.add(cu);
     const fs = new THREE.Mesh(new THREE.SphereGeometry(fin / 2, 20, 14), M.accent); fs.position.y = WY + fit.apex - fin / 2; grp.add(fs);
   }
-  return { apex: WY + fit.apex, apexH: fit.apex, ocu: grand ? 2 * ro : 0, base: 2 * a, grand, lantern: !grand };
+  return { apex: WY + fit.apex, apexH: fit.apex, ocu: grand ? 2 * ro : 0, base: 2 * a, grand, lantern: !grand, a, ro, ys, hAt };
 }
 const PIECE_R = { sphere: 1.7, spiral: 3, fountain: 3.7, flame: 1.7, tesla: 1.95, none: 1 };   // plan radius of each center piece at full size
 function buildCenter(grp0, d) {
@@ -1103,11 +1152,174 @@ function buildDrains(grp, rings, d) {
   annFull(G, R0 + 1.5, R0 + 2.1, 0, 360, 0.15, 0.16, { ends: false });
   for (const [xc, i, j] of RADIAL) { const y1 = Math.sqrt(RM[i] ** 2 - xc * xc) - 1, y2 = Math.sqrt(RM[j] ** 2 - xc * xc) + 1; for (const sx of [-1, 1]) { const x = xc + sx * (W / 2 + 0.27); boxW(G, x - 0.15, x + 0.15, WY + 0.002, WY + 0.012, Math.min(y1, y2), Math.max(y1, y2)); } }
   addMesh(grp, G, M.drain, false);
-  // 34 drains on the golden angle: on the sunflower inlay they sit on its 34 outermost seeds
-  const holes = [], hole = (x, z) => { const g = new THREE.CircleGeometry(0.2, 18).rotateX(-Math.PI / 2); g.translate(x, WY + 0.02, z); holes.push(g); };
-  if (d.inlay === 'penta') { const c = (RC - 0.9) / Math.sqrt(42); for (let n = 8; n < 42; n++) { const a = n * GOLDEN * DEG, r = c * Math.sqrt(n); hole(r * Math.cos(a), -r * Math.sin(a)); } }
-  else { const sd = sunSeeds(d.inlay === 'sun55' ? [55, 89] : [34, 55]), Rm = RC - 0.35; for (let i = sd.pts.length - 34; i < sd.pts.length; i++) { const [x, y] = sd.pts[i]; hole(x * Rm, y * Rm); } }
-  addMesh(grp, holes, M.dark, false);
+  const holes = holeSpots(d).map(([x, z]) => { const g = new THREE.CircleGeometry(0.2, 18).rotateX(-Math.PI / 2); g.translate(x, WY + 0.02, z); return g; });
+  addMesh(grp, holes, M.sump, false);
+}
+// 34 drains on the golden angle: on the sunflower inlay they sit on its 34 outermost seeds
+function holeSpots(d) {
+  const out = [];
+  if (d.inlay === 'penta') { const c = (RC - 0.9) / Math.sqrt(42); for (let n = 8; n < 42; n++) { const a = n * GOLDEN * DEG, r = c * Math.sqrt(n); out.push([r * Math.cos(a), -r * Math.sin(a)]); } }
+  else { const sd = sunSeeds(d.inlay === 'sun55' ? [55, 89] : [34, 55]), Rm = RC - 0.35; for (let i = sd.pts.length - 34; i < sd.pts.length; i++) { const [x, y] = sd.pts[i]; out.push([x * Rm, y * Rm]); } }
+  return out;
+}
+
+// ---------- water ----------
+// Four options, each its own part of one group, so a toggle rebuilds only the water: two rills in the spoke corridors, a reflecting
+// ring outside the wall, eight wall spouts that pour into the slot drains, and thirteen scuppers sending a cascade down the drum.
+// Measures are powers of φ: rills 1/φ wide between 1/φ² curbs, the ring φ² wide and φ² off the plinth, sheets φ wide.
+const PHI2 = PHI * PHI, PHI3 = PHI2 * PHI, PHI4 = PHI2 * PHI2;
+const WATER = { rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', cascade: 'tCascade' };
+const zAt = (x, r) => Math.sqrt(Math.max(0, r * r - x * x));   // south (z) of the point on radius r at plan x
+const wetOn = k => $('#' + WATER[k]).checked;
+const poolGeo = () => { const r1 = R0 + PHI2, gx = Q / 2 + 0.9; return { r1, r2: r1 + PHI2, xl: XR - gx, xh: XR + gx }; };   // the ring is open on the entrance causeway
+const rillRuns = () => [{ x: XR, za: zAt(XR, RO[3]) + 1.2, zb: zAt(XR, R0 + 0.45) }, { x: -XR, za: zAt(XR, RC) + 1.2, zb: zAt(XR, RM[1]) }];   // basin to grate; both flow outward
+const SCUPPERS = 13, inGate = (x, z) => z > 0 && Math.abs(x - XR) < Q / 2 + 0.9;
+function dropGroup(g) { if (!g) return; if (g.parent) g.parent.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+function addAnim(f, tag) { f[tag] = true; anims.push(f); }
+function dropAnims(tag) { for (let i = anims.length - 1; i >= 0; i--) if (anims[i][tag]) anims.splice(i, 1); }
+function waterReflect(grp) {
+  const { r1, r2, xl, xh } = poolGeo(), cw = 1 / PHI2, yb = 0.14, yc = yb + cw, yw = yb + 1 / PHI3, S = [], Wt = [];
+  const A0 = r => endAng({ X: xh }, r), A1 = r => endAng({ X: xl }, r, 1);   // from the east edge of the causeway round the north to its west edge
+  annSeg(S, r1, r1 + cw, A0(r1 + cw), A1(r1 + cw), A0(r1), A1(r1), yb, yc, { ends: false });
+  annSeg(S, r2 - cw, r2, A0(r2), A1(r2), A0(r2 - cw), A1(r2 - cw), yb, yc, { ends: false });
+  annSeg(Wt, r1 + cw, r2 - cw, A0(r2 - cw), A1(r2 - cw), A0(r1 + cw), A1(r1 + cw), yb, yw, { ends: false });
+  for (const x of [xh, xl]) boxSeg(S, x, zAt(x, r1), x, zAt(x, r2), cw, yb, yc);
+  addMesh(grp, S, M.stone, false); addMesh(grp, Wt, M.water, false);
+}
+function waterRills(grp) {
+  const S = [], Wt = [], G = [], rw = 1 / PHI, cw = 1 / PHI2, ch = 1 / PHI3, yw = WY + 1 / PHI4, br = rw / 2 + cw + 0.22;
+  for (const { x, za, zb } of rillRuns()) {
+    annFull(S, br - cw, br, 0, 360, WY, WY + ch, { ends: false }); S[S.length - 1].translate(x, 0, za);   // head basin, a ring of curb
+    const c = new THREE.CircleGeometry(br - cw, 28).rotateX(-Math.PI / 2); uvWorld(c, x, yw, za); c.translate(x, yw, za); Wt.push(c);
+    const z0 = za + br - cw; if (zb - z0 < 1) continue;
+    boxW(S, x - rw / 2 - cw, x - rw / 2, WY, WY + ch, z0, zb); boxW(S, x + rw / 2, x + rw / 2 + cw, WY, WY + ch, z0, zb);
+    boxW(Wt, x - rw / 2, x + rw / 2, WY, yw, z0, zb);
+    boxW(G, x - rw / 2 - cw, x + rw / 2 + cw, WY, WY + 0.03, zb, zb + 0.5);   // the rill ends in a grate
+  }
+  addMesh(grp, S, M.stone, false); addMesh(grp, G, M.drain, false);
+  const m = new THREE.Mesh(mergeGeometries(Wt, false), M.rill); m.receiveShadow = true; Wt.forEach(g => g.dispose()); grp.add(m);
+  addAnim(dt => { const t = M.rill.bumpMap; t.offset.y = (t.offset.y - dt * 0.3) % 1; }, 'water');
+}
+function waterSpouts(grp) {
+  const A = [], spots = [];
+  // two corridors, two walls each, two crossings each: the faces that look into a corridor between a pair of spoke walls
+  for (const [m, dir] of [[0, 1], [1, 1], [3, -1], [4, -1], [1, -1], [2, -1], [5, 1], [6, 1]]) {
+    const [xc, i, j, c] = RADIAL[m], hc = Math.min(H[c], H[c + 1]), z = (zAt(xc, RM[i]) + zAt(xc, RM[j])) / 2, xf = xc + dir * W / 2;
+    const y = WY + Math.max(0.8, Math.min(2, hc - CORN - 0.55));   // under the arcade sheet, which starts 2φ up
+    boxW(A, Math.min(xf, xf + dir * 0.12), Math.max(xf, xf + dir * 0.12), y - 0.32, y + 0.32, z - 0.32, z + 0.32);
+    const n = new THREE.CylinderGeometry(0.1, 0.12, 0.3, 12); n.rotateZ(Math.PI / 2); n.translate(xf + dir * 0.26, y, z); A.push(n);
+    spots.push([xf + dir * 0.4, y - 0.06, z, dir]);   // 0.4 out: over the wall-foot slot drain
+  }
+  addMesh(grp, A, M.accent);
+  const per = 40, N = spots.length * per, pos = new Float32Array(N * 3), ph = new Float32Array(N), jz = new Float32Array(N), r = rng(12);
+  for (let i = 0; i < N; i++) { ph[i] = r(); jz[i] = (r() - 0.5) * 0.07; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const upd = t => { spots.forEach(([x, y, z, dir], s) => { const tf = Math.sqrt(2 * (y - WY - 0.04) / 32.2); for (let k = 0; k < per; k++) { const i = s * per + k, tau = ((t * 1.7 + ph[i]) % 1) * tf; pos[i * 3] = x + dir * 0.12 * tau / tf; pos[i * 3 + 1] = y - 16.1 * tau * tau; pos[i * 3 + 2] = z + jz[i]; } }); g.attributes.position.needsUpdate = true; };
+  upd(0); const pts = new THREE.Points(g, M.spray); pts.frustumCulled = false; grp.add(pts);
+  addAnim((dt, t) => upd(t), 'water');
+}
+function waterCascade(grp) {
+  const yT = WY + H[0], ys = yT - CORN - 0.45, hS = ys - WY - 0.04, rs = RO[0] + 0.55, Sc = [], F = [], spots = [];
+  for (let i = 0; i < SCUPPERS; i++) {
+    const a = (90 + (i + 0.5) * 360 / SCUPPERS) * DEG, c = Math.cos(a), s = -Math.sin(a);
+    if (inGate(rs * c, rs * s)) continue;
+    const th = Math.atan2(c, s), sc = new THREE.BoxGeometry(1 / PHI, 0.4, 0.62); sc.translate(0, ys, RO[0] + 0.3); sc.rotateY(th); Sc.push(sc);
+    const f = new THREE.PlaneGeometry(PHI, hS), uv = f.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setY(k, uv.getY(k) * hS / 4);
+    f.translate(0, ys - hS / 2, rs); f.rotateY(th); F.push(f); spots.push([c, s]);
+  }
+  addMesh(grp, Sc, M.accent);
+  if (!F.length) return;
+  const sheet = new THREE.Mesh(mergeGeometries(F, false), M.fall); sheet.renderOrder = 3; sheet.userData.noAO = true; F.forEach(g => g.dispose()); grp.add(sheet);
+  const per = 14, N = spots.length * per, pos = new Float32Array(N * 3), ph = new Float32Array(N), lat = new Float32Array(N), r = rng(19);
+  for (let i = 0; i < N; i++) { ph[i] = r(); lat[i] = (r() - 0.5) * PHI; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const upd = t => { spots.forEach(([c, s], q) => { for (let k = 0; k < per; k++) { const i = q * per + k, u = (t * 1.3 + ph[i]) % 1, rr = rs + 0.15 + 0.5 * u; pos[i * 3] = rr * c - s * lat[i]; pos[i * 3 + 1] = WY + 0.05 + 4.4 * u * (1 - u); pos[i * 3 + 2] = rr * s + c * lat[i]; } }); g.attributes.position.needsUpdate = true; };
+  upd(0); const pts = new THREE.Points(g, M.spray); pts.frustumCulled = false; grp.add(pts);
+  addAnim((dt, t) => { const a = M.fall.alphaMap; a.offset.y = (a.offset.y + dt * 1.2) % 1; upd(t); }, 'water');
+}
+function buildWater() {
+  dropAnims('water'); dropGroup(REF.water);
+  const g = new THREE.Group(); monument.add(g); REF.water = g;
+  const part = (k, f) => { const s = new THREE.Group(); if (wetOn(k)) { f(s); g.add(s); } return s; };
+  part('reflect', waterReflect); part('rills', waterRills); REF.spouts = part('spouts', waterSpouts); REF.cascade = part('cascade', waterCascade);
+  setInfill(); renderer.shadowMap.needsUpdate = true; invalidate();
+}
+
+// ---------- rain view ----------
+// Rain falls only where the sky is open: through the oculus, over the dome, on the paths and wall tops, and on the plaza. Blue dots run
+// along the drain network: catch circle to the 34 center drains and the chamber slot, out of the west spoke corridor, the long way round
+// the outer ring's slot to the entrance and the outer channel; and the roof's runoff down the drum.
+let rainOn = false;
+const RAIN_MULT = { 0.25: 0.4, 1: 1, 2: 1.5, 4: 2.2 };
+function ghostRoof(on) { for (const m of [M.domeStone, M.coffer]) { m.transparent = on; m.opacity = on ? 0.14 : 1; m.depthWrite = !on; m.needsUpdate = true; } }
+function setRain(on) {
+  if (on === rainOn) return;
+  rainOn = on; $('#rainHud').classList.toggle('on', on); ghostRoof(on);
+  for (const m of [M.drain, M.sump]) { m.emissive.set(on ? '#1b86d6' : '#000000'); m.emissiveIntensity = on ? 0.8 : 0; }
+  if (REF.drains) REF.drains.visible = $('#tDrains').checked || on;
+  if (on) buildRain(D(), REF.dome); else { dropGroup(REF.rain); REF.rain = null; dropAnims('rain'); }
+  renderer.shadowMap.needsUpdate = true; invalidate();
+}
+function updateRainHud(d, dome) {
+  const rate = +$('#rainRate').value, gpm = a => a * rate / 12 * 7.48052 / 60, f = v => v < 1 ? v.toFixed(2) : v < 10 ? v.toFixed(1) : Math.round(v).toLocaleString(), li = [], pi = Math.PI;
+  const out = 'the outer channel' + (wetOn('reflect') ? ' and on into the reflecting ring' : '');
+  if (dome && dome.grand) {
+    const roofA = pi * dome.a ** 2, ocuA = pi * dome.ro ** 2;
+    li.push(dome.ro > 0 ? `<b>Oculus</b> Ø ${ftin(2 * dome.ro)}: ${f(ocuA)} sq ft takes <b>${f(gpm(ocuA))} gal/min</b>. It lands on a catch circle in the center chamber and drops into the 34 golden-angle drains (${f(gpm(ocuA) / 34)} gal/min each), then runs round the chamber slot, out of the west spoke corridor, the long way round the outer ring's slot and out of the entrance to ${out}.` : '<b>No oculus:</b> no rain reaches the floor under the dome.');
+    li.push(`<b>Dome</b> sheds ${f(gpm(roofA - ocuA))} gal/min to the drum. ${SCUPPERS} scuppers (${f(gpm(roofA - ocuA) / SCUPPERS)} gal/min each) ${wetOn('cascade') ? 'pour down the drum cascade' : 'let it run down the drum'} to the plinth, then ${out}.`);
+  } else if (dome) {
+    const roofA = pi * dome.a ** 2, openA = pi * R0 ** 2 - roofA;
+    li.push(`<b>Center dome and lantern</b> shed ${f(gpm(roofA))} gal/min onto the circuit around the chamber, where the ring slots catch it.`);
+    li.push(`<b>Open paths and wall tops</b> (${f(openA)} sq ft) receive ${f(gpm(openA))} gal/min. Each ring has a slot drain along its inner face; they run to the entrance and ${out}.`);
+  } else li.push(`<b>Open to the sky:</b> the plan (${f(pi * R0 ** 2)} sq ft) receives <b>${f(gpm(pi * R0 ** 2))} gal/min</b>. The chamber's 34 golden-angle drains and the slots at every ring and spoke carry it to the entrance and ${out}.`);
+  if (wetOn('rills') || wetOn('spouts')) li.push((wetOn('rills') ? 'The rills end in grates' : '') + (wetOn('rills') && wetOn('spouts') ? ' and the spouts' : wetOn('spouts') ? 'The spouts' : '') + ' pour into the slot drains, so they join the same network.');
+  $('#rainTxt').innerHTML = li.map(t => '<li>' + t + '</li>').join('');
+}
+function buildRain(d, dome) {
+  dropGroup(REF.rain); dropAnims('rain');
+  const g = new THREE.Group(); monument.add(g); REF.rain = g; updateRainHud(d, dome);
+  const rate = +$('#rainRate').value, mult = RAIN_MULT[rate] || 1, r = rng(5), top = Math.max(dome ? dome.apex : 0, WY + Math.max(...H)) + 12;
+  const wallTop = rad => { for (let k = 0; k < 4; k++) if (rad >= RI[k] && rad <= RO[k]) return WY + H[k]; return rad > R0 + 1 ? 0.14 : WY; };
+  const floorAt = rad => dome && rad < dome.a ? (dome.grand && rad < dome.ro ? WY : dome.hAt(rad)) : wallTop(rad);
+  const Dr = [], spawn = (n, r0, r1, ceil, flat) => { for (let i = 0; i < n; i++) { const rad = Math.sqrt(r0 * r0 + (r1 * r1 - r0 * r0) * r()), a = r() * 6.2832; Dr.push([rad * Math.cos(a), rad * Math.sin(a), flat === undefined ? floorAt(rad) : flat, ceil, 28 + r() * 12]); } };
+  spawn(Math.round(2600 * mult), 0, 58, top);
+  const oculus = dome && dome.grand && dome.ro > 0; if (oculus) spawn(Math.round(240 * mult), 0, dome.ro * 0.96, dome.apex + 9, WY);
+  const N = Dr.length, pos = new Float32Array(N * 6), Y = Dr.map(([x, z, f, c]) => f + r() * (c - f)), lg = new THREE.BufferGeometry();
+  lg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const put = () => { for (let i = 0; i < N; i++) { const q = Dr[i], y = Y[i], j = i * 6; pos[j] = q[0]; pos[j + 1] = Math.max(q[2], y); pos[j + 2] = q[1]; pos[j + 3] = q[0]; pos[j + 4] = Math.max(q[2], y + 1.1 + q[4] * 0.03); pos[j + 5] = q[1]; } lg.attributes.position.needsUpdate = true; };
+  put(); const lines = new THREE.LineSegments(lg, M.rain); lines.frustumCulled = false; g.add(lines);
+  addAnim(dt => { for (let i = 0; i < N; i++) { const q = Dr[i]; Y[i] -= q[4] * dt; if (Y[i] < q[2]) Y[i] += q[3] - q[2]; } put(); }, 'rain');
+  // the catch circle under the oculus (or the whole chamber floor under open sky)
+  const wet = !dome || oculus, patch = oculus ? dome.ro : RC - 0.35;
+  if (wet) {
+    const c = new THREE.Mesh(new THREE.CircleGeometry(patch, 64).rotateX(-Math.PI / 2), M.catch); c.position.y = WY + 0.03; c.renderOrder = 3; c.userData.noAO = true; g.add(c);
+    const L = []; annFull(L, patch - 0.14, patch, 0, 360, WY + 0.03, WY + 0.034, { ends: false }); const rg = new THREE.Mesh(L[0], M.catchRing); rg.renderOrder = 3; rg.userData.noAO = true; g.add(rg);
+  }
+  // flow paths
+  const paths = [], fy = WY + 0.09, P3 = (x, y, z) => new V3(x, y, z), polar = (rad, a, y) => P3(rad * Math.cos(a * DEG), y, -rad * Math.sin(a * DEG));
+  const arc = (rad, a0, a1, y = fy) => { const n = Math.max(6, Math.ceil(Math.abs(a1 - a0) * DEG * rad / 1.2)); return Array.from({ length: n + 1 }, (_, i) => polar(rad, a0 + (a1 - a0) * i / n, y)); };
+  const rc = RC - 0.27, xw = -(W / 2 + 0.27), r0s = RI[0] - 0.27, rco = R0 + 1.8;
+  if (wet) {
+    for (let q = 0; q < 8; q++) paths.push([polar(patch * 0.3, q * 45, fy), polar(Math.max(rc, patch * 0.3 + 0.5), q * 45, fy)]);
+    const aw = angX(xw, rc); paths.push(arc(rc, 90, aw), arc(rc, 90, aw - 360));
+    paths.push([P3(xw, fy, zAt(xw, rc)), P3(xw, fy, zAt(xw, r0s))]);
+  }
+  paths.push(arc(r0s, angX(xw, r0s), angX(XB0, r0s) - 360));   // ring 0's slot, the long way round to the east side of the entrance
+  paths.push([P3(XB0 - 0.3, fy, zAt(XB0 - 0.3, r0s)), P3(XB0 - 0.3, fy, zAt(XB0 - 0.3, R0 + 0.9))]);
+  paths.push(arc(rco, angX(XB0 + 0.3, rco), 450, 0.26), arc(rco, angX(XA - 0.3, rco), 90, 0.26));   // the outer channel, both ways to the north
+  if (dome) for (let i = 0; i < SCUPPERS; i++) {
+    const a = (90 + (i + 0.5) * 360 / SCUPPERS), c = Math.cos(a * DEG), s = -Math.sin(a * DEG); if (inGate((R0 + 1) * c, (R0 + 1) * s)) continue;
+    const r0 = dome.ro > 0 ? dome.ro * 1.3 : dome.a * 0.3, p = [];
+    for (let k = 0; k <= 12; k++) { const rad = r0 + (dome.a - r0) * k / 12; p.push(polar(rad, a, dome.hAt(rad) + 0.15)); }
+    p.push(polar(dome.a + 0.3, a, dome.ys - 0.3), polar(dome.a + 0.3, a, WY + 0.1));
+    p.push(dome.grand ? polar(rco, a, 0.26) : polar(RI[2] - 0.27, a, fy)); paths.push(p);
+  }
+  const SP = 2.8, V = 5.5, pp = paths.map(p => { const cum = [0]; for (let i = 1; i < p.length; i++) cum.push(cum[i - 1] + p[i].distanceTo(p[i - 1])); return { p, cum, L: cum[cum.length - 1] }; }).filter(q => q.L > 1);
+  const cnt = pp.map(q => Math.max(1, Math.round(q.L / SP))), dp = new Float32Array(cnt.reduce((a, b) => a + b, 0) * 3), dg = new THREE.BufferGeometry();
+  dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  const place = t => { let o = 0; pp.forEach((q, qi) => { const n = cnt[qi], gap = q.L / n; for (let k = 0; k < n; k++) { const s = (k * gap + t * V) % q.L; let i = 1; while (i < q.cum.length - 1 && q.cum[i] < s) i++; const a = q.p[i - 1], b = q.p[i], u = (s - q.cum[i - 1]) / ((q.cum[i] - q.cum[i - 1]) || 1); dp[o++] = a.x + (b.x - a.x) * u; dp[o++] = a.y + (b.y - a.y) * u; dp[o++] = a.z + (b.z - a.z) * u; } }); dg.attributes.position.needsUpdate = true; };
+  place(0); const dots = new THREE.Points(dg, M.flowDot); dots.frustumCulled = false; dots.renderOrder = 5; g.add(dots);
+  addAnim((dt, t) => place(t), 'rain');
 }
 
 // Greek colonnade: fluted Doric columns on the bay grid, joined by an entablature; open to walk through anywhere
@@ -1208,12 +1420,13 @@ function buildMonument() {
   const roof = new THREE.Group(); monument.add(roof); const dome = buildRoof(roof, d);
   const center = new THREE.Group(); monument.add(center); const cp = buildCenter(center, d);
   const torches = new THREE.Group(); monument.add(torches); const tl = buildTorches(torches, rings); torches.visible = d.torches;
-  const drains = new THREE.Group(); monument.add(drains); buildDrains(drains, rings, d); drains.visible = d.drains;
+  const drains = new THREE.Group(); monument.add(drains); buildDrains(drains, rings, d); drains.visible = d.drains || rainOn;
   // night uplights on the inner circuit, washing the drum and the dome
   const ups = [], G = [];
   for (let i = 0; i < 8; i++) { const a = 22.5 + i * 45; if (a > 240 && a < 300) continue; const r = CIRC[2] - Math.min(3.4, P * 0.34), x = r * Math.cos(a * DEG), z = -r * Math.sin(a * DEG); boxW(G, x - 0.6, x + 0.6, WY - 0.01, WY + 0.05, z - 0.6, z + 0.6); const s = new THREE.SpotLight('#ffd7a1', 0, 90, 0.5, 0.7, 1.3); s.position.set(x, WY + 0.3, z); s.target.position.set(x * 0.45, WY + Math.max(...H) + 3, z * 0.45); s.visible = false; monument.add(s, s.target); ups.push(s); }
   addMesh(monument, G, M.glass, false);
   REF = { rings: ringsRef, radS, radH, radC, ivy, floorL, screen, solid, roof, center, torches, drains, torchLights: tl, centerLight: cp.light, ups, dome, top: cp.top, rings2: rings };
+  buildWater(); if (rainOn) buildRain(d, dome);
   buildLabels(d, dome, cp);
   setInfill(); updateSpecs(d, dome); drawPlan(d, dome);
   renderer.shadowMap.needsUpdate = true; invalidate();
@@ -1405,7 +1618,7 @@ function updateSun() {
 function refreshEnv() {
   if (envRT) envRT.dispose();
   envRT = pmrem.fromScene(envScene, 0, 1, 2000); scene.environment = envRT.texture; envDirty = false; lastEnv = performance.now();
-  for (const m of [M.metal, M.accent, M.screen, M.water, M.domeGlass, M.copper]) { const first = !m.envMap; m.envMap = envRT.texture; m.envMapIntensity = metalEnv; if (first) m.needsUpdate = true; }
+  for (const m of [M.metal, M.accent, M.screen, M.water, M.rill, M.domeGlass, M.copper]) { const first = !m.envMap; m.envMap = envRT.texture; m.envMapIntensity = metalEnv; if (first) m.needsUpdate = true; }
   renderer.shadowMap.needsUpdate = true;
 }
 
@@ -1456,7 +1669,8 @@ function viewDefs() {
     entrance: { p: [XR, WY + 5.4, R0 + 9], t: [XR, WY + 7.5, R0 - 25], fov: 62 },
     center: { p: [-3.2 * c, WY + 5.4, 5.2 * c], t: [0.4 * c, WY + 21, -1.2 * c], fov: 78 },
     plan: { p: [0, 560, 0.01], t: [0, 0, 0], fov: 18, fixed: true },
-    elevation: { p: [0, 19, 230 * Math.max(0.6, v)], t: [0, 16, 0], fov: 30 }
+    elevation: { p: [0, 19, 230 * Math.max(0.6, v)], t: [0, 16, 0], fov: 30 },
+    rain: { p: [84 * v, 86 * v, 108 * v], t: [0, 5 * v, 0], fov: 38 }
   };
 }
 layoutRoute();
@@ -1465,7 +1679,7 @@ const toW = v => v.clone().applyMatrix4(world.matrixWorld);
 function sheetOffset() { offTarget = (!$('#sheet').classList.contains('off') && innerWidth > 860) ? ($('#sheet').offsetWidth + 16) / 2 : 0; invalidate(); }
 function applyOffset() { const oy = innerWidth > 600 && !$('#dock').hidden ? Math.round(($('#dock').offsetHeight - 40) / 2) : 0; camera.setViewOffset(innerWidth, innerHeight, offCur, oy, innerWidth, innerHeight); }
 function invalidate() { dirty = Math.max(dirty, 2); }
-function markView(v) { document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); current = v; if (REF.roof) REF.roof.visible = v !== 'plan'; renderer.shadowMap.needsUpdate = true; try { history.replaceState(null, '', '#' + v); } catch (e) {} }
+function markView(v) { document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); current = v; if (REF.roof) REF.roof.visible = v !== 'plan'; if (REF.drains) setRain(v === 'rain'); renderer.shadowMap.needsUpdate = true; try { history.replaceState(null, '', '#' + v); } catch (e) {} }
 function goView(v, instant) {
   if (v === 'walk') return startWalk();
   stopWalk(true);
@@ -1535,6 +1749,10 @@ function drawPlan(d, dome) {
     if (bears) { const g = []; for (let i = 0; i <= 12; i++) g.push(P2(RO[k], eO + (sO + 360 - eO) * i / 12)); for (let i = 12; i >= 0; i--) g.push(P2(RI[k], eI + (sI + 360 - eI) * i / 12)); s.push(poly(g, 'none').replace('fill="none"', 'fill="none" stroke="#8f8370" stroke-width=".25" stroke-dasharray=".8 .6"')); }
   }
   for (const [xc, i, j] of RADIAL) { const y1 = Math.sqrt(RM[i] ** 2 - xc * xc), y2 = Math.sqrt(RM[j] ** 2 - xc * xc); s.push(`<rect x="${f(xc - W / 2)}" y="${f(y2)}" width="${f(W)}" height="${f(y1 - y2)}" fill="#8f8370"/>`); }
+  { const wc = '#6fa8c0';
+    if (wetOn('reflect')) { const { r1, r2, xl, xh } = poolGeo(), a0 = r => endAng({ X: xh }, r), a1 = r => endAng({ X: xl }, r, 1), n = 90, pts = [];
+      for (let i = 0; i <= n; i++) pts.push(P2(r2, a0(r2) + (a1(r2) - a0(r2)) * i / n)); for (let i = n; i >= 0; i--) pts.push(P2(r1, a0(r1) + (a1(r1) - a0(r1)) * i / n)); s.push(poly(pts, wc)); }
+    if (wetOn('rills')) for (const { x, za, zb } of rillRuns()) s.push(`<rect x="${f(x - 0.5)}" y="${f(za)}" width="1" height="${f(zb - za)}" fill="${wc}"/>`); }
   s.push(`<circle r="${f(RC - 0.35)}" fill="#2c2f33"/><circle r="${f((RC - 0.35) * 0.62)}" fill="none" stroke="#c9a24a" stroke-width=".35"/>`);
   { const R2 = (RC - 0.35) * 0.62, p = []; for (let i = 0; i <= 5; i++) { const a = -90 + i * 144; p.push(f(R2 * Math.cos(a * DEG)) + ',' + f(R2 * Math.sin(a * DEG))); } s.push(`<polyline fill="none" stroke="#c9a24a" stroke-width=".35" points="${p.join(' ')}"/>`); }
   if (dome) { s.push(`<circle r="${f(dome.base / 2)}" fill="none" stroke="#7a4e22" stroke-width=".35" stroke-dasharray="1.4 1"/>`); if (dome.ocu) s.push(`<circle r="${f(dome.ocu / 2)}" fill="none" stroke="#7a4e22" stroke-width=".3"/>`); }
@@ -1544,6 +1762,11 @@ function drawPlan(d, dome) {
   s.push(`<g fill="#1d1a16" font-family="Figtree,system-ui,sans-serif" font-size="5"><path d="M-70 -66 L-68 -72 L-66 -66 Z"/><text x="-68" y="-60" text-anchor="middle">N</text>`);
   s.push(`<rect x="-70" y="70" width="20" height="1.4"/><rect x="-70" y="70" width="10" height="1.4" fill="#fff" stroke="#1d1a16" stroke-width=".25"/><text x="-48" y="72">20 ft</text></g>`);
   $('#plan').innerHTML = s.join('');
+}
+function waterSpec() {
+  const on = Object.keys(WATER).filter(wetOn), { r2 } = poolGeo();
+  if (!on.length) return 'center piece only; slot drains at every ring and spoke';
+  return on.map(k => ({ rills: '2 rills, 1/φ ft wide between 1/φ² curbs, basin to grate', reflect: 'reflecting ring φ² ft wide, φ² ft beyond the plinth, Ø ' + ftin(2 * r2), spouts: '8 wall spouts into the slot drains', cascade: SCUPPERS + ' scuppers, sheets φ ft wide down the drum' })[k]).join('; ');
 }
 function updateSpecs(d, dome) {
   const pre = presetOf(H), fib = pre.startsWith('even') ? ' (steps of 34′ ÷ 5)' : pre === 'pyramid' || pre === 'inverted' ? ' (each × φ)' : H.every(h => FIBH.includes(h)) ? ' (Fibonacci)' : '';
@@ -1561,7 +1784,7 @@ function updateSpecs(d, dome) {
     ['Walk to center', '≈ ' + Math.round(INSIDE / 10) * 10 + ' ft from the doorway'], ['Round trip', '≈ ' + (Math.round(INSIDE * 2 / 10) * 10).toLocaleString() + ' ft'],
     ['Entrance', ftin(Q) + ' doorway facing ' + BEARING_NAMES[$('#bearing').value].toLowerCase() + ', first turn ' + ($('#mirror').value === '1' ? 'left' : 'right')],
     ['Plaza', 'Ø 144′' + (DIA === DIA0 ? ' = 89 × φ' : '')], ['Center inlay', d.inlay === 'image' ? 'your own image in a metal ring' : d.inlay === 'penta' ? 'pentagram and golden spiral' : (d.inlay === 'sun55' ? '55 and 89' : '34 and 55') + ' counter-rotating spirals'],
-    ['Stone, metal', $('#stone').selectedOptions[0].textContent.split(' · ')[0] + ', ' + $('#metal').selectedOptions[0].textContent.toLowerCase()], ['Coursing', COURSING[$('#pattern').value]], ['Center drains', '34 on the golden angle, 137.5°']
+    ['Stone, metal', $('#stone').selectedOptions[0].textContent.split(' · ')[0] + ', ' + $('#metal').selectedOptions[0].textContent.toLowerCase()], ['Coursing', COURSING[$('#pattern').value]], ['Center drains', '34 on the golden angle, 137.5°'], ['Water', waterSpec()]
   ];
   $('#specs').innerHTML = specs.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
   $('#sizeLine').textContent = ftr(2 * R0) + ' × ' + ftr(2 * R0) + ' × ' + ftr(top);
@@ -1569,7 +1792,7 @@ function updateSpecs(d, dome) {
 }
 
 // ---------- UI ----------
-const KEYS = ['time', 'season', 'stone', 'metal', 'pattern', 'infill', 'dia', 'ratio', 'profile', 'roof', 'finish', 'centerPiece', 'inlay', 'bearing', 'mirror', 'lat'], CHECKS = ['tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tTorches', 'tDrains', 'tIvy', 'tFloor'];
+const KEYS = ['time', 'season', 'stone', 'metal', 'pattern', 'infill', 'dia', 'ratio', 'profile', 'roof', 'finish', 'centerPiece', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate'], CHECKS = ['tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tCascade'];
 // Before S10 one palette set both: bronze · travertine, silver · granite, gold · white marble, corten · concrete.
 const LEGACY_PALETTE = { bronze: ['travertine', 'bronze'], silver: ['granite', 'silver'], gold: ['marble', 'gold'], corten: ['concrete', 'steel'] };
 function save() { try { const o = {}; KEYS.forEach(k => o[k] = $('#' + k).value); CHECKS.forEach(k => o[k] = $('#' + k).checked); o.heights = H; localStorage.setItem('phiCircle2', JSON.stringify(o)); } catch (e) {} syncPreset(); }
@@ -1646,6 +1869,8 @@ function setInfill() {
   REF.rings.forEach(r => { r.stone.visible = (!hedge && !colo) || r.bears; r.hedge.visible = hedge && !r.bears; r.colo.visible = colo && !r.bears; });
   REF.radS.visible = !hedge && !colo; REF.radH.visible = hedge; REF.radC.visible = colo; REF.screen.visible = v === 'screen'; REF.solid.visible = v === 'solid';
   REF.ivy.visible = $('#tIvy').checked && !hedge;
+  if (REF.spouts) REF.spouts.visible = !hedge && !colo;   // the spouts are fixed to stone spoke walls
+  if (REF.cascade) REF.cascade.visible = REF.rings[0].stone.visible;
   renderer.shadowMap.needsUpdate = true; invalidate();
 }
 function setMirror() { world.scale.x = $('#mirror').value === '1' ? -1 : 1; world.updateMatrixWorld(); }
@@ -1664,6 +1889,7 @@ function designNotes() {
     'Entrance faces: ' + name('bearing') + ' · First turn: ' + (name('mirror').split(' · ')[0].toLowerCase()) + ' · Latitude: ' + name('lat'),
     'Center inlay: ' + name('inlay').split(' · ')[0] + (IMG && $('#inlay').value === 'image' ? ' (uploaded in this browser)' : ''),
     'Materials: ' + name('stone').split(' · ')[0] + ' · ' + name('metal') + ' · ' + name('pattern').split(' · ')[0] + ' · Torches ' + (d.torches ? 'on' : 'off') + ' · Drainage ' + (d.drains ? 'on' : 'off') + ' · Ivy ' + ($('#tIvy').checked ? 'on' : 'off') + ' · Floor lights ' + ($('#tFloor').checked ? 'on' : 'off'),
+    'Water: ' + (Object.keys(WATER).filter(wetOn).map(k => ({ rills: 'rills', reflect: 'reflecting ring', spouts: 'wall spouts', cascade: 'drum cascade' })[k]).join(', ') || 'center piece only'),
     'View: ' + current + ' · Sun ' + $('#timeLbl').textContent + ', ' + name('season'),
     'My notes: '].join('\n');
 }
@@ -1672,8 +1898,8 @@ function designNotes() {
 // moves a design between browsers and sites. Unknown or invalid keys are ignored, so a partial object is a valid design too.
 const CFG_APP = 'phi-circular-labyrinth', MYKEY = 'phiCircle2.presets', MY_MAX = 30;
 const CFG_SEL = ['roof', 'finish', 'centerPiece', 'inlay', 'infill', 'stone', 'metal', 'pattern', 'bearing', 'mirror', 'lat', 'season'];
-const CFG_CHK = { oculus: 'tOculus', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor' };
-const CFG_DEFAULT = { dia: DIA0, ratio: RATIO0, heights: PROFILES.evenInv, roof: 'grand', finish: 'glass', oculus: true, centerPiece: 'sphere', inlay: 'sun34', infill: 'open', stone: 'travertine', metal: 'bronze', pattern: 'ashlar', torches: true, drains: true, ivy: true, floor: true, time: 14, season: '80' };
+const CFG_CHK = { oculus: 'tOculus', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor', rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', cascade: 'tCascade' };
+const CFG_DEFAULT = { dia: DIA0, ratio: RATIO0, heights: PROFILES.evenInv, roof: 'grand', finish: 'glass', oculus: true, centerPiece: 'sphere', inlay: 'sun34', infill: 'open', stone: 'travertine', metal: 'bronze', pattern: 'ashlar', torches: true, drains: true, ivy: true, floor: true, rills: false, reflect: false, spouts: false, cascade: false, time: 14, season: '80' };
 const PRESETS = {
   classic: { label: 'Classic pyramid', note: 'Fibonacci pyramid walls, 5′ · 8′ · 13′ · 21′, under a ribbed stone center dome. Bronze and travertine, open arcades.',
     cfg: { heights: PROFILES.pyramid, roof: 'center', finish: 'stone' } },
@@ -1683,6 +1909,8 @@ const PRESETS = {
     cfg: { heights: PROFILES.level, roof: 'grand', finish: 'glass', infill: 'screen', stone: 'granite', metal: 'silver', centerPiece: 'fountain', torches: false, ivy: false, time: 16, season: '172' } },
   hedge: { label: 'Garden hedge', note: 'Low 8′ hedge walls, ivy and flowers, open to the sky around a fountain, on a summer morning.',
     cfg: { heights: [8, 8, 8, 8], roof: 'open', infill: 'hedge', centerPiece: 'fountain', torches: false, time: 11, season: '172' } },
+  water: { label: 'Water court', note: 'A glass grand dome over limestone and copper: rills in the spoke corridors, a reflecting ring outside the wall, spouts and a cascade down the drum, a fountain at the center. Press Rain to follow the water.',
+    cfg: { roof: 'grand', finish: 'glass', stone: 'limestone', metal: 'copper', centerPiece: 'fountain', rills: true, reflect: true, spouts: true, cascade: true, torches: false, time: 15, season: '172' } },
   fire: { label: 'Night fire', note: 'Weathering steel and concrete under a stone dome, torches and floor lights, and an eternal flame at the center on a winter night.',
     cfg: { roof: 'grand', finish: 'stone', stone: 'concrete', metal: 'steel', centerPiece: 'flame', torches: true, floor: true, time: 21, season: '355' } }
 };
@@ -1846,7 +2074,10 @@ function bindUI() {
   $('#tIvy').addEventListener('change', () => { setInfill(); save(); });
   $('#tFloor').addEventListener('change', e => { REF.floorL.visible = e.target.checked; invalidate(); save(); });
   $('#tTorches').addEventListener('change', e => { REF.torches.visible = e.target.checked; updateSun(); save(); });
-  $('#tDrains').addEventListener('change', e => { REF.drains.visible = e.target.checked; invalidate(); save(); });
+  $('#tDrains').addEventListener('change', e => { REF.drains.visible = e.target.checked || rainOn; invalidate(); save(); });
+  for (const k of Object.keys(WATER)) $('#' + WATER[k]).addEventListener('change', () => { buildWater(); updateSpecs(D(), REF.dome); drawPlan(D(), REF.dome); if (rainOn) buildRain(D(), REF.dome); save(); });
+  $('#rainRate').addEventListener('change', () => { if (rainOn) buildRain(D(), REF.dome); save(); });
+  $('#rainExit').addEventListener('click', () => goView('aerial'));
   $('#bearing').addEventListener('change', () => { setBearing(); save(); });
   $('#mirror').addEventListener('change', () => { setBearing(); save(); });
   $('#tPeople').addEventListener('change', e => { peopleGroup.visible = e.target.checked; renderer.shadowMap.needsUpdate = true; invalidate(); save(); });
@@ -1917,7 +2148,7 @@ async function boot() {
     sh.fragmentShader = 'uniform sampler2D macroMap;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(map, vMapUv * 0.27 + 0.31).rgb, 0.4);\n diffuseColor.rgb *= mix(0.72, 1.2, texture2D(macroMap, vMapUv * 0.026).r);');
   };
   M.bark.map = makeBark(); M.leaf.map = makeLeaves(false); M.hedge.map = makeLeaves(true);
-  M.screen.alphaMap = makeLattice(); M.drain.map = makeGrate(); M.copper.map = makeCoil();
+  M.screen.alphaMap = makeLattice(); M.drain.map = makeGrate(); M.copper.map = makeCoil(); M.flowDot.map = makeGlow('rgba(56,189,248,1)'); M.rill.bumpMap = makeRipple(); M.fall.alphaMap = makeStreak();
   M.ivy.map = makeIvyLeaf(); M.flower.map = makeFlower(); M.pool.map = makeGlow('rgba(255,200,140,.55)'); M.wash.map = makeWash();
   IMG = await loadStoredImage();
   restore(); setLayout(+$('#dia').value, +$('#ratio').value); layoutRoute(); syncRoofOptions(); setInlay();
@@ -1931,7 +2162,7 @@ async function boot() {
   peopleGroup.visible = $('#tPeople').checked; plazaTrees.visible = $('#tTrees').checked; gtao.enabled = $('#tAO').checked;
   if (innerWidth < 1100) setSheet(false); else sheetOffset();
   offCur = offTarget; applyOffset(); camera.updateProjectionMatrix();
-  window.__lab = { M, makeInlay, renderer, scene, camera, controls, goView, sunLight, REF: () => REF, walkCurves, get ROUTE() { return ROUTE; }, get INSIDE() { return INSIDE; }, get RO() { return RO; }, get RI() { return RI; }, get RC() { return RC; }, get CIRC() { return CIRC; }, get Q() { return Q; }, get H() { return H; }, domeFit };
+  window.__lab = { setRain, buildWater, get rainOn() { return rainOn; }, M, makeInlay, renderer, scene, camera, controls, goView, sunLight, REF: () => REF, walkCurves, get ROUTE() { return ROUTE; }, get INSIDE() { return INSIDE; }, get RO() { return RO; }, get RI() { return RI; }, get RC() { return RC; }, get CIRC() { return CIRC; }, get Q() { return Q; }, get H() { return H; }, domeFit };
   updateSun(); refreshEnv();
   const h = location.hash.slice(1); goView(VIEWS[h] || h === 'walk' ? h : 'aerial', true);
   renderer.shadowMap.needsUpdate = true;
