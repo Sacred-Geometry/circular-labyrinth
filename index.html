@@ -77,7 +77,7 @@ dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
 .checks{display:flex;flex-wrap:wrap;gap:0 16px;margin:0 0 10px}
 #notesBtn{width:100%;margin:4px 0 10px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.row>*{flex:1 1 auto}
-.row input[type=text],#cfgBox{font:14px/1.3 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px;width:100%}
+.row input[type=text],.field input[type=text],#cfgBox{font:14px/1.3 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px;width:100%}
 #cfgBox{display:block;min-height:96px;padding:10px 12px;margin:0 0 10px;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
 .row button:disabled{opacity:.45;cursor:default}
 .note{font-size:13px;color:var(--muted);margin:-6px 0 12px}
@@ -226,14 +226,22 @@ a{color:var(--bronze)}
         <option value="sun34">Sunflower spirals · 34 one way, 55 the other</option>
         <option value="sun55">Sunflower spirals · 55 one way, 89 the other</option>
         <option value="penta">Pentagram and golden spiral</option>
+        <option value="squares">Fibonacci squares and spiral</option>
+        <option value="nest">Nested pentagrams, each 1/φ² inside the last</option>
+        <option value="rings">Golden rings and rays</option>
         <option value="image" disabled>Your own image · upload one below</option>
       </select></label>
     <div class="row">
-      <button id="imgBtn">Upload a center image</button>
+      <button id="imgBtn">Upload an image</button>
       <button id="imgClear" disabled>Remove image</button>
     </div>
     <input type="file" id="imgFile" accept="image/*" hidden>
-    <p class="note" id="imgNote">A photo or drawing for the center floor, cropped square and set in a metal ring. It stays in this browser and is not part of Copy JSON.</p>
+    <div class="checks">
+      <label class="tog"><input type="checkbox" id="tPlaque">Entrance plaque</label>
+      <label class="tog"><input type="checkbox" id="tBannerImg">Image on the banners</label>
+    </div>
+    <label class="field"><span>Plaque inscription</span><input type="text" id="plaqueText" maxlength="60" placeholder="Optional, up to 60 characters" autocomplete="off"></label>
+    <p class="note" id="imgNote">One upload, three places: the center floor (choose Your own image above), a plaque on a raked stone beside the entrance ramp, and the banners on the drum (they need Banners on the drum, under Wind). The image is cropped to fit each place. It stays in this browser and is not part of Copy JSON.</p>
     <h2>Materials</h2>
     <label class="field"><span>Stone</span>
       <select id="stone">
@@ -780,8 +788,66 @@ function makeStreak() {
 // center inlay: a pentagram in a circle with a golden spiral, gold set in dark polished stone
 // The line colour (ink) follows the chosen metal. 'image' is the owner's own picture (IMG, a square canvas) in a metal ring.
 let IMG = null;
+let IMG_SRC = null;   // the upload as read (long side at most 1536 px); each place crops its own shape from it
+const IMG_PX = 1536;
+const GOLD_INLAYS = ['penta', 'squares', 'nest', 'rings'];   // inlays that are not sunflowers: their drains follow the golden angle on a Vogel disc
+const INLAY_SPEC = { sun34: '34 and 55 counter-rotating spirals', sun55: '55 and 89 counter-rotating spirals', penta: 'pentagram and golden spiral', squares: 'Fibonacci squares 1 to 21 in a 34 × 21 rectangle, with their golden spiral', nest: 'six nested pentagrams, each 1/φ² inside the last', rings: 'rings at powers of 1/φ, with 13 rays and 34 ticks', image: 'your own image in a metal ring' };
+function cropTo(src, w, h) {   // cover-fit crop, centered: the part of src that fills a w × h canvas
+  const c = cnv(w, h), x = c.getContext('2d'), k = Math.max(w / src.width, h / src.height), sw = w / k, sh = h / k;
+  x.fillStyle = '#23262a'; x.fillRect(0, 0, w, h); x.imageSmoothingQuality = 'high'; x.drawImage(src, (src.width - sw) / 2, (src.height - sh) / 2, sw, sh, 0, 0, w, h); return c;
+}
+function setImage(src) { IMG_SRC = src; IMG = src ? cropTo(src, 1024, 1024) : null; }
+// a ring-and-line inlay: draw(ctx, line) is called once for the colour map (ink) and once for the metal mask (white on black)
+function inlayTex(ink, draw) {
+  const S = 1024, c = cnv(S), m = cnv(S), x = c.getContext('2d'), y = m.getContext('2d');
+  x.fillStyle = '#23262a'; x.fillRect(0, 0, S, S); y.fillStyle = '#000'; y.fillRect(0, 0, S, S);
+  for (const ctx of [x, y]) { ctx.strokeStyle = ctx.fillStyle = ctx === x ? ink : '#fff'; ctx.lineJoin = ctx.lineCap = 'round'; draw(ctx, w => { ctx.lineWidth = w; }); }
+  const t = new THREE.CanvasTexture(c), mt = new THREE.CanvasTexture(m); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = mt.anisotropy = ANISO;
+  return { map: t, metal: mt };
+}
+const outerRing = (ctx, lw, C, R1) => { lw(10); ctx.beginPath(); ctx.arc(C, C, R1 - 6, 0, Math.PI * 2); ctx.stroke(); lw(3); for (let i = 0; i < 34; i++) { const a = i * 2 * Math.PI / 34; ctx.beginPath(); ctx.moveTo(C + (R1 - 26) * Math.cos(a), C + (R1 - 26) * Math.sin(a)); ctx.lineTo(C + (R1 - 6) * Math.cos(a), C + (R1 - 6) * Math.sin(a)); ctx.stroke(); } };
+// Fibonacci squares: the 34 × 21 rectangle cut into squares 21 13 8 5 3 2 1 1, and the quarter circles through them (center cx, cy, radius, from, to)
+const FIB_SQ = [[0, 0, 21], [21, 0, 13], [26, 13, 8], [21, 16, 5], [21, 13, 3], [24, 13, 2], [25, 15, 1], [24, 15, 1]];
+const FIB_ARC = [[0, 0, 21, 0, 21, 21, 0], [21, 13, 13, 21, 0, 34, 13], [26, 13, 8, 34, 13, 26, 21], [21, 21, 5, 26, 21, 21, 16], [24, 16, 3, 21, 16, 24, 13], [26, 13, 2, 24, 13, 26, 15], [25, 15, 1, 26, 15, 25, 16], [24, 16, 1, 25, 16, 24, 15]];
+function makeSquaresInlay(ink) {
+  return inlayTex(ink, (ctx, lw) => {
+    const C = 512, k = C * 0.84 / Math.hypot(17, 10.5), P = (u, v) => [C + (u - 17) * k, C + (v - 10.5) * k];
+    outerRing(ctx, lw, C, C * 0.97);
+    lw(4); ctx.strokeRect(...P(0, 0), 34 * k, 21 * k);
+    lw(3); for (const [u, v, n] of FIB_SQ) ctx.strokeRect(...P(u, v), n * k, n * k);
+    lw(7); ctx.beginPath();
+    FIB_ARC.forEach(([cx, cy, r, sx, sy, ex, ey], i) => {
+      const [px, py] = P(cx, cy), a0 = Math.atan2(sy - cy, sx - cx), a1 = Math.atan2(ey - cy, ex - cx), d = ((a1 - a0 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
+      ctx.arc(px, py, r * k, a0, a1, d < 0);
+    });
+    ctx.stroke();
+  });
+}
+function makeNestInlay(ink) {
+  return inlayTex(ink, (ctx, lw) => {
+    const C = 512; outerRing(ctx, lw, C, C * 0.97);
+    let r = C * 0.8, rot = -Math.PI / 2;
+    lw(6); ctx.beginPath(); ctx.arc(C, C, r, 0, Math.PI * 2); ctx.stroke();
+    for (let n = 0; n < 6; n++) {   // a pentagram's inner pentagon has radius R sin 18° / sin 126° = R/φ²; the next star stands on it, turned 36°
+      lw(Math.max(2.5, 6 - n * 0.7)); ctx.beginPath();
+      for (let i = 0; i <= 5; i++) { const a = rot + i * 4 * Math.PI / 5, px = C + r * Math.cos(a), py = C + r * Math.sin(a); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+      ctx.stroke(); r /= PHI * PHI; rot += Math.PI / 5;
+    }
+  });
+}
+function makeRingsInlay(ink) {
+  return inlayTex(ink, (ctx, lw) => {
+    const C = 512, R = C * 0.9; outerRing(ctx, lw, C, C * 0.97);
+    for (let k = 0; k < 7; k++) { lw(k === 0 ? 8 : Math.max(2.5, 6 - k * 0.5)); ctx.beginPath(); ctx.arc(C, C, R / PHI ** k, 0, Math.PI * 2); ctx.stroke(); }
+    lw(3); for (let i = 0; i < 13; i++) { const a = i * 2 * Math.PI / 13 - Math.PI / 2; ctx.beginPath(); ctx.moveTo(C + R / PHI ** 3 * Math.cos(a), C + R / PHI ** 3 * Math.sin(a)); ctx.lineTo(C + R / PHI * Math.cos(a), C + R / PHI * Math.sin(a)); ctx.stroke(); }
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; ctx.beginPath(); ctx.arc(C + R / PHI ** 2 * Math.cos(a), C + R / PHI ** 2 * Math.sin(a), 9, 0, Math.PI * 2); ctx.fill(); }
+  });
+}
 function makeInlay(mode, ink = '#d2a650') {
   if (mode === 'image' && IMG) return makeImageInlay(ink);
+  if (mode === 'squares') return makeSquaresInlay(ink);
+  if (mode === 'nest') return makeNestInlay(ink);
+  if (mode === 'rings') return makeRingsInlay(ink);
   if (mode !== 'penta') return makeSunflower(mode === 'sun55' ? [55, 89] : [34, 55], ink);
   const S = 1024, c = cnv(S), m = cnv(S), x = c.getContext('2d'), y = m.getContext('2d'), C = S / 2;
   x.fillStyle = '#23262a'; x.fillRect(0, 0, S, S); y.fillStyle = '#000'; y.fillRect(0, 0, S, S);
@@ -988,6 +1054,7 @@ const M = {
   dark: new THREE.MeshStandardMaterial({ color: '#2a2a28', metalness: 0.6, roughness: 0.5 }),
   drain: new THREE.MeshStandardMaterial({ metalness: 0.6, roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
   inlay: new THREE.MeshStandardMaterial({ roughness: 0.22, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
+  plaque: new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.25 }),
   glass: new THREE.MeshStandardMaterial({ color: '#1c2327', roughness: 0.08, metalness: 0.2, emissive: '#ffd59a', emissiveIntensity: 0 }),
   water: new THREE.MeshStandardMaterial({ color: '#16303b', roughness: 0.04, metalness: 0.1 }),
   lampHead: new THREE.MeshStandardMaterial({ color: '#e9e2d4', roughness: 0.4, emissive: '#ffcf8a', emissiveIntensity: 0 }),
@@ -1078,7 +1145,17 @@ function windShader(m, attrs, body) {
   m.customProgramCacheKey = () => 'wind' + hash;
   return m;
 }
-function bannerTexture() {
+function bannerTexture(img) {
+  if (img) {   // the owner's picture in a 1 : φ window on a 1 : φ² cloth, the shape of the banner it hangs on
+    const c = cnv(192, 503), g = c.getContext('2d');
+    g.fillStyle = '#8c2430'; g.fillRect(0, 0, 192, 503);
+    g.strokeStyle = '#e0b95c'; g.lineWidth = 6; g.strokeRect(8, 8, 176, 487); g.lineWidth = 2; g.strokeRect(17, 17, 158, 469);
+    g.drawImage(cropTo(img, 140, 226), 26, 28); g.lineWidth = 4; g.strokeRect(24, 26, 144, 230);
+    g.fillStyle = '#e0b95c'; g.fillRect(8, 448, 176, 18);
+    g.font = 'italic 110px Georgia, "Times New Roman", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('φ', 96, 332);
+    g.beginPath(); g.arc(96, 404, 14, 0, 7); g.fill();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  }
   const c = document.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d');
   g.fillStyle = '#8c2430'; g.fillRect(0, 0, 128, 256);
   g.strokeStyle = '#e0b95c'; g.lineWidth = 6; g.strokeRect(8, 8, 112, 240);
@@ -1123,6 +1200,42 @@ function buildBanners(grp, rg) {
   if (!G.length) return 0;
   const me = new THREE.Mesh(mergeGeometries(G, false), M.banner); me.frustumCulled = false; grp.add(me); G.forEach(g => g.dispose());
   addMesh(grp, R, M.metal, false); return G.length;
+}
+// the entrance plaque's face, φ : 1 (1024 × 633): a metal border, the owner's picture in a square window and an inscription
+function plaqueTexture(ink, text) {
+  const Wd = 1024, Ht = Math.round(Wd / PHI), c = cnv(Wd, Ht), x = c.getContext('2d'), m = 62, side = Ht - 2 * m, img = IMG_SRC;
+  x.fillStyle = '#23262a'; x.fillRect(0, 0, Wd, Ht); x.strokeStyle = x.fillStyle = ink;
+  x.lineWidth = 14; x.strokeRect(14, 14, Wd - 28, Ht - 28); x.lineWidth = 4; x.strokeRect(36, 36, Wd - 72, Ht - 72);
+  if (img) { const ix = text ? m + 10 : (Wd - side) / 2; x.drawImage(cropTo(img, side, side), ix, m); x.lineWidth = 6; x.strokeRect(ix - 3, m - 3, side + 6, side + 6); }
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  if (text || !img) {
+    const tx0 = img ? m + 10 + side + 44 : m, tw = Wd - tx0 - m - 10, cx = tx0 + tw / 2, words = (text || 'Phi Circular Labyrinth').split(/\s+/);
+    for (const fs of text ? [68, 58, 50, 42, 36, 30] : [64]) {
+      x.font = 'italic ' + fs + 'px Georgia, "Times New Roman", serif'; const lines = []; let cur = '';
+      for (const w of words) { const t = cur ? cur + ' ' + w : w; if (cur && x.measureText(t).width > tw) { lines.push(cur); cur = w; } else cur = t; }
+      lines.push(cur);
+      if (lines.length * fs * 1.25 <= side + 20 || fs === 30 || !text) {
+        if (!text) { x.font = 'italic 250px Georgia, "Times New Roman", serif'; x.fillText('φ', cx, Ht / 2 - 40); x.font = 'italic ' + fs * 0.62 + 'px Georgia, "Times New Roman", serif'; }
+        const y0 = !text ? Ht / 2 + 150 : Ht / 2 - (lines.length - 1) * fs * 0.625;
+        lines.slice(0, text ? 6 : 1).forEach((l, i) => x.fillText(l, cx, y0 + i * fs * 1.25, tw)); break;
+      }
+    }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; return t;
+}
+// an entrance plaque φ³ × φ² ft on a raked stone 3′ high, east of the ramp and facing the approach, framed in the metal
+function buildPlaque(grp) {
+  const w = PHI3, h = PHI2, mg = 1 / PHI3, Ls = h + 2 * mg, Hs = 3, dt = Math.sqrt(Ls * Ls - Hs * Hs), Wd = w + 2 * mg, bk = 0.5, yb = 0.14 + 0.2;
+  const xc = XR + Q / 2 + 0.75 + Wd / 2, zc = R0 + 6.8, S = [], F = [];
+  boxW(S, xc - Wd / 2 - 0.2, xc + Wd / 2 + 0.2, 0.14, yb, zc - dt / 2 - bk - 0.2, zc + dt / 2 + 0.2);   // footing
+  const sh = new THREE.Shape([new V2(-dt / 2 - bk, 0), new V2(dt / 2, 0), new V2(-dt / 2, Hs), new V2(-dt / 2 - bk, Hs)]);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: Wd, bevelEnabled: false }); g.rotateY(-Math.PI / 2); g.translate(xc + Wd / 2, yb, zc);
+  g.setIndex(Array.from({ length: g.attributes.position.count }, (_, i) => i)); uvWorld(g, 0, 0, 0); S.push(g);
+  const th = -Math.asin(dt / Ls), ny = dt / Ls, nz = Hs / Ls, py = yb + Hs / 2, pz = zc, fb = 0.12;   // the slope's normal tilts up; the panel and frame stand 0.03 off it
+  const place = (geo, off) => { geo.rotateX(th); geo.translate(xc, py + ny * off, pz + nz * off); return geo; };
+  for (const [bw, bh, ox, oy] of [[w + 2 * fb, fb, 0, (h + fb) / 2], [w + 2 * fb, fb, 0, -(h + fb) / 2], [fb, h, -(w + fb) / 2, 0], [fb, h, (w + fb) / 2, 0]]) F.push(place(new THREE.BoxGeometry(bw, bh, 0.1).translate(ox, oy, 0), 0.02));
+  addMesh(grp, S, M.stone); addMesh(grp, F, M.metal);
+  const me = new THREE.Mesh(place(new THREE.PlaneGeometry(w, h), 0.03), M.plaque); me.receiveShadow = true; grp.add(me);
 }
 // a chime in every open arcade bay, hung from the crown of the lowest arch: five bars in φ^(−½) steps, a cord and a sail
 function buildChimes(grp, rings, clear = 0) {
@@ -1616,7 +1729,7 @@ function buildDrains(grp, rings, d) {
 // 34 drains on the golden angle: on the sunflower inlay they sit on its 34 outermost seeds
 function holeSpots(d) {
   const out = [];
-  if (d.inlay === 'penta') { const c = (RC - 0.9) / Math.sqrt(42); for (let n = 8; n < 42; n++) { const a = n * GOLDEN * DEG, r = c * Math.sqrt(n); out.push([r * Math.cos(a), -r * Math.sin(a)]); } }
+  if (GOLD_INLAYS.includes(d.inlay)) { const c = (RC - 0.9) / Math.sqrt(42); for (let n = 8; n < 42; n++) { const a = n * GOLDEN * DEG, r = c * Math.sqrt(n); out.push([r * Math.cos(a), -r * Math.sin(a)]); } }
   else { const sd = sunSeeds(d.inlay === 'sun55' ? [55, 89] : [34, 55]), Rm = RC - 0.35; for (let i = sd.pts.length - 34; i < sd.pts.length; i++) { const [x, y] = sd.pts[i]; out.push([x * Rm, y * Rm]); } }
   return out;
 }
@@ -2019,6 +2132,7 @@ function buildMonument() {
   const vines = new THREE.Group(); monument.add(vines); const nVines = buildVines(vines, S, rings, gm);
   const shrubs = new THREE.Group(); monument.add(shrubs); const sh = buildShrubs(shrubs, S, rings, bearK, gm);
   const planters = new THREE.Group(); monument.add(planters); const pn = buildPlanters(planters, S, rings, bearK, gm);
+  const plaque = new THREE.Group(); monument.add(plaque); buildPlaque(plaque);
   const banners = new THREE.Group(); monument.add(banners); const nBanners = buildBanners(banners, rings[0]);
   const chimes = new THREE.Group(); monument.add(chimes); const nChimes = buildChimes(chimes, rings, $('#tGlobes').checked ? 0.3 + PHI + 0.2 : 0);
   const plasma = new THREE.Group(); monument.add(plasma); const pl = buildPlasma(plasma, rings, bearK, d);
@@ -2033,7 +2147,7 @@ function buildMonument() {
   const ups = [], G = [];
   for (let i = 0; i < 8; i++) { const a = 22.5 + i * 45; if (a > 240 && a < 300) continue; const r = CIRC[2] - Math.min(3.4, P * 0.34), x = r * Math.cos(a * DEG), z = -r * Math.sin(a * DEG); boxW(G, x - 0.6, x + 0.6, WY - 0.01, WY + 0.05, z - 0.6, z + 0.6); const s = new THREE.SpotLight('#ffd7a1', 0, 90, 0.5, 0.7, 1.3); s.position.set(x, WY + 0.3, z); s.target.position.set(x * 0.45, WY + Math.max(...H) + 3, z * 0.45); s.visible = false; monument.add(s, s.target); ups.push(s); }
   addMesh(monument, G, M.glass, false);
-  REF = { plasma: pl, banners: nBanners ? banners : null, chimes: nChimes ? chimes : null, nBanners, nChimes, rotors: cp.rotors, vane: cp.vane, rings: ringsRef, radS, radH, radC, ivy, vines, nVines, shrubRings: sh.rings, shrubSpokes: sh.spokes, planters: pn.list, nPlanters: pn.n, seasonal: S, floorL, screen, solid, roof, center, niches, nNiches: nc, torches, drains, torchLights: tl, centerLight: cp.light, ups, dome, top: cp.top, rings2: rings };
+  REF = { plasma: pl, plaque, banners: nBanners ? banners : null, chimes: nChimes ? chimes : null, nBanners, nChimes, rotors: cp.rotors, vane: cp.vane, rings: ringsRef, radS, radH, radC, ivy, vines, nVines, shrubRings: sh.rings, shrubSpokes: sh.spokes, planters: pn.list, nPlanters: pn.n, seasonal: S, floorL, screen, solid, roof, center, niches, nNiches: nc, torches, drains, torchLights: tl, centerLight: cp.light, ups, dome, top: cp.top, rings2: rings };
   buildWater(); if (rainOn) buildRain(d, dome);
   buildLabels(d, dome, cp);
   setSeasonal(); setInfill(); updateSpecs(d, dome); drawPlan(d, dome);
@@ -2394,8 +2508,8 @@ function updateSpecs(d, dome) {
     ['Oculus', dome && dome.ocu ? 'Ø ' + ftin(dome.ocu) + ' = dome ÷ φ⁴' : dome && dome.lantern ? 'lantern instead; dome : lantern rise = φ² : 1' : 'none'],
     ['Walk to center', '≈ ' + Math.round(INSIDE / 10) * 10 + ' ft from the doorway'], ['Round trip', '≈ ' + (Math.round(INSIDE * 2 / 10) * 10).toLocaleString() + ' ft'],
     ['Entrance', ftin(Q) + ' doorway facing ' + BEARING_NAMES[$('#bearing').value].toLowerCase() + ', first turn ' + ($('#mirror').value === '1' ? 'left' : 'right')],
-    ['Plaza', 'Ø 144′' + (DIA === DIA0 ? ' = 89 × φ' : '')], ['Center inlay', d.inlay === 'image' ? 'your own image in a metal ring' : d.inlay === 'penta' ? 'pentagram and golden spiral' : (d.inlay === 'sun55' ? '55 and 89' : '34 and 55') + ' counter-rotating spirals'],
-    ['Stone, metal', $('#stone').selectedOptions[0].textContent.split(' · ')[0] + ', ' + $('#metal').selectedOptions[0].textContent.toLowerCase()], ['Coursing', COURSING[$('#pattern').value]], ['Center drains', '34 on the golden angle, 137.5°'], ['Torches', d.torches ? torchSpec() : 'off'], ['Water', waterSpec()], ['Wind', windSpec(d)], ['Plasma', plasmaSpec()], ['Planting', plantSpec()], ['Statues', statueSpec()]
+    ['Plaza', 'Ø 144′' + (DIA === DIA0 ? ' = 89 × φ' : '')], ['Center inlay', INLAY_SPEC[d.inlay] || INLAY_SPEC.sun34],
+    ['Stone, metal', $('#stone').selectedOptions[0].textContent.split(' · ')[0] + ', ' + $('#metal').selectedOptions[0].textContent.toLowerCase()], ['Coursing', COURSING[$('#pattern').value]], ['Center drains', '34 on the golden angle, 137.5°'], ['Torches', d.torches ? torchSpec() : 'off'], ['Water', waterSpec()], ['Wind', windSpec(d)], ['Plasma', plasmaSpec()], ['Planting', plantSpec()], ['Statues', statueSpec()], ['Plaque, banner art', artSpec()]
   ];
   $('#specs').innerHTML = specs.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
   $('#sizeLine').textContent = ftr(2 * R0) + ' × ' + ftr(2 * R0) + ' × ' + ftr(top);
@@ -2403,7 +2517,7 @@ function updateSpecs(d, dome) {
 }
 
 // ---------- UI ----------
-const KEYS = ['time', 'season', 'stone', 'metal', 'pattern', 'infill', 'dia', 'ratio', 'profile', 'roof', 'finish', 'centerPiece', 'niche', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow', 'windDir', 'windStr', 'arcRate', 'arcColor'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tCascade', 'tBanners', 'tChimes', 'tCoils', 'tGlobes', 'tFence', 'tVines', 'tPlanters'];
+const KEYS = ['time', 'season', 'stone', 'metal', 'pattern', 'infill', 'dia', 'ratio', 'profile', 'roof', 'finish', 'centerPiece', 'niche', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow', 'windDir', 'windStr', 'arcRate', 'arcColor', 'plaqueText'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tCascade', 'tBanners', 'tChimes', 'tCoils', 'tGlobes', 'tFence', 'tVines', 'tPlanters', 'tPlaque', 'tBannerImg'];
 // Before S10 one palette set both: bronze · travertine, silver · granite, gold · white marble, corten · concrete.
 const LEGACY_PALETTE = { bronze: ['travertine', 'bronze'], silver: ['granite', 'silver'], gold: ['marble', 'gold'], corten: ['concrete', 'steel'] };
 function save() { try { const o = {}; KEYS.forEach(k => o[k] = $('#' + k).value); CHECKS.forEach(k => o[k] = $('#' + k).checked); o.heights = H; localStorage.setItem('phiCircle2', JSON.stringify(o)); } catch (e) {} syncPreset(); }
@@ -2442,20 +2556,37 @@ function setInlay() {
   if ($('#inlay').value === 'image' && !IMG) $('#inlay').value = 'sun34';
   const mode = $('#inlay').value, inl = makeInlay(mode, METALS[$('#metal').value].ink);
   if (M.inlay.map) { M.inlay.map.dispose(); M.inlay.metalnessMap.dispose(); }
-  M.inlay.map = inl.map; M.inlay.metalnessMap = inl.metal; M.inlay.metalness = 1; M.inlay.roughness = mode === 'image' ? 0.55 : 0.22; M.inlay.needsUpdate = true; syncImgUi();
+  M.inlay.map = inl.map; M.inlay.metalnessMap = inl.metal; M.inlay.metalness = 1; M.inlay.roughness = mode === 'image' ? 0.55 : 0.22; M.inlay.needsUpdate = true; syncImgUi(); setArt();
 }
-// The center image never leaves the browser: it is cropped square, scaled to 1024 px and kept in localStorage as a JPEG so a reload keeps it.
+// the plaque and the banners take the metal's ink, the picture and the inscription
+function setArt() {
+  const swap = (m, t) => { const first = !m.map; if (m.map) m.map.dispose(); m.map = t; if (first) m.needsUpdate = true; };
+  swap(M.plaque, plaqueTexture(METALS[$('#metal').value].ink, $('#plaqueText').value.trim()));
+  swap(M.banner, bannerTexture($('#tBannerImg').checked ? IMG_SRC : null));
+  invalidate();
+}
+function artSpec() {
+  const li = [], txt = $('#plaqueText').value.trim();
+  if ($('#tPlaque').checked) li.push('entrance plaque φ³ × φ² ft (' + ftin(PHI3) + ' × ' + ftin(PHI2) + ') on a 3′ raked stone' + (IMG_SRC ? ' with your image' : '') + (txt ? (IMG_SRC ? ' and' : ' with') + ' an inscription' : ''));
+  if ($('#tBannerImg').checked && IMG_SRC) li.push('your image on the banners');
+  return li.join('; ') || 'none';
+}
+// The image never leaves the browser: it is scaled to at most 1536 px and kept in localStorage as a JPEG so a reload keeps it. Each place (center floor, plaque, banners) crops its own shape from it.
 const IMGKEY = 'phiCircle2.image', IMG_MAX = 25e6;
 function syncImgUi() {
   const o = [...$('#inlay').options].find(x => x.value === 'image'); o.disabled = !IMG; o.textContent = IMG ? 'Your own image' : 'Your own image · upload one below';
-  $('#imgClear').disabled = !IMG; $('#imgBtn').textContent = IMG ? 'Replace the center image' : 'Upload a center image';
+  $('#imgClear').disabled = !IMG; $('#imgBtn').textContent = IMG ? 'Replace the image' : 'Upload an image';
 }
 function loadStoredImage() {
   return new Promise(res => {
     let u = null; try { u = localStorage.getItem(IMGKEY); } catch (e) {}
     if (!u || !/^data:image\/jpeg;base64,/.test(u)) { res(null); return; }
-    const im = new Image(); im.onload = () => { const c = cnv(1024); c.getContext('2d').drawImage(im, 0, 0, 1024, 1024); res(c); }; im.onerror = () => res(null); im.src = u;
+    const im = new Image(); im.onload = () => { res(scaleDown(im, im.naturalWidth, im.naturalHeight)); }; im.onerror = () => res(null); im.src = u;
   });
+}
+function scaleDown(im, w, h) {   // the whole picture, long side at most IMG_PX
+  const k = Math.min(1, IMG_PX / Math.max(w, h)), c = cnv(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))), x = c.getContext('2d');
+  x.fillStyle = '#23262a'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); return c;
 }
 function readImageFile(file) {
   return new Promise((res, rej) => {
@@ -2465,14 +2596,13 @@ function readImageFile(file) {
     im.onload = () => {
       URL.revokeObjectURL(url);
       const w = im.naturalWidth, h = im.naturalHeight; if (!w || !h) { rej(new Error('That image could not be read.')); return; }
-      const sq = Math.min(w, h), c = cnv(1024), x = c.getContext('2d'); x.fillStyle = '#23262a'; x.fillRect(0, 0, 1024, 1024);
-      x.imageSmoothingQuality = 'high'; x.drawImage(im, (w - sq) / 2, (h - sq) / 2, sq, sq, 0, 0, 1024, 1024); res(c);
+      res(scaleDown(im, w, h));
     };
     im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('That image could not be read. Try a JPEG or PNG.')); };
     im.src = url;
   });
 }
-function storeImage() { try { if (IMG) localStorage.setItem(IMGKEY, IMG.toDataURL('image/jpeg', 0.86)); else localStorage.removeItem(IMGKEY); return true; } catch (e) { return false; } }
+function storeImage() { try { if (IMG_SRC) localStorage.setItem(IMGKEY, IMG_SRC.toDataURL('image/jpeg', 0.86)); else localStorage.removeItem(IMGKEY); return true; } catch (e) { return false; } }
 function setInfill() {
   const v = $('#infill').value, hedge = v === 'hedge', shrub = v === 'shrub', low = hedge || shrub;
   if (!REF.rings) return;
@@ -2482,6 +2612,7 @@ function setInfill() {
   REF.ivy.visible = $('#tIvy').checked && !low;
   REF.vines.visible = $('#tVines').checked && !colo && !shrub;   // they climb stone and hedge, not a colonnade or a shrub wall
   REF.planters.forEach(p => { const rg = REF.rings[p.k]; p.g.visible = $('#tPlanters').checked && (rg.stone.visible || rg.colo.visible); });
+  if (REF.plaque) REF.plaque.visible = $('#tPlaque').checked;
   if (REF.banners) REF.banners.visible = $('#tBanners').checked && REF.rings[0].stone.visible;   // they hang from the outer cornice
   if (REF.chimes) REF.chimes.visible = $('#tChimes').checked && v === 'open';
   const PL = REF.plasma;
@@ -2511,6 +2642,7 @@ function designNotes() {
     'Plasma: ' + plasmaSpec(),
     'Planting: ' + plantSpec(),
     'Statues: ' + statueSpec(),
+    'Plaque and banner art: ' + artSpec(),
     'View: ' + current + ' · Sun ' + $('#timeLbl').textContent + ', ' + name('season'),
     'My notes: '].join('\n');
 }
@@ -2519,8 +2651,8 @@ function designNotes() {
 // moves a design between browsers and sites. Unknown or invalid keys are ignored, so a partial object is a valid design too.
 const CFG_APP = 'phi-circular-labyrinth', MYKEY = 'phiCircle2.presets', MY_MAX = 30;
 const CFG_SEL = ['torchStyle', 'flameColor', 'torchCount', 'roof', 'finish', 'centerPiece', 'niche', 'inlay', 'infill', 'stone', 'metal', 'pattern', 'bearing', 'mirror', 'lat', 'season', 'windDir', 'windStr', 'arcRate', 'arcColor'];
-const CFG_CHK = { seq: 'tSeq', oculus: 'tOculus', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor', rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', cascade: 'tCascade', banners: 'tBanners', chimes: 'tChimes', coils: 'tCoils', globes: 'tGlobes', fence: 'tFence', vines: 'tVines', planters: 'tPlanters' };
-const CFG_DEFAULT = { torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, dia: DIA0, ratio: RATIO0, heights: PROFILES.evenInv, roof: 'grand', finish: 'glass', oculus: true, centerPiece: 'sphere', niche: 'none', inlay: 'sun34', infill: 'open', stone: 'travertine', metal: 'bronze', pattern: 'ashlar', torches: true, drains: true, ivy: true, floor: true, rills: false, reflect: false, spouts: false, cascade: false, banners: true, chimes: true, coils: true, globes: true, fence: true, vines: true, planters: true, arcRate: 'lively', arcColor: 'violet', windDir: 'sw', windStr: 'light', time: 14, season: '80' };
+const CFG_CHK = { seq: 'tSeq', oculus: 'tOculus', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor', rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', cascade: 'tCascade', banners: 'tBanners', chimes: 'tChimes', coils: 'tCoils', globes: 'tGlobes', fence: 'tFence', vines: 'tVines', planters: 'tPlanters', plaque: 'tPlaque', bannerImg: 'tBannerImg' };
+const CFG_DEFAULT = { torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, dia: DIA0, ratio: RATIO0, heights: PROFILES.evenInv, roof: 'grand', finish: 'glass', oculus: true, centerPiece: 'sphere', niche: 'none', inlay: 'sun34', infill: 'open', stone: 'travertine', metal: 'bronze', pattern: 'ashlar', torches: true, drains: true, ivy: true, floor: true, rills: false, reflect: false, spouts: false, cascade: false, banners: true, chimes: true, coils: true, globes: true, fence: true, vines: true, planters: true, plaque: false, bannerImg: false, arcRate: 'lively', arcColor: 'violet', windDir: 'sw', windStr: 'light', time: 14, season: '80' };
 const PRESETS = {
   classic: { label: 'Classic pyramid', note: 'Fibonacci pyramid walls, 5′ · 8′ · 13′ · 21′, under a ribbed stone center dome. Bronze and travertine, open arcades.',
     cfg: { heights: PROFILES.pyramid, roof: 'center', finish: 'stone' } },
@@ -2680,11 +2812,11 @@ function bindUI() {
   $('#imgFile').addEventListener('change', e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     readImageFile(f).then(c => {
-      IMG = c; const kept = storeImage(); $('#inlay').value = 'image'; setInlay(); rebuild();
-      toast(kept ? 'Center image set. It stays in this browser.' : 'Center image set for this visit. This browser would not keep it.');
+      setImage(c); const kept = storeImage(); $('#inlay').value = 'image'; setInlay(); rebuild();
+      toast(kept ? 'Image set. It stays in this browser.' : 'Image set for this visit. This browser would not keep it.');
     }, err => toast(err.message));
   });
-  $('#imgClear').addEventListener('click', () => { IMG = null; storeImage(); if ($('#inlay').value === 'image') $('#inlay').value = 'sun34'; setInlay(); rebuild(); toast('Center image removed.'); });
+  $('#imgClear').addEventListener('click', () => { setImage(null); storeImage(); if ($('#inlay').value === 'image') $('#inlay').value = 'sun34'; setInlay(); rebuild(); toast('Image removed.'); });
   $('#infill').addEventListener('change', () => { setInfill(); save(); });
   const rebuild = () => { syncRoofOptions(); buildMonument(); markView(current); updateSun(); save(); };
   for (const id of ['roof', 'finish', 'centerPiece', 'niche', 'tOculus']) $('#' + id).addEventListener('change', rebuild);
@@ -2709,6 +2841,9 @@ function bindUI() {
   for (const id of ['tCoils', 'tGlobes', 'arcColor']) $('#' + id).addEventListener('change', rebuild);
   $('#tFence').addEventListener('change', () => { setInfill(); updateSpecs(D(), REF.dome); save(); });
   $('#arcRate').addEventListener('change', () => { invalidate(); updateSpecs(D(), REF.dome); save(); });
+  for (const id of ['tPlaque', 'tBannerImg']) $('#' + id).addEventListener('change', () => { setArt(); setInfill(); updateSpecs(D(), REF.dome); save(); });
+  $('#plaqueText').addEventListener('input', () => { setArt(); save(); });
+  $('#plaqueText').addEventListener('change', () => updateSpecs(D(), REF.dome));
   for (const id of ['tBanners', 'tChimes']) $('#' + id).addEventListener('change', () => { setInfill(); updateSpecs(D(), REF.dome); save(); });
   let duskT = 0;
   $('#duskPlay').addEventListener('click', () => {
@@ -2795,7 +2930,7 @@ async function boot() {
   M.bark.map = makeBark(); M.leaf.map = makeLeaves(false); M.hedge.map = makeLeaves(true); M.shrub.map = M.hedge.map;
   M.screen.alphaMap = makeLattice(); M.drain.map = makeGrate(); M.copper.map = makeCoil(); M.flowDot.map = makeGlow('rgba(56,189,248,1)'); M.rill.bumpMap = makeRipple(); M.fall.alphaMap = makeStreak();
   M.ivy.map = makeIvyLeaf(); M.flower.map = makeFlower(); M.pool.map = makeGlow('rgba(255,200,140,.55)'); M.wash.map = makeWash();
-  IMG = await loadStoredImage();
+  setImage(await loadStoredImage());
   await loadStatues();
   restore(); setLayout(+$('#dia').value, +$('#ratio').value); layoutRoute(); syncRoofOptions(); setInlay();
   applyMaterials();
