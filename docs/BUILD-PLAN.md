@@ -32,5 +32,5 @@ Mirrors the public steps in the owner's ledger. One step is one session and one 
 - [x] S19 Add your own images: plaques, mosaics, banners (Sonnet · high)
 
 ## Phase 5 · Share and publish
-- [ ] S20 README, social preview and SEO pass (Haiku · low)
+- [x] S20 README, social preview and SEO pass (Haiku · low)
 - [ ] S21 Release v1.0 on GitHub Pages (owner)
