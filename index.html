@@ -209,7 +209,7 @@ a{color:var(--bronze)}
         <option value="glass" selected>Glass on bronze ribs</option>
         <option value="stone">Stone, coffered inside</option>
       </select></label>
-    <div class="checks"><label class="tog"><input type="checkbox" id="tOculus" checked>Oculus in the grand dome (Ø = dome ÷ φ⁴)</label></div>
+    <div class="checks"><label class="tog"><input type="checkbox" id="tOculus" checked>Oculus in the grand dome (Ø = dome ÷ Φ⁴)</label></div>
     <label class="field"><span>Center piece</span>
       <select id="centerPiece">
         <option value="sphere">Golden sphere and armillary</option>
@@ -217,8 +217,9 @@ a{color:var(--bronze)}
         <option value="fountain">Fountain</option>
         <option value="flame">Eternal flame</option>
         <option value="tesla">Tesla coil</option>
+        <option value="plasma">Plasma globe, large</option>
         <option value="kinetic">Kinetic wind sculpture, 13′</option>
-        <optgroup label="Statues on a φ plinth, 8′">
+        <optgroup label="Statues on a Φ plinth, 8′">
           <option value="wayfarer">Wayfarer · figure</option>
           <option value="bearer">Water-bearer · figure</option>
           <option value="sky-watcher">Sky-watcher · figure</option>
@@ -237,14 +238,14 @@ a{color:var(--bronze)}
         <option value="spiral">Golden spiral</option>
         <option value="obelisk">Obelisk</option>
       </select></label>
-    <p class="note" id="statueNote">One statue stands in each arched recess of the spoke walls, on a plinth in φ tiers. The figures are original, CC0 glTF files; the sphere, spiral and obelisk are modelled in the page. Niche statues show with stone spoke walls.</p>
+    <p class="note" id="statueNote">One statue stands in each arched recess of the spoke walls, on a plinth in Φ tiers. The figures are original, CC0 glTF files; the sphere, spiral and obelisk are modelled in the page. Niche statues show with stone spoke walls.</p>
     <label class="field"><span>Center floor inlay</span>
       <select id="inlay">
         <option value="sun34">Sunflower spirals · 34 one way, 55 the other</option>
         <option value="sun55">Sunflower spirals · 55 one way, 89 the other</option>
         <option value="penta">Pentagram and golden spiral</option>
-        <option value="squares">Fibonacci squares and spiral</option>
-        <option value="nest">Nested pentagrams, each 1/φ² inside the last</option>
+        <option value="flower">Flower of Life · 19 circles in a Zona Paluzita</option>
+        <option value="nest">Nested pentagrams, each 1/Φ² inside the last</option>
         <option value="rings">Golden rings and rays</option>
         <option value="image" disabled>Your own image · upload one below</option>
       </select></label>
@@ -282,7 +283,7 @@ a{color:var(--bronze)}
       </select></label>
     <label class="field"><span>Coursing pattern</span>
       <select id="pattern">
-        <option value="ashlar" selected>Ashlar in φ courses</option>
+        <option value="ashlar" selected>Ashlar in Φ courses</option>
         <option value="incertum">Opus incertum · irregular stones</option>
         <option value="herring">Herringbone floors</option>
         <option value="spiral">Fibonacci spiral paving</option>
@@ -331,11 +332,21 @@ a{color:var(--bronze)}
         <option value="strong">Strong wind</option>
         <option value="gale">Gale</option>
       </select></label>
+    <label class="field"><span>Banner color</span>
+      <select id="bannerColor">
+        <option value="red" selected>Red</option>
+        <option value="orange">Orange</option>
+        <option value="yellow">Yellow</option>
+        <option value="green">Green</option>
+        <option value="blue">Blue</option>
+        <option value="indigo">Indigo</option>
+        <option value="violet">Violet</option>
+      </select></label>
     <div class="checks">
       <label class="tog"><input type="checkbox" id="tBanners" checked>Banners on the drum</label>
       <label class="tog"><input type="checkbox" id="tChimes" checked>Wind chimes in the arcades</label>
     </div>
-    <p class="note">Thirteen banners hang from the cornice, a chime in every open arcade bay, and the kinetic center piece turns its three rotors and points its vane into the wind. The compass is fixed, so turning the entrance changes how the wind meets the walls. Calm hangs them still.</p>
+    <p class="note">Thirteen banners hang from the cornice, in any color of the rainbow, a chime in every open arcade bay, and the kinetic center piece turns its three rotors and points its vane into the wind. The compass is fixed, so turning the entrance changes how the wind meets the walls. Calm hangs them still.</p>
     <h2>Plasma</h2>
     <label class="field"><span>Arc rate</span>
       <select id="arcRate">
@@ -353,17 +364,15 @@ a{color:var(--bronze)}
         <option value="green">Green</option>
       </select></label>
     <div class="checks">
-      <label class="tog"><input type="checkbox" id="tCoils" checked>Small coils on the ring cornices</label>
       <label class="tog"><input type="checkbox" id="tGlobes" checked>Plasma globes in the arcades</label>
-      <label class="tog"><input type="checkbox" id="tFence" checked>Safety fences</label>
     </div>
-    <p class="note">Coils of 21 · 13 · 8 · 5 on the four cornices (not on a ring that carries the dome), a glass plasma globe on the sill of every open arcade bay, and a low brass fence round each. Rate and color also drive the center Tesla coil. With globes on, the wind chimes hang shorter to clear them.</p>
+    <p class="note">A glass plasma globe on the sill of every open arcade bay. Rate and color also drive the center Tesla coil and the large center plasma globe (pick it under Center piece). With globes on, the wind chimes hang shorter to clear them.</p>
     <h2>Planting</h2>
     <div class="checks">
       <label class="tog"><input type="checkbox" id="tVines" checked>Climbing vines</label>
       <label class="tog"><input type="checkbox" id="tPlanters" checked>Planters on the cornices</label>
     </div>
-    <p class="note">Vines climb every pier and spoke wall with the season set below the dock: bare stems to 1/φ² of the wall in winter, new leaves to 1/φ in spring, the full wall in summer and in autumn colour. Planters (φ³ ft long) sit over each arcade bay, between the coils, with trailing ivy. Choose Shrub walls under Walls for low 5′ shrub walls instead of stone.</p>
+    <p class="note">Vines climb every pier and spoke wall with the season set below the dock: bare stems to 1/Φ² of the wall in winter, new leaves to 1/Φ in spring, the full wall in summer and in autumn colour. Planters (Φ³ ft long) sit over each arcade bay, between the coils, with trailing ivy. Choose Shrub walls under Walls for low 5′ shrub walls instead of stone.</p>
     <h2>Features</h2>
     <div class="checks">
       <label class="tog"><input type="checkbox" id="tTorches" checked>Torches</label>
@@ -392,7 +401,7 @@ a{color:var(--bronze)}
     <div class="checks"><label class="tog"><input type="checkbox" id="tSeq" checked>Light them in turn at dusk</label></div>
     <label class="field"><span>Night glow</span><input type="range" id="glow" min="0" max="100" step="5" value="50" aria-label="Night glow"></label>
     <button id="duskPlay">Play the dusk program</button>
-    <p class="note">Outer circuit first, then inward, each torch at its own moment as the light falls. Night glow sets the bloom on the flames and the Tesla coil; 0 turns it off. The sun time and season below the dock set the dusk.</p>
+    <p class="note">Outer circuit first, then inward, each torch at its own moment as the light falls. Night glow sets the bloom on the flames, the Tesla coil and the plasma globe; 0 turns it off. The sun time and season below the dock set the dusk.</p>
     <button id="notesBtn">Copy design notes</button>
     <p class="fine">Copies the current settings as text, ready to paste into chat with your notes.</p>
   </section>
@@ -411,10 +420,10 @@ a{color:var(--bronze)}
     <h2>Key dimensions</h2>
     <dl id="specs"></dl>
     <h2>The golden ratio in the plan</h2>
-    <p>Every governing measure is a Fibonacci number or a power of φ. On the default design the 89′ diameter and 34′ height are Fibonacci numbers, and 89 ÷ 34 = 2.618 ≈ φ². Walls are φ ft thick and paths 10 ft wide, so wall to path is 1 : 10/φ = 1 : 6.18. Change the diameter or the wall : path ratio and the center chamber keeps its proportion of the circle while the walls and paths share the rest; ring heights step through Fibonacci numbers 3 to 55 ft. The spoke corridors are 10/φ ft wide, the parapet sill is 2φ ft, the cornice 1/φ ft and the plinth 1/φ ft.</p>
-    <p>The arcade bays are Fibonacci counts, 34 · 21 · 13 · 8 from the outer ring in. Even-step profiles divide the 34′ apex into fifths, 6′-9⅝″ each, so the tallest point stays at 89 ÷ φ². Fibonacci heights 5 · 8 · 13 · 21 rise by φ ring to ring. The ribbed center dome and its lantern split their rise φ² : 1. The center floor is a sunflower: seeds on the golden angle, read as 34 spirals one way and 55 the other (or 55 and 89). Each oculus is its dome's diameter ÷ φ⁴, so the grand dome's is 13′. The plaza is Ø 144′ = 89 × φ, and the 34 center drains are set on the golden angle, 137.5°.</p>
-    <p>The stone is laid to the same measures. Ashlar courses are φ ft high with blocks 2φ long, so each course is a 1 : 2φ block and four blocks make the 8φ ft texture repeat. Herringbone bricks are φ × 2φ ft. The spiral paving uses the Fibonacci squares 8 · 5 · 3 · 2 · 1 · 1 ft, which fill a 13′ × 8′ rectangle, and a quarter-circle through each square draws the golden spiral. Opus incertum has no fixed module, only stones averaging φ ft across.</p>
-    <p>Water follows the same measures. A rill is 1/φ ft wide between curbs 1/φ² wide and 1/φ³ high, with the water 1/φ⁴ deep. The reflecting ring is φ² ft wide and stands φ² ft outside the plinth, open on the entrance causeway. Eight spouts and thirteen drum scuppers keep to Fibonacci counts, and the cascade sheets are φ ft wide. Every spout and rill feeds the slot drains, which run on to the outer channel.</p>
+    <p>Every governing measure is a Fibonacci number or a power of Φ. On the default design the 89′ diameter and 34′ height are Fibonacci numbers, and 89 ÷ 34 = 2.618 ≈ Φ². Walls are Φ ft thick and paths 10 ft wide, so wall to path is 1 : 10/Φ = 1 : 6.18. Change the diameter or the wall : path ratio and the center chamber keeps its proportion of the circle while the walls and paths share the rest; ring heights step through Fibonacci numbers 3 to 55 ft. The spoke corridors are 10/Φ ft wide, the parapet sill is 2Φ ft, the cornice 1/Φ ft and the plinth 1/Φ ft.</p>
+    <p>The arcade bays are Fibonacci counts, 34 · 21 · 13 · 8 from the outer ring in. Even-step profiles divide the 34′ apex into fifths, 6′-9⅝″ each, so the tallest point stays at 89 ÷ Φ². Fibonacci heights 5 · 8 · 13 · 21 rise by Φ ring to ring. The ribbed center dome and its lantern split their rise Φ² : 1. The center floor is a sunflower: seeds on the golden angle, read as 34 spirals one way and 55 the other (or 55 and 89). Each oculus is its dome's diameter ÷ Φ⁴, so the grand dome's is 13′. The plaza is Ø 144′ = 89 × Φ, and the 34 center drains are set on the golden angle, 137.5°.</p>
+    <p>The stone is laid to the same measures. Ashlar courses are Φ ft high with blocks 2Φ long, so each course is a 1 : 2Φ block and four blocks make the 8Φ ft texture repeat. Herringbone bricks are Φ × 2Φ ft. The spiral paving uses the Fibonacci squares 8 · 5 · 3 · 2 · 1 · 1 ft, which fill a 13′ × 8′ rectangle, and a quarter-circle through each square draws the golden spiral. Opus incertum has no fixed module, only stones averaging Φ ft across.</p>
+    <p>Water follows the same measures. A rill is 1/Φ ft wide between curbs 1/Φ² wide and 1/Φ³ high, with the water 1/Φ⁴ deep. The reflecting ring is Φ² ft wide and stands Φ² ft outside the plinth, open on the entrance causeway. Eight spouts and thirteen drum scuppers keep to Fibonacci counts, and the cascade sheets are Φ ft wide. Every spout and rill feeds the slot drains, which run on to the outer channel.</p>
     <h2>About the design</h2>
     <p>A labyrinth is not a maze: there is one path and no wrong turns. From the south doorway a straight spoke corridor runs to the innermost circuit. Walk it counterclockwise, step out and walk the middle circuit clockwise, then step out again and walk the outer circuit counterclockwise. A second spoke beside the first then delivers you to the center. The plan follows the 4-ring study model, with paths widened to golden proportions.</p>
     <h2>Credits</h2>
@@ -524,7 +533,7 @@ const DOOR_MIN = DOOR + 2 * CORN;   // a ring carries a dome only over a 10′ d
 const STEP = APEX / 5;   // even steps: the 34′ apex in fifths (6′-9⅝″)
 const PROFILES = { evenInv: [4, 3, 2, 1].map(k => k * STEP), evenPyr: [1, 2, 3, 4].map(k => k * STEP), pyramid: [5, 8, 13, 21], inverted: [21, 13, 8, 5], level: [13, 13, 13, 13] };
 const FIBH = [3, 5, 8, 13, 21, 34, 55], HMAX = 55, FIB = [8, 13, 21, 34, 55, 89];   // ring height stops; Fibonacci apexes and diameters
-const RATIOS = [[3, ''], [4, ''], [PHI ** 3, 'φ³'], [5, ''], [6, ''], [10 / PHI, '10/φ'], [PHI ** 4, 'φ⁴'], [7, ''], [8, '']], RATIO0 = 5;
+const RATIOS = [[3, ''], [4, ''], [PHI ** 3, 'Φ³'], [5, ''], [6, ''], [10 / PHI, '10/Φ'], [PHI ** 4, 'Φ⁴'], [7, ''], [8, '']], RATIO0 = 5;
 const GOLDEN = 137.50776;
 const angX = (x, r) => 270 + Math.asin(x / r) / DEG;            // plan angle (deg, CCW from east) where the line x = const meets radius r on the south side
 const endAng = (d, r, isEnd) => (d.X !== undefined ? angX(d.X, r) : d.a) + (isEnd ? 360 : 0);
@@ -548,9 +557,9 @@ function setLayout(dia, rix) {
 }
 setLayout(DIA0, RATIO0);
 // Can ring k carry a dome? It must clear a 10′ doorway, and a Fibonacci apex no higher than 55′ must leave the dome a rise
-// of at least its base ÷ φ⁴ (grand) or ÷ φ² (center, which shares its rise with the lantern), and at most a hemisphere (grand)
-// or φ³ × its radius (center).
-// The apex is the diameter ÷ φ² (34′ on the 89′ circle) or the next Fibonacci height above it that fits.
+// of at least its base ÷ Φ⁴ (grand) or ÷ Φ² (center, which shares its rise with the lantern), and at most a hemisphere (grand)
+// or Φ³ × its radius (center).
+// The apex is the diameter ÷ Φ² (34′ on the 89′ circle) or the next Fibonacci height above it that fits.
 function domeFit(kind, h = H) {
   const grand = kind === 'grand', k = grand ? 0 : 3, a = RO[k] + 0.25, hk = h[k];
   if (hk < DOOR_MIN - 1e-6) return { ok: false, why: 'low', k, h: hk };
@@ -592,10 +601,10 @@ const METALS = {
 // the spiral paving is the Fibonacci squares 8 5 3 2 1 1 in a 13 x 8 ft repeat; opus incertum has cells about phi ft across.
 const FIBO_SQ = [[0, 0, 8], [8, 0, 5], [10, 5, 3], [8, 6, 2], [8, 5, 1], [9, 5, 1]];   // x, y, side (ft) inside the 13 x 8 repeat
 const PATTERNS = {
-  ashlar:{wall:'ashlar', floor:'grid', wt:[12.944, 12.944], ft:[12.944, 12.944], note: 'Walls in courses φ ft high with blocks 2φ ft long; floors in 3.236′ squares.'},
-  incertum:{wall:'incertum', floor:'incertum', wt:[12.944, 12.944], ft:[12.944, 12.944], note: 'Irregular stones about φ ft across, walls and floors, set in thin joints.'},
-  herring:{wall:'ashlar', floor:'herring', wt:[12.944, 12.944], ft:[6.472, 6.472], note: 'Floor bricks φ × 2φ ft laid in herringbone (a 4φ ft repeat); the walls stay in φ courses.'},
-  spiral:{wall:'ashlar', floor:'fibo', wt:[12.944, 12.944], ft:[13, 8], note: 'Floor slabs are the Fibonacci squares 8 · 5 · 3 · 2 · 1 · 1 ft in a 13′ × 8′ repeat, joined by a metal spiral; the walls stay in φ courses.'}
+  ashlar:{wall:'ashlar', floor:'grid', wt:[12.944, 12.944], ft:[12.944, 12.944], note: 'Walls in courses Φ ft high with blocks 2Φ ft long; floors in 3.236′ squares.'},
+  incertum:{wall:'incertum', floor:'incertum', wt:[12.944, 12.944], ft:[12.944, 12.944], note: 'Irregular stones about Φ ft across, walls and floors, set in thin joints.'},
+  herring:{wall:'ashlar', floor:'herring', wt:[12.944, 12.944], ft:[6.472, 6.472], note: 'Floor bricks Φ × 2Φ ft laid in herringbone (a 4Φ ft repeat); the walls stay in Φ courses.'},
+  spiral:{wall:'ashlar', floor:'fibo', wt:[12.944, 12.944], ft:[13, 8], note: 'Floor slabs are the Fibonacci squares 8 · 5 · 3 · 2 · 1 · 1 ft in a 13′ × 8′ repeat, joined by a metal spiral; the walls stay in Φ courses.'}
 };
 
 // ---------- renderer ----------
@@ -807,8 +816,8 @@ function makeStreak() {
 let IMG = null;
 let IMG_SRC = null;   // the upload as read (long side at most 1536 px); each place crops its own shape from it
 const IMG_PX = 1536;
-const GOLD_INLAYS = ['penta', 'squares', 'nest', 'rings'];   // inlays that are not sunflowers: their drains follow the golden angle on a Vogel disc
-const INLAY_SPEC = { sun34: '34 and 55 counter-rotating spirals', sun55: '55 and 89 counter-rotating spirals', penta: 'pentagram and golden spiral', squares: 'Fibonacci squares 1 to 21 in a 34 × 21 rectangle, with their golden spiral', nest: 'six nested pentagrams, each 1/φ² inside the last', rings: 'rings at powers of 1/φ, with 13 rays and 34 ticks', image: 'your own image in a metal ring' };
+const GOLD_INLAYS = ['penta', 'flower', 'nest', 'rings'];   // inlays that are not sunflowers: their drains follow the golden angle on a Vogel disc
+const INLAY_SPEC = { sun34: '34 and 55 counter-rotating spirals', sun55: '55 and 89 counter-rotating spirals', penta: 'pentagram and golden spiral', flower: 'Flower of Life, 19 circles of radius R ÷ 3 in a Zona Paluzita of two rings (the outer 1/Φ⁵ beyond the inner)', nest: 'six nested pentagrams, each 1/Φ² inside the last', rings: 'rings at powers of 1/Φ, with 13 rays and 34 ticks', image: 'your own image in a metal ring' };
 function cropTo(src, w, h) {   // cover-fit crop, centered: the part of src that fills a w × h canvas
   const c = cnv(w, h), x = c.getContext('2d'), k = Math.max(w / src.width, h / src.height), sw = w / k, sh = h / k;
   x.fillStyle = '#23262a'; x.fillRect(0, 0, w, h); x.imageSmoothingQuality = 'high'; x.drawImage(src, (src.width - sw) / 2, (src.height - sh) / 2, sw, sh, 0, 0, w, h); return c;
@@ -823,21 +832,18 @@ function inlayTex(ink, draw) {
   return { map: t, metal: mt };
 }
 const outerRing = (ctx, lw, C, R1) => { lw(10); ctx.beginPath(); ctx.arc(C, C, R1 - 6, 0, Math.PI * 2); ctx.stroke(); lw(3); for (let i = 0; i < 34; i++) { const a = i * 2 * Math.PI / 34; ctx.beginPath(); ctx.moveTo(C + (R1 - 26) * Math.cos(a), C + (R1 - 26) * Math.sin(a)); ctx.lineTo(C + (R1 - 6) * Math.cos(a), C + (R1 - 6) * Math.sin(a)); ctx.stroke(); } };
-// Fibonacci squares: the 34 × 21 rectangle cut into squares 21 13 8 5 3 2 1 1, and the quarter circles through them (center cx, cy, radius, from, to)
-const FIB_SQ = [[0, 0, 21], [21, 0, 13], [26, 13, 8], [21, 16, 5], [21, 13, 3], [24, 13, 2], [25, 15, 1], [24, 15, 1]];
-const FIB_ARC = [[0, 0, 21, 0, 21, 21, 0], [21, 13, 13, 21, 0, 34, 13], [26, 13, 8, 34, 13, 26, 21], [21, 21, 5, 26, 21, 21, 16], [24, 16, 3, 21, 16, 24, 13], [26, 13, 2, 24, 13, 26, 15], [25, 15, 1, 26, 15, 25, 16], [24, 16, 1, 25, 16, 24, 15]];
-function makeSquaresInlay(ink) {
+// Flower of Life: 19 equal circles on a hexagonal lattice (1 + 6 + 6 + 6 centers within 2r of the middle), held in a Zona Paluzita of two rings.
+// The flower fills a circle of radius 3r; the inner ring is that circle and the outer stands 1/Φ⁵ of the radius beyond it.
+function makeFlowerInlay(ink) {
   return inlayTex(ink, (ctx, lw) => {
-    const C = 512, k = C * 0.84 / Math.hypot(17, 10.5), P = (u, v) => [C + (u - 17) * k, C + (v - 10.5) * k];
-    outerRing(ctx, lw, C, C * 0.97);
-    lw(4); ctx.strokeRect(...P(0, 0), 34 * k, 21 * k);
-    lw(3); for (const [u, v, n] of FIB_SQ) ctx.strokeRect(...P(u, v), n * k, n * k);
-    lw(7); ctx.beginPath();
-    FIB_ARC.forEach(([cx, cy, r, sx, sy, ex, ey], i) => {
-      const [px, py] = P(cx, cy), a0 = Math.atan2(sy - cy, sx - cx), a1 = Math.atan2(ey - cy, ex - cx), d = ((a1 - a0 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
-      ctx.arc(px, py, r * k, a0, a1, d < 0);
-    });
-    ctx.stroke();
+    const C = 512, Ro = C * 0.965, Ri = Ro / (1 + PHI ** -5), r = Ri / 3, up = Math.PI / 2, ring = (R, w) => { lw(w); ctx.beginPath(); ctx.arc(C, C, R, 0, Math.PI * 2); ctx.stroke(); };
+    ring(Ro, 10); ring(Ri, 6);
+    const cs = [[0, 0]];
+    for (let k = 0; k < 6; k++) {   // ring of 6 at r and ring of 6 at 2r on the lattice axes, ring of 6 at r√3 between them
+      const a = up + k * Math.PI / 3, b = a - Math.PI / 6;
+      cs.push([r * Math.cos(a), -r * Math.sin(a)], [2 * r * Math.cos(a), -2 * r * Math.sin(a)], [r * Math.sqrt(3) * Math.cos(b), -r * Math.sqrt(3) * Math.sin(b)]);
+    }
+    lw(4); for (const [x, y] of cs) { ctx.beginPath(); ctx.arc(C + x, C + y, r, 0, Math.PI * 2); ctx.stroke(); }
   });
 }
 function makeNestInlay(ink) {
@@ -845,7 +851,7 @@ function makeNestInlay(ink) {
     const C = 512; outerRing(ctx, lw, C, C * 0.97);
     let r = C * 0.8, rot = -Math.PI / 2;
     lw(6); ctx.beginPath(); ctx.arc(C, C, r, 0, Math.PI * 2); ctx.stroke();
-    for (let n = 0; n < 6; n++) {   // a pentagram's inner pentagon has radius R sin 18° / sin 126° = R/φ²; the next star stands on it, turned 36°
+    for (let n = 0; n < 6; n++) {   // a pentagram's inner pentagon has radius R sin 18° / sin 126° = R/Φ²; the next star stands on it, turned 36°
       lw(Math.max(2.5, 6 - n * 0.7)); ctx.beginPath();
       for (let i = 0; i <= 5; i++) { const a = rot + i * 4 * Math.PI / 5, px = C + r * Math.cos(a), py = C + r * Math.sin(a); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
       ctx.stroke(); r /= PHI * PHI; rot += Math.PI / 5;
@@ -862,7 +868,7 @@ function makeRingsInlay(ink) {
 }
 function makeInlay(mode, ink = '#d2a650') {
   if (mode === 'image' && IMG) return makeImageInlay(ink);
-  if (mode === 'squares') return makeSquaresInlay(ink);
+  if (mode === 'flower') return makeFlowerInlay(ink);
   if (mode === 'nest') return makeNestInlay(ink);
   if (mode === 'rings') return makeRingsInlay(ink);
   if (mode !== 'penta') return makeSunflower(mode === 'sun55' ? [55, 89] : [34, 55], ink);
@@ -1162,23 +1168,27 @@ function windShader(m, attrs, body) {
   m.customProgramCacheKey = () => 'wind' + hash;
   return m;
 }
+// the seven colors of the rainbow: cloth, and the trim, hem and glyph that stand out against it
+const BANNER_COL = { red: ['#8c2430', '#e0b95c'], orange: ['#c4571a', '#f3d98a'], yellow: ['#e2b61d', '#4d3500'], green: ['#2f7a45', '#e0b95c'], blue: ['#24569a', '#e0b95c'], indigo: ['#3b2a86', '#e0b95c'], violet: ['#7a3a96', '#ecd079'] };
+const bannerCol = () => BANNER_COL[$('#bannerColor').value] || BANNER_COL.red;
 function bannerTexture(img) {
-  if (img) {   // the owner's picture in a 1 : φ window on a 1 : φ² cloth, the shape of the banner it hangs on
+  const [cloth, trim] = bannerCol();
+  if (img) {   // the owner's picture in a 1 : Φ window on a 1 : Φ² cloth, the shape of the banner it hangs on
     const c = cnv(192, 503), g = c.getContext('2d');
-    g.fillStyle = '#8c2430'; g.fillRect(0, 0, 192, 503);
-    g.strokeStyle = '#e0b95c'; g.lineWidth = 6; g.strokeRect(8, 8, 176, 487); g.lineWidth = 2; g.strokeRect(17, 17, 158, 469);
+    g.fillStyle = cloth; g.fillRect(0, 0, 192, 503);
+    g.strokeStyle = trim; g.lineWidth = 6; g.strokeRect(8, 8, 176, 487); g.lineWidth = 2; g.strokeRect(17, 17, 158, 469);
     g.drawImage(cropTo(img, 140, 226), 26, 28); g.lineWidth = 4; g.strokeRect(24, 26, 144, 230);
-    g.fillStyle = '#e0b95c'; g.fillRect(8, 448, 176, 18);
-    g.font = 'italic 110px Georgia, "Times New Roman", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('φ', 96, 332);
+    g.fillStyle = trim; g.fillRect(8, 448, 176, 18);
+    g.font = 'italic 110px Georgia, "Times New Roman", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Φ', 96, 332);
     g.beginPath(); g.arc(96, 404, 14, 0, 7); g.fill();
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
   }
   const c = document.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d');
-  g.fillStyle = '#8c2430'; g.fillRect(0, 0, 128, 256);
-  g.strokeStyle = '#e0b95c'; g.lineWidth = 6; g.strokeRect(8, 8, 112, 240);
+  g.fillStyle = cloth; g.fillRect(0, 0, 128, 256);
+  g.strokeStyle = trim; g.lineWidth = 6; g.strokeRect(8, 8, 112, 240);
   g.lineWidth = 2; g.strokeRect(17, 17, 94, 222);
-  g.fillStyle = '#e0b95c'; g.fillRect(8, 214, 112, 12);   // hem
-  g.font = 'italic 84px Georgia, "Times New Roman", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('φ', 64, 112);
+  g.fillStyle = trim; g.fillRect(8, 214, 112, 12);   // hem
+  g.font = 'italic 84px Georgia, "Times New Roman", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Φ', 64, 112);
   g.beginPath(); g.arc(64, 176, 12, 0, 7); g.fill();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
@@ -1197,7 +1207,7 @@ M.chime = windShader(new THREE.MeshStandardMaterial({}),
   vec2 sw = vec2(cos(aPh), sin(aPh));
   vec2 tl = uW * uS * 0.3 + sw * sin(uT * 1.3 + aPh * 5.0) * uS * 0.12 + vec2(-sw.y, sw.x) * sin(uT * 2.1 + aBar * 2.4) * uS * 0.07 * (1.0 + aBar * 0.3);
   transformed.xz += tl * arm;`);
-// thirteen banners on the cornice of the outer ring, φ² wide and φ⁴ long, hung from a bronze rod over the piers
+// thirteen banners on the cornice of the outer ring, Φ² wide and Φ⁴ long, hung from a bronze rod over the piers
 function buildBanners(grp, rg) {
   const L = Math.min(PHI4, H[0] - CORN - 1.2), w = PHI2;
   if (L < 3.2) return 0;
@@ -1218,7 +1228,7 @@ function buildBanners(grp, rg) {
   const me = new THREE.Mesh(mergeGeometries(G, false), M.banner); me.frustumCulled = false; grp.add(me); G.forEach(g => g.dispose());
   addMesh(grp, R, M.metal, false); return G.length;
 }
-// the entrance plaque's face, φ : 1 (1024 × 633): a metal border, the owner's picture in a square window and an inscription
+// the entrance plaque's face, Φ : 1 (1024 × 633): a metal border, the owner's picture in a square window and an inscription
 function plaqueTexture(ink, text) {
   const Wd = 1024, Ht = Math.round(Wd / PHI), c = cnv(Wd, Ht), x = c.getContext('2d'), m = 62, side = Ht - 2 * m, img = IMG_SRC;
   x.fillStyle = '#23262a'; x.fillRect(0, 0, Wd, Ht); x.strokeStyle = x.fillStyle = ink;
@@ -1232,7 +1242,7 @@ function plaqueTexture(ink, text) {
       for (const w of words) { const t = cur ? cur + ' ' + w : w; if (cur && x.measureText(t).width > tw) { lines.push(cur); cur = w; } else cur = t; }
       lines.push(cur);
       if (lines.length * fs * 1.25 <= side + 20 || fs === 30 || !text) {
-        if (!text) { x.font = 'italic 250px Georgia, "Times New Roman", serif'; x.fillText('φ', cx, Ht / 2 - 40); x.font = 'italic ' + fs * 0.62 + 'px Georgia, "Times New Roman", serif'; }
+        if (!text) { x.font = 'italic 250px Georgia, "Times New Roman", serif'; x.fillText('Φ', cx, Ht / 2 - 40); x.font = 'italic ' + fs * 0.62 + 'px Georgia, "Times New Roman", serif'; }
         const y0 = !text ? Ht / 2 + 150 : Ht / 2 - (lines.length - 1) * fs * 0.625;
         lines.slice(0, text ? 6 : 1).forEach((l, i) => x.fillText(l, cx, y0 + i * fs * 1.25, tw)); break;
       }
@@ -1240,7 +1250,7 @@ function plaqueTexture(ink, text) {
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; return t;
 }
-// an entrance plaque φ³ × φ² ft on a raked stone 3′ high, east of the ramp and facing the approach, framed in the metal
+// an entrance plaque Φ³ × Φ² ft on a raked stone 3′ high, east of the ramp and facing the approach, framed in the metal
 function buildPlaque(grp) {
   const w = PHI3, h = PHI2, mg = 1 / PHI3, Ls = h + 2 * mg, Hs = 3, dt = Math.sqrt(Ls * Ls - Hs * Hs), Wd = w + 2 * mg, bk = 0.5, yb = 0.14 + 0.2;
   const xc = XR + Q / 2 + 0.75 + Wd / 2, zc = R0 + 6.8, S = [], F = [];
@@ -1254,7 +1264,7 @@ function buildPlaque(grp) {
   addMesh(grp, S, M.stone); addMesh(grp, F, M.metal);
   const me = new THREE.Mesh(place(new THREE.PlaneGeometry(w, h), 0.03), M.plaque); me.receiveShadow = true; grp.add(me);
 }
-// a chime in every open arcade bay, hung from the crown of the lowest arch: five bars in φ^(−½) steps, a cord and a sail
+// a chime in every open arcade bay, hung from the crown of the lowest arch: five bars in Φ^(−½) steps, a cord and a sail
 function buildChimes(grp, rings, clear = 0) {
   const G = []; let count = 0;
   rings.forEach((rg, k) => {
@@ -1276,17 +1286,17 @@ function buildChimes(grp, rings, clear = 0) {
 }
 function windSpec(d) {
   const name = id => $('#' + id).selectedOptions[0].textContent.toLowerCase(), li = [];
-  if ($('#tBanners').checked) li.push((REF.nBanners || 0) + ' banners on the drum, φ² × φ⁴ ft');
-  if ($('#tChimes').checked && $('#infill').value === 'open') li.push((REF.nChimes || 0) + ' chimes, five bars each in φ^(−½) steps');
+  if ($('#tBanners').checked) li.push((REF.nBanners || 0) + ' ' + $('#bannerColor').value + ' banners on the drum, Φ² × Φ⁴ ft');
+  if ($('#tChimes').checked && $('#infill').value === 'open') li.push((REF.nChimes || 0) + ' chimes, five bars each in Φ^(−½) steps');
   if (d.center === 'kinetic') li.push('kinetic sculpture, rotors of 8 · 5 · 3 arms');
   return (li.length ? li.join('; ') + '; ' : '') + 'wind from the ' + name('windDir') + ', ' + name('windStr');
 }
 
 // ---------- plasma ----------
-// Small coils on the ring cornices and a plasma globe on the sill of every open arcade bay. Arcs are line segments redrawn at the chosen rate.
+// A plasma globe on the sill of every open arcade bay (and the large one at the center). Arcs are line segments redrawn at the chosen rate.
+const ARC_PIECES = ['tesla', 'plasma'];   // center pieces that glow and throw arcs
 const ARC_RATE = { still: 0, slow: 0.22, lively: 0.07, storm: 0.035 };
 const ARC_COL = { violet: ['#e9dcff', 'rgba(170,130,255,.55)', '#a98cff'], blue: ['#d4ecff', 'rgba(90,170,255,.55)', '#5aaaff'], white: ['#ffffff', 'rgba(235,235,255,.5)', '#e8e8ff'], rose: ['#ffd9ea', 'rgba(255,110,170,.55)', '#ff6eaa'], green: ['#d8ffe6', 'rgba(80,230,150,.5)', '#50e696'] };
-const COIL_N = [21, 13, 8, 5];
 const arcCol = () => ARC_COL[$('#arcColor').value] || ARC_COL.violet, arcDt = () => ARC_RATE[$('#arcRate').value] ?? 0.07;
 function setArcLook() { const c = arcCol(); M.arc.color.set(c[0]); M.globe.emissive.set(c[2]); }
 function arcPath(buf, n, p, dir, L, seg, jit, r) {   // one jagged filament from p along dir; returns the new segment count (no allocations: this runs 15 to 30 times a second)
@@ -1297,33 +1307,10 @@ function arcPath(buf, n, p, dir, L, seg, jit, r) {   // one jagged filament from
   }
   return n;
 }
-function fenceAt(list, x, z, y0, rad, h) {   // six posts, a top rail and a mid rail
-  const pts = Array.from({ length: 6 }, (_, i) => { const q = i * Math.PI / 3; return [x + rad * Math.cos(q), z - rad * Math.sin(q)]; });
-  pts.forEach(([px, pz], i) => { const [qx, qz] = pts[(i + 1) % 6]; rod(list, new V3(px, y0, pz), new V3(px, y0 + h, pz), 0.06); rod(list, new V3(px, y0 + h, pz), new V3(qx, y0 + h, qz), 0.045); rod(list, new V3(px, y0 + h * 0.5, pz), new V3(qx, y0 + h * 0.5, qz), 0.03); });
-}
-function buildPlasma(grp, rings, bearK, d) {
-  const out = { coils: [], globes: null, nCoils: 0, nGlobes: 0, arcs: [] }, wantC = $('#tCoils').checked, wantG = $('#tGlobes').checked;
-  const spec = [];   // arc sources: [position, kind]
-  if (wantC) rings.forEach((rg, k) => {
-    if (k === bearK) return;
-    const rm = RM[k], cw = W + 0.5 * SC, sc = Math.min(1, cw / 2.2), want = COIL_N[k];
-    let angs = rg.open && rg.piers.length >= want ? Array.from({ length: want }, (_, i) => rg.piers[Math.floor(i * rg.piers.length / want)]) : Array.from({ length: want }, (_, i) => 90 + i * 360 / want);
-    angs = angs.map(a => { while (a < rg.s0) a += 360; while (a >= rg.s0 + 360) a -= 360; return a; }).filter(a => a >= rg.s0 + 2 && a <= rg.s1 - 2);
-    if (!angs.length) return;
-    const g = new THREE.Group(), f = new THREE.Group(), B = [], C = [], T = [], F = [], y0 = rg.yT;
-    for (const a of angs) {
-      const x = rm * Math.cos(a * DEG), z = -rm * Math.sin(a * DEG), hb = 0.25 * sc, hc = PHI2 * sc, rt = 0.34 * sc;
-      let gg = new THREE.CylinderGeometry(0.4 * sc, 0.46 * sc, hb, 20); gg.translate(x, y0 + hb / 2, z); B.push(gg);
-      gg = new THREE.CylinderGeometry(0.2 * sc, 0.2 * sc, hc, 20, 1, true); gg.translate(x, y0 + hb + hc / 2, z); C.push(gg);
-      gg = new THREE.TorusGeometry(rt, 0.12 * sc, 10, 28); gg.rotateX(Math.PI / 2); gg.translate(x, y0 + hb + hc + 0.1 * sc, z); T.push(gg);
-      fenceAt(F, x, z, y0, Math.min(0.62, cw * 0.3), 0.45 * sc);
-      spec.push({ kind: 'c', x, y: y0 + hb + hc + 0.1 * sc, z, r: rt, s: sc });
-    }
-    addMesh(g, B, M.accent); addMesh(g, T, M.accent); addMesh(g, C, M.copper); addMesh(f, F, M.metal, false); g.add(f); grp.add(g);
-    out.coils.push({ g, f, k }); out.nCoils += angs.length;
-  });
+function buildPlasma(grp, rings, d) {
+  const out = { globes: null, nGlobes: 0, arcs: [] }, wantG = $('#tGlobes').checked, spec = [];   // arc sources: a point and a radius for each globe
   if (wantG && $('#infill').value === 'open') {
-    const g = new THREE.Group(), f = new THREE.Group(), P = [], S = [], F = [], yS = WY + SILL;
+    const g = new THREE.Group(), P = [], S = [], yS = WY + SILL;
     rings.forEach((rg, k) => {
       if (!rg.open || !rg.tiers.length) return;
       const gr = Math.min(W / (2 * PHI), rg.hw * 0.4), rm = RM[k];
@@ -1331,52 +1318,44 @@ function buildPlasma(grp, rings, bearK, d) {
         const c = (a0 + b0) / 2 * DEG, x = rm * Math.cos(c), z = -rm * Math.sin(c), yc = yS + 0.3 + gr;
         let gg = new THREE.CylinderGeometry(gr * 0.5, gr * 0.62, 0.3, 16); gg.translate(x, yS + 0.15, z); P.push(gg);
         gg = new THREE.SphereGeometry(gr, 24, 16); gg.translate(x, yc, z); S.push(gg);
-        fenceAt(F, x, z, yS, Math.min(W / 2 - 0.12, rg.hw * 0.8), 0.55);
-        spec.push({ kind: 'g', x, y: yc, z, r: gr });
+        spec.push({ x, y: yc, z, r: gr });
       }
     });
     if (S.length) {
       addMesh(g, P, M.accent); const gm = new THREE.Mesh(mergeGeometries(S), M.globe); gm.renderOrder = 3; g.add(gm); S.forEach(q => q.dispose());
-      addMesh(f, F, M.metal, false); g.add(f); grp.add(g); out.globes = { g, f }; out.nGlobes = spec.filter(q => q.kind === 'g').length;
+      grp.add(g); out.globes = { g }; out.nGlobes = spec.length;
     }
   }
-  const cs = spec.filter(q => q.kind === 'c'), gs = spec.filter(q => q.kind === 'g'), r = rng(21);
-  const mk = (n) => { const buf = new Float32Array(Math.max(1, n) * 6), geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(buf, 3)); geo.setDrawRange(0, 0); const ls = new THREE.LineSegments(geo, M.arc); ls.frustumCulled = false; grp.add(ls); return { buf, geo, ls }; };
-  const CS = 2 * 7, GS = 3 * 5, ca = cs.length ? mk(cs.length * CS) : null, ga = gs.length ? mk(gs.length * GS) : null;
-  out.coilArcs = ca; out.globeArcs = ga;
-  if (ca || ga) {
+  if (spec.length) {
+    const r = rng(21), GS = 3 * 5, buf = new Float32Array(spec.length * GS * 6), geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(buf, 3)); geo.setDrawRange(0, 0);
+    const ls = new THREE.LineSegments(geo, M.arc); ls.frustumCulled = false; grp.add(ls); out.globeArcs = { buf, geo, ls };
     let acc = 1, drawn = false;
     anims.push(dt => {
       acc += dt; const dA = arcDt();
-      if (dA === 0) { if (drawn) { ca && ca.geo.setDrawRange(0, 0); ga && ga.geo.setDrawRange(0, 0); drawn = false; } return; }
+      if (dA === 0) { if (drawn) { geo.setDrawRange(0, 0); drawn = false; } return; }
       if (acc < dA) return; acc = 0; drawn = true;
-      if (ca && ca.ls.visible && out.coils.some(c => c.g.visible)) {
+      if (out.globes && out.globes.g.visible) {
         let n = 0;
-        for (const q of cs) for (let i = 0; i < 2; i++) { const t = r() * Math.PI * 2, cx = Math.cos(t), sz = -Math.sin(t); n = arcPath(ca.buf, n, new V3(q.x + cx * q.r, q.y, q.z + sz * q.r), new V3(cx, (r() - 0.2) * 0.9, sz).normalize(), (0.8 + r() * 1.1) * q.s, 7, 0.1, r); }
-        ca.geo.setDrawRange(0, n * 2); ca.geo.attributes.position.needsUpdate = true;
-      } else if (ca) ca.geo.setDrawRange(0, 0);
-      if (ga && out.globes && out.globes.g.visible) {
-        let n = 0;
-        for (const q of gs) for (let i = 0; i < 3; i++) { const u = r() * 2 - 1, t = r() * Math.PI * 2, sq = Math.sqrt(1 - u * u), dir = new V3(sq * Math.cos(t), u, sq * Math.sin(t)); n = arcPath(ga.buf, n, new V3(q.x, q.y, q.z), dir, q.r * 0.96, 5, 0.12, r); }
-        ga.geo.setDrawRange(0, n * 2); ga.geo.attributes.position.needsUpdate = true;
-      } else if (ga) ga.geo.setDrawRange(0, 0);
+        for (const q of spec) for (let i = 0; i < 3; i++) { const u = r() * 2 - 1, t = r() * Math.PI * 2, sq = Math.sqrt(1 - u * u), dir = new V3(sq * Math.cos(t), u, sq * Math.sin(t)); n = arcPath(buf, n, new V3(q.x, q.y, q.z), dir, q.r * 0.96, 5, 0.12, r); }
+        geo.setDrawRange(0, n * 2); geo.attributes.position.needsUpdate = true;
+      } else geo.setDrawRange(0, 0);
     });
   }
   return out;
 }
 function plasmaSpec() {
   const P = REF.plasma, name = id => $('#' + id).selectedOptions[0].textContent.toLowerCase().replace(/ \(.*\)/, ''), li = [];
-  if (P && P.nCoils) li.push(P.nCoils + ' small coils on the cornices (' + COIL_N.join(' · ') + ' per ring, none on a ring that carries the dome)');
   if (P && P.nGlobes) li.push(P.nGlobes + ' plasma globes in the arcade bays');
-  if (li.length && $('#tFence').checked) li.push('brass safety fences');
   if ($('#centerPiece').value === 'tesla') li.push('center Tesla coil');
+  if ($('#centerPiece').value === 'plasma') li.push('center plasma globe, Ø ' + ftin(2 * PLASMA_R) + ' = 2Φ²');
   return li.length ? li.join('; ') + '; arcs ' + name('arcRate') + ', ' + name('arcColor') : 'none';
 }
 // ---------- statues ----------
 // Statue choices for the center and for the arched recesses of the spoke walls. The three figures are original, CC0 glTF files in
 // /statues (meshopt-compressed, made by tools/make-statues.mjs); the sphere, spiral and obelisk are modelled here. Each statue is built
-// 1 unit tall on a plinth in φ tiers and scaled by its figure height F: 8′ at the center, recess height ÷ φ in a niche.
-// Plinth height h = F ÷ φ², in tiers of φ⁻³ (base), φ⁻¹ (die) and φ⁻⁴ (cap) that add to 1; base Ø = F ÷ φ, die Ø = base ÷ φ, cap Ø = die × 2 ÷ φ.
+// 1 unit tall on a plinth in Φ tiers and scaled by its figure height F: 8′ at the center, recess height ÷ Φ in a niche.
+// Plinth height h = F ÷ Φ², in tiers of Φ⁻³ (base), Φ⁻¹ (die) and Φ⁻⁴ (cap) that add to 1; base Ø = F ÷ Φ, die Ø = base ÷ Φ, cap Ø = die × 2 ÷ Φ.
 const STATUE_F = 8, FIGURES = ['wayfarer', 'bearer', 'sky-watcher'];
 const STATUE_NAME = { wayfarer: 'Wayfarer', bearer: 'Water-bearer', 'sky-watcher': 'Sky-watcher', sphere: 'golden sphere', spiral: 'golden spiral', obelisk: 'obelisk' };
 const FIG = {}, STAT = {};   // unit figures read from the files, and the finished unit statues by kind
@@ -1424,7 +1403,7 @@ function statueUnit(kind) {
     A.push(stUV(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 320, 0.013, 8), 6));
     const e = pts[pts.length - 1]; A.push(stUV(new THREE.SphereGeometry(0.03, 20, 14).translate(e.x, e.y + 0.035, e.z), 6)); top = y + 1;
   } else if (kind === 'obelisk') {
-    // shaft height : base width = φ⁴ ≈ 6.9; top width = base ÷ φ; the gilded pyramidion is as tall as the base is wide
+    // shaft height : base width = Φ⁴ ≈ 6.9; top width = base ÷ Φ; the gilded pyramidion is as tall as the base is wide
     const b = PHI ** -4, bt = b / PHI, hp = b, hs = 1 - 0.03 - hp, q = Math.SQRT1_2;
     S.push(stUV(new THREE.BoxGeometry(b * 1.6, 0.03, b * 1.6).translate(0, y + 0.015, 0), 5));
     S.push(stUV(flat(new THREE.CylinderGeometry(bt * q, b * q, hs, 4, 1).rotateY(Math.PI / 4).translate(0, y + 0.03 + hs / 2, 0)), 5));
@@ -1436,8 +1415,8 @@ function statueUnit(kind) {
 const statueMeshes = (parent, st) => { for (const [slot, mat] of [['S', M.stone], ['A', M.accent], ['K', M.metal]]) if (st[slot]) { const m = new THREE.Mesh(st[slot].clone(), mat); m.castShadow = m.receiveShadow = true; parent.add(m); } };
 
 // Niche statues: one in each arched recess of the spoke walls (the bottom tier of each bay), standing on the sill, facing the corridor.
-// F = recess height ÷ φ, so statue and plinth together fill 1/φ × (1 + φ⁻²) = 0.85 of the opening; the plinth is held to 0.78 of its width, and
-// F to half the corridor (Q ÷ 2), so two statues facing each other leave half the walkway clear. A stone drum 2φ high, the height of the sill, carries the plinth from the floor.
+// F = recess height ÷ Φ, so statue and plinth together fill 1/Φ × (1 + Φ⁻²) = 0.85 of the opening; the plinth is held to 0.78 of its width, and
+// F to half the corridor (Q ÷ 2), so two statues facing each other leave half the walkway clear. A stone drum 2Φ high, the height of the sill, carries the plinth from the floor.
 function buildNiches(grp) {
   const kind = $('#niche').value, out = { n: 0, fMin: 0, fMax: 0, kinds: [] };
   const kinds = kind === 'none' ? [] : kind === 'cycle' ? FIGURES.filter(k => FIG[k]) : [kind];
@@ -1467,10 +1446,10 @@ function buildNiches(grp) {
   return out;
 }
 function statueSpec() {
-  const li = [], d = D(), plinth = F => 'plinth ' + ftin(F / PHI ** 2) + ' high (figure ÷ φ²), base Ø ' + ftin(F / PHI) + ' (figure ÷ φ)';
+  const li = [], d = D(), plinth = F => 'plinth ' + ftin(F / PHI ** 2) + ' high (figure ÷ Φ²), base Ø ' + ftin(F / PHI) + ' (figure ÷ Φ)';
   if (STATUE_NAME[d.center] && !['sphere', 'spiral'].includes(d.center)) li.push('center ' + STATUE_NAME[d.center].toLowerCase() + ', ' + STATUE_F + '′, ' + plinth(STATUE_F) + (FIGURES.includes(d.center) && !FIG[d.center] ? ' (the figure file did not load: plinth only)' : ''));
   const N = REF.nNiches;
-  if (N && N.n) li.push(N.n + ' niche statues (' + N.kinds.map(k => STATUE_NAME[k].toLowerCase()).join(', ') + '), ' + ftr(N.fMin) + (N.fMax - N.fMin > 0.05 ? ' to ' + ftr(N.fMax) : '') + ' tall (recess height ÷ φ, held to half the corridor width); ' + plinth(N.fMax).replace(/^plinth/, 'plinths') + (N.fMax - N.fMin > 0.05 ? ' at the larger size' : '') + '; each on a stone drum 2φ high, level with the sill; seen with stone spoke walls');
+  if (N && N.n) li.push(N.n + ' niche statues (' + N.kinds.map(k => STATUE_NAME[k].toLowerCase()).join(', ') + '), ' + ftr(N.fMin) + (N.fMax - N.fMin > 0.05 ? ' to ' + ftr(N.fMax) : '') + ' tall (recess height ÷ Φ, held to half the corridor width); ' + plinth(N.fMax).replace(/^plinth/, 'plinths') + (N.fMax - N.fMin > 0.05 ? ' at the larger size' : '') + '; each on a stone drum 2Φ high, level with the sill; seen with stone spoke walls');
   else if ($('#niche').value !== 'none') li.push(FIGURES.includes($('#niche').value) && !FIG[$('#niche').value] ? 'niche statues: the figure files did not load' : 'niche statues: no spoke recess is tall enough at these walls');
   return li.length ? li.join('; ') : 'none';
 }
@@ -1561,7 +1540,7 @@ function buildRoof(grp, d) {
   if (d.roof === 'open') return;
   const fit = domeFit(d.roof); if (!fit.ok) return;
   const grand = d.roof === 'grand', k = grand ? 0 : 3, ys = WY + H[k], a = RO[k] + 0.25, rise = WY + fit.apex - ys, ro = grand ? (d.oculus ? a * OCU : 0) : a / PHI ** 3;
-  const lt = grand ? 0 : rise / (PHI * PHI + 1), dr = rise - lt;   // center: dome : lantern = φ² : 1
+  const lt = grand ? 0 : rise / (PHI * PHI + 1), dr = rise - lt;   // center: dome : lantern = Φ² : 1
   const Rg = (a * a + rise * rise) / (2 * rise), ycg = ys + rise - Rg;   // height of the dome's outer surface at plan radius r (rain view)
   const hAt = grand ? r => ycg + Math.sqrt(Math.max(0, Rg * Rg - r * r)) : r => r < ro ? ys + rise : ys + dr * Math.sqrt(Math.max(0, 1 - (r / a) ** 2));
   const N = 44, th = grand ? 1.3 : 0.75, outer = [], inner = [];
@@ -1597,7 +1576,8 @@ function buildRoof(grp, d) {
   }
   return { apex: WY + fit.apex, apexH: fit.apex, ocu: grand ? 2 * ro : 0, base: 2 * a, grand, lantern: !grand, a, ro, ys, hAt };
 }
-const PIECE_R = { sphere: 1.7, spiral: 3, fountain: 3.7, flame: 1.7, tesla: 1.95, kinetic: 2.2, wayfarer: 2.5, bearer: 2.5, 'sky-watcher': 2.5, obelisk: 2.5, none: 1 };   // plan radius of each center piece at full size
+const PLASMA_R = PHI * PHI;   // the large center plasma globe: radius Φ² (Ø 5.24′)
+const PIECE_R = { sphere: 1.7, spiral: 3, fountain: 3.7, flame: 1.7, tesla: 1.95, plasma: PLASMA_R + 0.1, kinetic: 2.2, wayfarer: 2.5, bearer: 2.5, 'sky-watcher': 2.5, obelisk: 2.5, none: 1 };   // plan radius of each center piece at full size
 function buildCenter(grp0, d) {
   const y0 = WY, med = new THREE.Mesh(new THREE.CircleGeometry(RC - 0.35, 96).rotateX(-Math.PI / 2), M.inlay);
   med.position.y = WY + 0.004; med.receiveShadow = true; grp0.add(med);
@@ -1653,6 +1633,25 @@ function buildCenter(grp0, d) {
       const k = 3 + (r() * 4 | 0); for (let i = 0; i < k; i++) { const q = r() * Math.PI * 2, c = Math.cos(q), s = Math.sin(q), p = new V3(c * 1.95, yt + (r() - 0.5) * 0.5, -s * 1.95), dir = new V3(c, (r() - 0.35) * 0.9, -s).normalize(); bolt(p, dir, 3 + r() * 4.5, 0); }
       ag.setDrawRange(0, n * 2); ag.attributes.position.needsUpdate = true; if (light) light.userData.flick = 0.55 + r() * 0.9; });
     top = yt + 1;
+  } else if (d.center === 'plasma') {
+    // a glass globe of radius Φ² on a stone plinth, a bright electrode at its heart and filaments that run from it to the glass
+    const R = PLASMA_R, yb = y0 + SILL + 0.25, yc = yb + R * 0.94;
+    cyl(S, 1.25, 1.5, SILL, y0); cyl(A, 1.5, 1.5, 0.25, y0 + SILL); cyl(A, 0.95, 1.15, 0.4, yb, 32);
+    const gs = new THREE.Mesh(new THREE.SphereGeometry(R, 56, 40), M.globe); gs.position.y = yc; gs.renderOrder = 3; grp.add(gs);
+    const core = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 14), new THREE.MeshBasicMaterial({ color: arcCol()[0] })); core.position.y = yc; grp.add(core);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeGlow(arcCol()[1]), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); glow.scale.set(R * 2.6, R * 2.6, 1); glow.position.y = yc; glow.renderOrder = 2; grp.add(glow);
+    const NF = 17, SG = 9, buf = new Float32Array(NF * SG * 6 * 2), ag = new THREE.BufferGeometry(); ag.setAttribute('position', new THREE.BufferAttribute(buf, 3)); ag.setDrawRange(0, 0);
+    const arcs = new THREE.LineSegments(ag, M.arc); arcs.frustumCulled = false; arcs.renderOrder = 2; grp.add(arcs);
+    light = new THREE.PointLight(arcCol()[2], 0, 50, 1.6); light.position.y = yc; grp.add(light);
+    const r = rng(13), c0 = new V3(0, yc, 0); let acc = 1, n = 0;
+    anims.push((dt, t) => {
+      acc += dt; const dA = arcDt(); glow.material.opacity = dA === 0 ? 0.5 : 0.45 + 0.2 * Math.sin(t * 29) * Math.sin(t * 6.1);
+      if (dA === 0) { if (n) { n = 0; ag.setDrawRange(0, 0); } if (light) light.userData.flick = 1; return; }
+      if (acc < dA) return; acc = 0; n = 0;
+      for (let i = 0; i < NF; i++) { const u = r() * 2 - 1, q = r() * Math.PI * 2, sq = Math.sqrt(1 - u * u); n = arcPath(buf, n, c0, new V3(sq * Math.cos(q), u, sq * Math.sin(q)), R * 0.97, SG, 0.09, r); }
+      ag.setDrawRange(0, n * 2); ag.attributes.position.needsUpdate = true; if (light) light.userData.flick = 0.7 + r() * 0.6;
+    });
+    top = yc + R;
   } else if (d.center === 'kinetic') {
     // a 13′ mast: three rotors of 8 · 5 · 3 arms at 3′ · 5′ · 8′, turned against each other, and a vane at the top that points into the wind
     cyl(S, 1.0, 1.236, SILL, y0); cyl(A, 0.1, 0.14, 12.6, y0 + SILL, 12);
@@ -1674,7 +1673,7 @@ function buildCenter(grp0, d) {
     const ball = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 14), M.accent); ball.position.y = y0 + 12.6 + 0.05; grp.add(ball);
     top = y0 + 13.4;
   } else if (STATUE_NAME[d.center]) {
-    // a statue on a plinth in φ tiers: 8′ figure, plinth 8 ÷ φ² (3′-⅝″), base Ø 8 ÷ φ; the figure faces the entrance
+    // a statue on a plinth in Φ tiers: 8′ figure, plinth 8 ÷ Φ² (3′-⅝″), base Ø 8 ÷ Φ; the figure faces the entrance
     const st = statueUnit(d.center), g = new THREE.Group(); g.position.y = y0; g.scale.setScalar(STATUE_F); grp.add(g); statueMeshes(g, st); top = y0 + STATUE_F * st.top;
   }
   addMesh(grp, S, M.stone); addMesh(grp, A, M.accent); addMesh(grp, K, M.dark);
@@ -1754,7 +1753,7 @@ function holeSpots(d) {
 // ---------- water ----------
 // Four options, each its own part of one group, so a toggle rebuilds only the water: two rills in the spoke corridors, a reflecting
 // ring outside the wall, eight wall spouts that pour into the slot drains, and thirteen scuppers sending a cascade down the drum.
-// Measures are powers of φ: rills 1/φ wide between 1/φ² curbs, the ring φ² wide and φ² off the plinth, sheets φ wide.
+// Measures are powers of Φ: rills 1/Φ wide between 1/Φ² curbs, the ring Φ² wide and Φ² off the plinth, sheets Φ wide.
 const PHI2 = PHI * PHI, PHI3 = PHI2 * PHI, PHI4 = PHI2 * PHI2;
 const WATER = { rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', cascade: 'tCascade' };
 const zAt = (x, r) => Math.sqrt(Math.max(0, r * r - x * x));   // south (z) of the point on radius r at plan x
@@ -1797,7 +1796,7 @@ function waterSpouts(grp) {
   // two corridors, two walls each, two crossings each: the faces that look into a corridor between a pair of spoke walls
   for (const [m, dir] of [[0, 1], [1, 1], [3, -1], [4, -1], [1, -1], [2, -1], [5, 1], [6, 1]]) {
     const [xc, i, j, c] = RADIAL[m], hc = Math.min(H[c], H[c + 1]), z = (zAt(xc, RM[i]) + zAt(xc, RM[j])) / 2, xf = xc + dir * W / 2;
-    const y = WY + Math.max(0.8, Math.min(2, hc - CORN - 0.55));   // under the arcade sheet, which starts 2φ up
+    const y = WY + Math.max(0.8, Math.min(2, hc - CORN - 0.55));   // under the arcade sheet, which starts 2Φ up
     boxW(A, Math.min(xf, xf + dir * 0.12), Math.max(xf, xf + dir * 0.12), y - 0.32, y + 0.32, z - 0.32, z + 0.32);
     const n = new THREE.CylinderGeometry(0.1, 0.12, 0.3, 12); n.rotateZ(Math.PI / 2); n.translate(xf + dir * 0.26, y, z); A.push(n);
     spots.push([xf + dir * 0.4, y - 0.06, z, dir]);   // 0.4 out: over the wall-foot slot drain
@@ -1978,15 +1977,15 @@ function buildIvy(grp, rings, bearK) {
 // ---------- planting ----------
 // Vines climb the piers and spoke faces, shrubs make low walls (infill "Shrub walls"), planters sit on the cornices. All of it is instanced
 // foliage that follows the season: every item knows its height up the wall (yF) and a random rank (u), so a season change only re-lays
-// the matrices and colours. Reach is a power of 1/φ: bare winter stems 1/φ², spring 1/φ, summer and autumn the full wall.
+// the matrices and colours. Reach is a power of 1/Φ: bare winter stems 1/Φ², spring 1/Φ, summer and autumn the full wall.
 const SEASONS = {
-  355: { name: 'winter', reach: 1 / PHI ** 2, dens: { leaf: 0, trail: 0, flower: 0, blob: 1, stem: 1 }, leaf: [0.2, 0.25, 0.22], blob: [0.3, 0.12, 0.46], petals: ['#e8e4dc'], note: 'bare stems to 1/φ² of the wall' },
-  80: { name: 'spring', reach: 1 / PHI, dens: { leaf: 0.5, trail: 0.55, flower: 0.6, blob: 1, stem: 1 }, leaf: [0.22, 0.62, 0.46], blob: [0.24, 0.5, 0.62], petals: ['#f6f2ec', '#f2b8c6', '#c9a0dc', '#fce9a8'], note: 'new leaves to 1/φ of the wall' },
+  355: { name: 'winter', reach: 1 / PHI ** 2, dens: { leaf: 0, trail: 0, flower: 0, blob: 1, stem: 1 }, leaf: [0.2, 0.25, 0.22], blob: [0.3, 0.12, 0.46], petals: ['#e8e4dc'], note: 'bare stems to 1/Φ² of the wall' },
+  80: { name: 'spring', reach: 1 / PHI, dens: { leaf: 0.5, trail: 0.55, flower: 0.6, blob: 1, stem: 1 }, leaf: [0.22, 0.62, 0.46], blob: [0.24, 0.5, 0.62], petals: ['#f6f2ec', '#f2b8c6', '#c9a0dc', '#fce9a8'], note: 'new leaves to 1/Φ of the wall' },
   172: { name: 'summer', reach: 1, dens: { leaf: 1, trail: 1, flower: 1, blob: 1, stem: 1 }, leaf: [0.27, 0.45, 0.24], blob: [0.27, 0.36, 0.56], petals: ['#f6d36b', '#e8826c', '#f2b8c6', '#f6f2ec', '#c9a0dc'], note: 'in full leaf and flower to the cornice' },
   266: { name: 'autumn', reach: 1, dens: { leaf: 0.7, trail: 0.7, flower: 0.45, blob: 1, stem: 1 }, leaf: [0.05, 0.72, 0.4], blob: [0.14, 0.45, 0.54], petals: ['#d9772b', '#b8432a', '#e9b23c', '#8a4a2a'], note: 'in autumn colour to the cornice' }
 };
 const seasonLook = () => SEASONS[$('#season').value] || SEASONS[80];
-const VINE_N = [21, 13, 8, 5], SHRUB_H = 5, SHRUB_SP = 1.5, PLANTER_L = PHI ** 3;   // vine piers per ring; shrub wall height (Fibonacci), blob spacing; planter length φ³
+const VINE_N = [21, 13, 8, 5], SHRUB_H = 5, SHRUB_SP = 1.5, PLANTER_L = PHI ** 3;   // vine piers per ring; shrub wall height (Fibonacci), blob spacing; planter length Φ³
 const PAINT = {
   leaf: (c, L, it) => c.setHSL(L.leaf[0] + (it.a - 0.5) * 0.06, L.leaf[1] + (it.b - 0.5) * 0.2, L.leaf[2] + (it.a - 0.5) * 0.14),
   blob: (c, L, it) => c.setHSL(L.blob[0] + (it.a - 0.5) * 0.04, L.blob[1], L.blob[2] + (it.b - 0.5) * 0.12),
@@ -2048,7 +2047,7 @@ function buildVines(grp, S, rings, g) {
   instKind(grp, S, 'stem', g.stem, M.vineStem, out.stem, false); instKind(grp, S, 'leaf', g.plane, M.ivy, out.leaf, false); instKind(grp, S, 'flower', g.plane, M.flower, out.flower, false);
   return n;
 }
-// shrub walls: a chain of clipped blobs along each ring and spoke, 5′ high and φ ft × φ thick, flowering in season
+// shrub walls: a chain of clipped blobs along each ring and spoke, 5′ high and Φ ft × Φ thick, flowering in season
 function buildShrubs(grp, S, rings, bearK, g) {
   const r = rng(13), res = { rings: [], spokes: new THREE.Group(), n: 0 }, rx0 = W * PHI / 2;
   const blobAt = (blobs, fl, x, z) => {
@@ -2071,7 +2070,7 @@ function buildShrubs(grp, S, rings, bearK, g) {
   instKind(res.spokes, S, 'blob', g.ball, M.shrub, blobs, true); instKind(res.spokes, S, 'flower', g.plane, M.flower, fl, false); grp.add(res.spokes);
   return res;
 }
-// planters on the cornice tops, one over every arcade bay (so never on a pier, where the coils stand): a stone trough, soil, shrubs, flowers and trailing ivy
+// planters on the cornice tops, one over every arcade bay (so never on a pier): a stone trough, soil, shrubs, flowers and trailing ivy
 function buildPlanters(grp, S, rings, bearK, g) {
   const r = rng(17), cw = W + 0.5 * SC, wP = Math.min(W * 0.9, cw - 0.3), hT = CORN, list = []; let nP = 0;
   rings.forEach((rg, k) => {
@@ -2109,8 +2108,8 @@ function buildPlanters(grp, S, rings, bearK, g) {
 function plantSpec() {
   const L = seasonLook(), li = [];
   if ($('#tVines').checked && REF.nVines && $('#infill').value !== 'colonnade') li.push(REF.nVines + ' climbing vines (' + VINE_N.join(' · ') + ' piers a ring, both faces, and the spoke walls), ' + L.name + ': ' + L.note);
-  if ($('#infill').value === 'shrub') li.push('shrub walls ' + SHRUB_H + '′ high and ' + ftin(W * PHI) + ' = φ² thick, flowering in spring and summer');
-  if ($('#tPlanters').checked && REF.nPlanters) li.push(REF.nPlanters + ' planters on the cornices, φ³ ft long, one over each arcade bay');
+  if ($('#infill').value === 'shrub') li.push('shrub walls ' + SHRUB_H + '′ high and ' + ftin(W * PHI) + ' = Φ² thick, flowering in spring and summer');
+  if ($('#tPlanters').checked && REF.nPlanters) li.push(REF.nPlanters + ' planters on the cornices, Φ³ ft long, one over each arcade bay');
   return li.length ? li.join('; ') : 'none';
 }
 // night floor lights along the base of every ring, Fibonacci counts 34 · 21 · 13 · 8: fixture, light pool and wall wash
@@ -2152,7 +2151,7 @@ function buildMonument() {
   const plaque = new THREE.Group(); monument.add(plaque); buildPlaque(plaque);
   const banners = new THREE.Group(); monument.add(banners); const nBanners = buildBanners(banners, rings[0]);
   const chimes = new THREE.Group(); monument.add(chimes); const nChimes = buildChimes(chimes, rings, $('#tGlobes').checked ? 0.3 + PHI + 0.2 : 0);
-  const plasma = new THREE.Group(); monument.add(plasma); const pl = buildPlasma(plasma, rings, bearK, d);
+  const plasma = new THREE.Group(); monument.add(plasma); const pl = buildPlasma(plasma, rings, d);
   const floorL = new THREE.Group(); monument.add(floorL); buildFloorLights(floorL, rings, bearK); floorL.visible = $('#tFloor').checked;
   const screen = new THREE.Group(), solid = new THREE.Group(); addMesh(screen, scr, M.screen); addMesh(solid, sol, M.stone); monument.add(screen, solid);
   const roof = new THREE.Group(); monument.add(roof); const dome = buildRoof(roof, d);
@@ -2351,7 +2350,7 @@ function updateSun() {
   metalEnv = 1.3 * Math.max(day, 0.12);
   M.glass.emissiveIntensity = 3 * night; M.lampHead.emissiveIntensity = 3.2 * night;
   M.flame.uniforms.uBright.value = 0.8 + 0.7 * night; M.flameBig.uniforms.uBright.value = 1.0 + 0.6 * night;
-  const tes = $('#centerPiece').value === 'tesla'; bloom.strength = Math.max(0.22 * night, tes ? 0.2 : 0) * glow; bloom.enabled = glow > 0 && (night > 0.05 || tes); bloom.radius = 0.4; bloom.threshold = 0.9;
+  const tes = ARC_PIECES.includes($('#centerPiece').value); bloom.strength = Math.max(0.22 * night, tes ? 0.2 : 0) * glow; bloom.enabled = glow > 0 && (night > 0.05 || tes); bloom.radius = 0.4; bloom.threshold = 0.9;
   const h = Math.floor(hour), mm = Math.round((hour - h) * 60), ap = h >= 12 ? 'pm' : 'am', h12 = ((h + 11) % 12) + 1;
   $('#timeLbl').textContent = h12 + ':' + String(mm).padStart(2, '0') + ' ' + ap;
   $('#fineSun').textContent = 'Concept visualization for discussion. Not for construction. Sun study at ' + $('#lat').selectedOptions[0].textContent.split(' · ')[0] + ', solar time.';
@@ -2472,7 +2471,7 @@ function updateWalk(dt) {
 }
 
 // ---------- plan and specs ----------
-const COURSING = { ashlar: 'ashlar courses φ ft (1′-7⅜″) high, blocks 2φ long', incertum: 'opus incertum, stones about φ ft across', herring: 'herringbone floor, bricks φ × 2φ ft; wall courses φ ft', spiral: 'Fibonacci spiral paving, squares 8 · 5 · 3 · 2 · 1 · 1 ft in a 13′ × 8′ repeat; wall courses φ ft' };
+const COURSING = { ashlar: 'ashlar courses Φ ft (1′-7⅜″) high, blocks 2Φ long', incertum: 'opus incertum, stones about Φ ft across', herring: 'herringbone floor, bricks Φ × 2Φ ft; wall courses Φ ft', spiral: 'Fibonacci spiral paving, squares 8 · 5 · 3 · 2 · 1 · 1 ft in a 13′ × 8′ repeat; wall courses Φ ft' };
 const BEARING_NAMES = { 0: 'North', 45: 'Northeast', 90: 'East', 135: 'Southeast', 180: 'South', 225: 'Southwest', 270: 'West', 315: 'Northwest' };
 function drawPlan(d, dome) {
   const s = [], f = n => n.toFixed(2);
@@ -2508,24 +2507,24 @@ function drawPlan(d, dome) {
 function waterSpec() {
   const on = Object.keys(WATER).filter(wetOn), { r2 } = poolGeo();
   if (!on.length) return 'center piece only; slot drains at every ring and spoke';
-  return on.map(k => ({ rills: '2 rills, 1/φ ft wide between 1/φ² curbs, basin to grate', reflect: 'reflecting ring φ² ft wide, φ² ft beyond the plinth, Ø ' + ftin(2 * r2), spouts: '8 wall spouts into the slot drains', cascade: SCUPPERS + ' scuppers, sheets φ ft wide down the drum' })[k]).join('; ');
+  return on.map(k => ({ rills: '2 rills, 1/Φ ft wide between 1/Φ² curbs, basin to grate', reflect: 'reflecting ring Φ² ft wide, Φ² ft beyond the plinth, Ø ' + ftin(2 * r2), spouts: '8 wall spouts into the slot drains', cascade: SCUPPERS + ' scuppers, sheets Φ ft wide down the drum' })[k]).join('; ');
 }
 function updateSpecs(d, dome) {
-  const pre = presetOf(H), fib = pre.startsWith('even') ? ' (steps of 34′ ÷ 5)' : pre === 'pyramid' || pre === 'inverted' ? ' (each × φ)' : H.every(h => FIBH.includes(h)) ? ' (Fibonacci)' : '';
+  const pre = presetOf(H), fib = pre.startsWith('even') ? ' (steps of 34′ ÷ 5)' : pre === 'pyramid' || pre === 'inverted' ? ' (each × Φ)' : H.every(h => FIBH.includes(h)) ? ' (Fibonacci)' : '';
   const top = dome ? dome.apexH : Math.max(...H), ratio = DIA / top, near = [1, 2, 3].find(n => Math.abs(ratio - PHI ** n) < 0.02), canon = DIA === DIA0 && RIX === RATIO0;
   const specs = [
     ['Diameter', ftr(2 * R0) + (FIB.includes(DIA) ? ' (Fibonacci ' + DIA + ')' : '')],
     ['Height to apex', dome ? ftr(dome.apexH) + ' (Fibonacci ' + dome.apexH + ')' : ftr(top) + ' walls, open sky'],
-    ['Diameter ÷ height', ratio.toFixed(dome ? 4 : 3) + (near ? ' ≈ φ' + ['', '', '²', '³'][near] : '')],
+    ['Diameter ÷ height', ratio.toFixed(dome ? 4 : 3) + (near ? ' ≈ Φ' + ['', '', '²', '³'][near] : '')],
     ['Ring heights', H.map(ftr).join(' · ') + fib],
-    ['Wall thickness', ftin(W) + (canon ? ' = φ ft' : '')], ['Path width', ftin(P) + ' clear'], ['Wall : path', ratioText() + (RATIOS[RIX][1] ? ' = 1 : ' + RATIOS[RIX][1] : '')],
-    ['Spoke corridors', ftin(Q) + ' = path ÷ φ'], ['Center chamber', 'Ø ' + ftin(2 * RC) + ' (held as wall : path changes)'],
-    ['Arcade bays', '34 · 21 · 13 · 8; spoke bays ≈ ' + ftin(P) + ', opening : pier = φ : 1'], ['Parapet sill', ftin(SILL) + ' = 2φ'], ['Cornice, plinth', ftin(CORN) + ' = 1/φ'],
+    ['Wall thickness', ftin(W) + (canon ? ' = Φ ft' : '')], ['Path width', ftin(P) + ' clear'], ['Wall : path', ratioText() + (RATIOS[RIX][1] ? ' = 1 : ' + RATIOS[RIX][1] : '')],
+    ['Spoke corridors', ftin(Q) + ' = path ÷ Φ'], ['Center chamber', 'Ø ' + ftin(2 * RC) + ' (held as wall : path changes)'],
+    ['Arcade bays', '34 · 21 · 13 · 8; spoke bays ≈ ' + ftin(P) + ', opening : pier = Φ : 1'], ['Parapet sill', ftin(SILL) + ' = 2Φ'], ['Cornice, plinth', ftin(CORN) + ' = 1/Φ'],
     ['Roof', dome ? (dome.grand ? 'Grand dome, ' : 'Ribbed center dome with lantern, ') + (d.finish === 'stone' ? 'coffered stone' : 'glass on bronze ribs') + ', Ø ' + ftin(dome.base) : 'Open sky'],
-    ['Oculus', dome && dome.ocu ? 'Ø ' + ftin(dome.ocu) + ' = dome ÷ φ⁴' : dome && dome.lantern ? 'lantern instead; dome : lantern rise = φ² : 1' : 'none'],
+    ['Oculus', dome && dome.ocu ? 'Ø ' + ftin(dome.ocu) + ' = dome ÷ Φ⁴' : dome && dome.lantern ? 'lantern instead; dome : lantern rise = Φ² : 1' : 'none'],
     ['Walk to center', '≈ ' + Math.round(INSIDE / 10) * 10 + ' ft from the doorway'], ['Round trip', '≈ ' + (Math.round(INSIDE * 2 / 10) * 10).toLocaleString() + ' ft'],
     ['Entrance', ftin(Q) + ' doorway facing ' + BEARING_NAMES[$('#bearing').value].toLowerCase() + ', first turn ' + ($('#mirror').value === '1' ? 'left' : 'right')],
-    ['Plaza', 'Ø 144′' + (DIA === DIA0 ? ' = 89 × φ' : '')], ['Center inlay', INLAY_SPEC[d.inlay] || INLAY_SPEC.sun34],
+    ['Plaza', 'Ø 144′' + (DIA === DIA0 ? ' = 89 × Φ' : '')], ['Center inlay', INLAY_SPEC[d.inlay] || INLAY_SPEC.sun34],
     ['Stone, metal', $('#stone').selectedOptions[0].textContent.split(' · ')[0] + ', ' + $('#metal').selectedOptions[0].textContent.toLowerCase()], ['Coursing', COURSING[$('#pattern').value]], ['Center drains', '34 on the golden angle, 137.5°'], ['Torches', d.torches ? torchSpec() : 'off'], ['Water', waterSpec()], ['Wind', windSpec(d)], ['Plasma', plasmaSpec()], ['Planting', plantSpec()], ['Statues', statueSpec()], ['Plaque, banner art', artSpec()]
   ];
   $('#specs').innerHTML = specs.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
@@ -2534,7 +2533,7 @@ function updateSpecs(d, dome) {
 }
 
 // ---------- UI ----------
-const KEYS = ['time', 'season', 'stone', 'metal', 'pattern', 'infill', 'dia', 'ratio', 'profile', 'roof', 'finish', 'centerPiece', 'niche', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow', 'windDir', 'windStr', 'arcRate', 'arcColor', 'plaqueText'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tCascade', 'tBanners', 'tChimes', 'tCoils', 'tGlobes', 'tFence', 'tVines', 'tPlanters', 'tPlaque', 'tBannerImg'];
+const KEYS = ['time', 'season', 'stone', 'metal', 'pattern', 'infill', 'dia', 'ratio', 'profile', 'roof', 'finish', 'centerPiece', 'niche', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'plaqueText'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tCascade', 'tBanners', 'tChimes', 'tGlobes', 'tVines', 'tPlanters', 'tPlaque', 'tBannerImg'];
 // Before S10 one palette set both: bronze · travertine, silver · granite, gold · white marble, corten · concrete.
 const LEGACY_PALETTE = { bronze: ['travertine', 'bronze'], silver: ['granite', 'silver'], gold: ['marble', 'gold'], corten: ['concrete', 'steel'] };
 function save() { try { const o = {}; KEYS.forEach(k => o[k] = $('#' + k).value); CHECKS.forEach(k => o[k] = $('#' + k).checked); o.heights = H; localStorage.setItem('phiCircle2', JSON.stringify(o)); } catch (e) {} syncPreset(); }
@@ -2553,7 +2552,7 @@ function syncForm() {
   $('#profile').value = presetOf(H);
   $('#diaV').textContent = DIA + '′' + (FIB.includes(DIA) ? ' · Fibonacci' : '');
   $('#ratioV').textContent = ratioText() + (RATIOS[RIX][1] ? ' · ' + RATIOS[RIX][1] : '');
-  $('#ratioNote').textContent = 'Walls ' + ftin(W) + ', paths ' + ftin(P) + ', center Ø ' + ftin(2 * RC) + (RIX === 0 ? ', close to the study model' : RIX === RATIO0 ? (DIA === DIA0 ? ': φ ft walls, 10 ft paths' : '') : '') + '.';
+  $('#ratioNote').textContent = 'Walls ' + ftin(W) + ', paths ' + ftin(P) + ', center Ø ' + ftin(2 * RC) + (RIX === 0 ? ', close to the study model' : RIX === RATIO0 ? (DIA === DIA0 ? ': Φ ft walls, 10 ft paths' : '') : '') + '.';
 }
 function syncRoofOptions() {
   syncForm();
@@ -2565,7 +2564,7 @@ function syncRoofOptions() {
     : f.why === 'low' ? ': the ' + ring(f) + ' is too low for a 10′ doorway; it needs ' + ftin(DOOR_MIN) + '.'
     : f.why === 'tall' ? ': no room above the ' + ring(f) + ' under the 55′ limit.'
     : f.why === 'inner' ? ': the inner rings stand too tall for a dome from the ' + ring(f) + ' under the 55′ limit.'
-    : ': from the ' + ring(f) + ' it would rise ' + (f.k ? 'more than φ³ × its radius' : 'past a hemisphere') + ' to reach the next Fibonacci apex, ' + f.apex + '′.');
+    : ': from the ' + ring(f) + ' it would rise ' + (f.k ? 'more than Φ³ × its radius' : 'past a hemisphere') + ' to reach the next Fibonacci apex, ' + f.apex + '′.');
   $('#roofNote').textContent = say('Grand dome', fits.grand) + ' ' + say('Center dome', fits.center);
   $('#finish').disabled = $('#roof').value === 'open'; $('#tOculus').disabled = $('#roof').value !== 'grand';
 }
@@ -2586,7 +2585,7 @@ function setArt() {
 }
 function artSpec() {
   const li = [], txt = $('#plaqueText').value.trim();
-  if ($('#tPlaque').checked) li.push('entrance plaque φ³ × φ² ft (' + ftin(PHI3) + ' × ' + ftin(PHI2) + ') on a 3′ raked stone' + (IMG_SRC ? ' with your image' : '') + (txt ? (IMG_SRC ? ' and' : ' with') + ' an inscription' : ''));
+  if ($('#tPlaque').checked) li.push('entrance plaque Φ³ × Φ² ft (' + ftin(PHI3) + ' × ' + ftin(PHI2) + ') on a 3′ raked stone' + (IMG_SRC ? ' with your image' : '') + (txt ? (IMG_SRC ? ' and' : ' with') + ' an inscription' : ''));
   if ($('#tBannerImg').checked && IMG_SRC) li.push('your image on the banners');
   return li.join('; ') || 'none';
 }
@@ -2635,7 +2634,7 @@ function setInfill() {
   if (REF.banners) REF.banners.visible = $('#tBanners').checked && REF.rings[0].stone.visible;   // they hang from the outer cornice
   if (REF.chimes) REF.chimes.visible = $('#tChimes').checked && v === 'open';
   const PL = REF.plasma;
-  if (PL) { const fence = $('#tFence').checked; for (const c of PL.coils) { c.g.visible = REF.rings[c.k].stone.visible; c.f.visible = fence; } if (PL.coilArcs) PL.coilArcs.ls.visible = PL.coils.some(c => c.g.visible); if (PL.globes) { PL.globes.g.visible = v === 'open'; PL.globes.f.visible = fence; } if (PL.globeArcs) PL.globeArcs.ls.visible = !!PL.globes && v === 'open'; }
+  if (PL) { if (PL.globes) PL.globes.g.visible = v === 'open'; if (PL.globeArcs) PL.globeArcs.ls.visible = !!PL.globes && v === 'open'; }
   if (REF.spouts) REF.spouts.visible = !low && !colo;   // the spouts are fixed to stone spoke walls
   if (REF.cascade) REF.cascade.visible = REF.rings[0].stone.visible;
   renderer.shadowMap.needsUpdate = true; invalidate();
@@ -2669,12 +2668,12 @@ function designNotes() {
 // A design is a flat JSON object (getConfig). Named presets are full designs; "My presets" live in localStorage; Copy/Paste JSON
 // moves a design between browsers and sites. Unknown or invalid keys are ignored, so a partial object is a valid design too.
 const CFG_APP = 'phi-circular-labyrinth', MYKEY = 'phiCircle2.presets', MY_MAX = 30;
-const CFG_SEL = ['torchStyle', 'flameColor', 'torchCount', 'roof', 'finish', 'centerPiece', 'niche', 'inlay', 'infill', 'stone', 'metal', 'pattern', 'bearing', 'mirror', 'lat', 'season', 'windDir', 'windStr', 'arcRate', 'arcColor'];
-const CFG_CHK = { seq: 'tSeq', oculus: 'tOculus', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor', rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', cascade: 'tCascade', banners: 'tBanners', chimes: 'tChimes', coils: 'tCoils', globes: 'tGlobes', fence: 'tFence', vines: 'tVines', planters: 'tPlanters', plaque: 'tPlaque', bannerImg: 'tBannerImg' };
-const CFG_DEFAULT = { torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, dia: DIA0, ratio: RATIO0, heights: PROFILES.evenInv, roof: 'grand', finish: 'glass', oculus: true, centerPiece: 'sphere', niche: 'none', inlay: 'sun34', infill: 'open', stone: 'travertine', metal: 'bronze', pattern: 'ashlar', torches: true, drains: true, ivy: true, floor: true, rills: false, reflect: false, spouts: false, cascade: false, banners: true, chimes: true, coils: true, globes: true, fence: true, vines: true, planters: true, plaque: false, bannerImg: false, arcRate: 'lively', arcColor: 'violet', windDir: 'sw', windStr: 'light', time: 14, season: '80' };
+const CFG_SEL = ['torchStyle', 'flameColor', 'torchCount', 'roof', 'finish', 'centerPiece', 'niche', 'inlay', 'infill', 'stone', 'metal', 'pattern', 'bearing', 'mirror', 'lat', 'season', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor'];
+const CFG_CHK = { seq: 'tSeq', oculus: 'tOculus', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor', rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', cascade: 'tCascade', banners: 'tBanners', chimes: 'tChimes', globes: 'tGlobes', vines: 'tVines', planters: 'tPlanters', plaque: 'tPlaque', bannerImg: 'tBannerImg' };
+const CFG_DEFAULT = { torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, dia: DIA0, ratio: RATIO0, heights: PROFILES.evenInv, roof: 'grand', finish: 'glass', oculus: true, centerPiece: 'sphere', niche: 'none', inlay: 'sun34', infill: 'open', stone: 'travertine', metal: 'bronze', pattern: 'ashlar', torches: true, drains: true, ivy: true, floor: true, rills: false, reflect: false, spouts: false, cascade: false, banners: true, chimes: true, globes: true, vines: true, planters: true, plaque: false, bannerImg: false, arcRate: 'lively', arcColor: 'violet', bannerColor: 'red', windDir: 'sw', windStr: 'light', time: 14, season: '80' };
 const PRESETS = {
-  classic: { label: 'Classic pyramid', note: 'Fibonacci pyramid walls, 5′ · 8′ · 13′ · 21′, under a ribbed stone center dome. Bronze and travertine, open arcades.',
-    cfg: { heights: PROFILES.pyramid, roof: 'center', finish: 'stone' } },
+  classic: { label: 'Classic pyramid', note: 'Walls 5′ · 13′ · 21′ · 21′ at 1 : Φ⁴ under a ribbed stone center dome. Limestone and gold, ashlar, brazier torches, the 55 · 89 sunflower floor, rills and a reflecting ring, banners and vines, on a spring-equinox afternoon.',
+    cfg: { dia: 89, ratio: 6, heights: [5, 13, 21, 21], torchStyle: 'brazier', flameColor: 'warm', torchCount: 'std', roof: 'center', finish: 'stone', centerPiece: 'none', niche: 'cycle', inlay: 'sun55', infill: 'open', stone: 'limestone', metal: 'gold', pattern: 'ashlar', bearing: '180', mirror: '1', lat: '41.9', season: '80', windDir: 'sw', windStr: 'light', arcRate: 'lively', arcColor: 'violet', seq: true, oculus: true, torches: true, drains: true, ivy: true, floor: true, rills: true, reflect: true, spouts: true, cascade: false, banners: true, chimes: false, globes: false, vines: true, planters: true, plaque: false, bannerImg: false, time: 14 } },
   pantheon: { label: 'Pantheon', note: 'A stone grand dome with its oculus, a walk-through colonnade, white marble and an open floor, with Rome’s latitude and the noon sun.',
     cfg: { roof: 'grand', finish: 'stone', infill: 'colonnade', stone: 'marble', metal: 'gold', centerPiece: 'none', inlay: 'sun55', lat: '41.9', torches: false, ivy: false, vines: false, planters: false, time: 12 } },
   glass: { label: 'Glass pavilion', note: 'Level 13′ walls with lattice screens under a glass grand dome, a fountain at the center, silver and granite, a summer afternoon.',
@@ -2683,9 +2682,9 @@ const PRESETS = {
     cfg: { heights: [8, 8, 8, 8], roof: 'open', infill: 'hedge', centerPiece: 'fountain', torches: false, time: 11, season: '172' } },
   vines: { label: 'Vine court', note: 'Limestone arcades open to the sky, a vine on every pier turning to autumn colour, planters along the cornices and a fountain at the center.',
     cfg: { roof: 'open', stone: 'limestone', centerPiece: 'fountain', torches: false, time: 16, season: '266' } },
-  shrub: { label: 'Shrub garden', note: 'Low shrub walls, 5′ high and φ² ft thick, in flower round a fountain, open to the sky on a spring morning.',
+  shrub: { label: 'Shrub garden', note: 'Low shrub walls, 5′ high and Φ² ft thick, in flower round a fountain, open to the sky on a spring morning.',
     cfg: { roof: 'open', infill: 'shrub', centerPiece: 'fountain', torches: false, time: 10, season: '80' } },
-  statues: { label: 'Statue court', note: 'White marble and bronze under the open sky: a Sky-watcher on an 8′ plinth at the center and the Wayfarer, Water-bearer and Sky-watcher in turn in every spoke recess, each plinth in φ tiers.',
+  statues: { label: 'Statue court', note: 'White marble and bronze under the open sky: a Sky-watcher on an 8′ plinth at the center and the Wayfarer, Water-bearer and Sky-watcher in turn in every spoke recess, each plinth in Φ tiers.',
     cfg: { roof: 'open', stone: 'marble', metal: 'bronze', centerPiece: 'sky-watcher', niche: 'cycle', torches: false, vines: false, planters: false, time: 15, season: '172' } },
   water: { label: 'Water court', note: 'A glass grand dome over limestone and copper: rills in the spoke corridors, a reflecting ring outside the wall, spouts and a cascade down the drum, a fountain at the center. Press Rain to follow the water.',
     cfg: { roof: 'grand', finish: 'glass', stone: 'limestone', metal: 'copper', centerPiece: 'fountain', rills: true, reflect: true, spouts: true, cascade: true, torches: false, time: 15, season: '172' } },
@@ -2857,13 +2856,13 @@ function bindUI() {
   for (const id of ['flameColor', 'tSeq']) $('#' + id).addEventListener('change', () => { updateSun(); updateSpecs(D(), REF.dome); save(); });
   $('#glow').addEventListener('input', () => { updateSun(); save(); });
   for (const id of ['windDir', 'windStr']) $('#' + id).addEventListener('change', () => { setWind(); updateSpecs(D(), REF.dome); save(); });
-  for (const id of ['tCoils', 'tGlobes', 'arcColor']) $('#' + id).addEventListener('change', rebuild);
-  $('#tFence').addEventListener('change', () => { setInfill(); updateSpecs(D(), REF.dome); save(); });
+  for (const id of ['tGlobes', 'arcColor']) $('#' + id).addEventListener('change', rebuild);
   $('#arcRate').addEventListener('change', () => { invalidate(); updateSpecs(D(), REF.dome); save(); });
   for (const id of ['tPlaque', 'tBannerImg']) $('#' + id).addEventListener('change', () => { setArt(); setInfill(); updateSpecs(D(), REF.dome); save(); });
   $('#plaqueText').addEventListener('input', () => { setArt(); save(); });
   $('#plaqueText').addEventListener('change', () => updateSpecs(D(), REF.dome));
   for (const id of ['tBanners', 'tChimes']) $('#' + id).addEventListener('change', () => { setInfill(); updateSpecs(D(), REF.dome); save(); });
+  $('#bannerColor').addEventListener('change', () => { setArt(); updateSpecs(D(), REF.dome); save(); });
   let duskT = 0;
   $('#duskPlay').addEventListener('click', () => {
     cancelAnimationFrame(duskT); $('#tSeq').checked = true; $('#tTorches').checked = true; REF.torches.visible = true;
@@ -2924,7 +2923,7 @@ function loop() {
     M.flame.uniforms.uTime.value = elapsed; M.flameBig.uniforms.uTime.value = elapsed;
     const fl = 0.8 + 0.2 * Math.sin(elapsed * 17) * Math.sin(elapsed * 5.3);
     (REF.torchLights || []).forEach((l, i) => { l.intensity = 260 * night * (l.userData.on ?? 1) * (0.85 + 0.15 * Math.sin(elapsed * (11 + i) + i)); });
-    if (REF.centerLight) { const tes = $('#centerPiece').value === 'tesla'; REF.centerLight.intensity = (tes ? 55 * (REF.centerLight.userData.flick || 1) : 240 * fl) * (0.3 + night); }
+    if (REF.centerLight) { const tes = ARC_PIECES.includes($('#centerPiece').value); REF.centerLight.intensity = (tes ? 55 * (REF.centerLight.userData.flick || 1) : 240 * fl) * (0.3 + night); }
     moving = true;
   }
   if (live && windTick(dt, elapsed)) moving = true;

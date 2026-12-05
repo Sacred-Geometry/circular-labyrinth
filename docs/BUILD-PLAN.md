@@ -27,7 +27,7 @@ Mirrors the public steps in the owner's ledger. One step is one session and one 
 - [x] S16 Statues library (Sonnet · high)
 
 ## Phase 4 · Interactive info
-- [~] S17 Golden measures overlay, φ calipers (Opus · medium) · dropped by the owner
+- [~] S17 Golden measures overlay, Φ calipers (Opus · medium) · dropped by the owner
 - [~] S18 Info hotspots and guided tour (Sonnet · medium) · dropped by the owner
 - [x] S19 Add your own images: plaques, mosaics, banners (Sonnet · high)
 
