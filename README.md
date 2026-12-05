@@ -1,4 +1,4 @@
-# Phi Circular Labyrinth
+# Circular Labyrinth
 
 A lifelike 3D concept rendering of a circular labyrinth for a public park, 89′ across and 34′ to the apex, built on the golden ratio.
 
