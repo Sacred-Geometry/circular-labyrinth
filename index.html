@@ -3,25 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Phi Circular Labyrinth</title>
-<meta name="description" content="Lifelike 3D architectural rendering of the Phi Circular Labyrinth, an 89 x 89 x 34 ft public park monument concept built on the golden ratio.">
+<title>Circular Labyrinth</title>
+<meta name="description" content="Lifelike 3D architectural rendering of the Circular Labyrinth, an 89 x 89 x 34 ft public park monument concept built on the golden ratio.">
 <meta name="author" content="Sacred Geometry">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://sacred-geometry.github.io/circular-labyrinth/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Phi Circular Labyrinth">
-<meta property="og:title" content="Phi Circular Labyrinth">
+<meta property="og:site_name" content="Circular Labyrinth">
+<meta property="og:title" content="Circular Labyrinth">
 <meta property="og:description" content="A lifelike 3D concept of an 89 x 89 x 34 ft public park monument built on the golden ratio. Walk the path, move the sun, design your own.">
 <meta property="og:url" content="https://sacred-geometry.github.io/circular-labyrinth/">
 <meta property="og:image" content="https://sacred-geometry.github.io/circular-labyrinth/social/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Plan of the Phi Circular Labyrinth: four rings and thirteen rays inside a round plaza.">
+<meta property="og:image:alt" content="Plan of the Circular Labyrinth: four rings and thirteen rays inside a round plaza.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Phi Circular Labyrinth">
+<meta name="twitter:title" content="Circular Labyrinth">
 <meta name="twitter:description" content="A lifelike 3D concept of an 89 x 89 x 34 ft public park monument built on the golden ratio.">
 <meta name="twitter:image" content="https://sacred-geometry.github.io/circular-labyrinth/social/og.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Phi Circular Labyrinth","url":"https://sacred-geometry.github.io/circular-labyrinth/","description":"A lifelike 3D concept of an 89 x 89 x 34 ft public park monument built on the golden ratio.","isPartOf":{"@type":"WebSite","name":"Sacred Geometry","url":"https://sacred-geometry.github.io/square-labyrinth/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Circular Labyrinth","url":"https://sacred-geometry.github.io/circular-labyrinth/","description":"A lifelike 3D concept of an 89 x 89 x 34 ft public park monument built on the golden ratio.","isPartOf":{"@type":"WebSite","name":"Sacred Geometry","url":"https://sacred-geometry.github.io/square-labyrinth/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
@@ -135,12 +135,12 @@ a{color:var(--bronze)}
 </script>
 </head>
 <body>
-<div id="view" aria-label="3D model of the Phi Circular Labyrinth; drag to orbit, scroll or pinch to zoom"></div>
+<div id="view" aria-label="3D model of the Circular Labyrinth; drag to orbit, scroll or pinch to zoom"></div>
 <div id="labels"></div>
 
 <header id="title" class="glass">
   <button id="titleMin" class="x" aria-label="Minimize title">×</button>
-  <h1>Phi Circular Labyrinth</h1>
+  <h1>Circular Labyrinth</h1>
   <p class="kick">Concept rendering for a public park monument</p>
   <p class="sub"><b id="sizeLine">89′ × 89′ × 34′</b> · <span id="subLine">wall to path 1 : 6.18</span></p>
 </header>
@@ -490,7 +490,7 @@ a{color:var(--bronze)}
 <div id="toast" class="glass" role="status" hidden></div>
 
 <div id="loader"><div>
-  <h1>Phi Circular Labyrinth</h1>
+  <h1>Circular Labyrinth</h1>
   <div id="loadBar"><i></i></div>
   <div id="loadMsg">Loading three.js…</div>
 </div></div>
@@ -1236,7 +1236,7 @@ function plaqueTexture(ink, text) {
   if (img) { const ix = text ? m + 10 : (Wd - side) / 2; x.drawImage(cropTo(img, side, side), ix, m); x.lineWidth = 6; x.strokeRect(ix - 3, m - 3, side + 6, side + 6); }
   x.textAlign = 'center'; x.textBaseline = 'middle';
   if (text || !img) {
-    const tx0 = img ? m + 10 + side + 44 : m, tw = Wd - tx0 - m - 10, cx = tx0 + tw / 2, words = (text || 'Phi Circular Labyrinth').split(/\s+/);
+    const tx0 = img ? m + 10 + side + 44 : m, tw = Wd - tx0 - m - 10, cx = tx0 + tw / 2, words = (text || 'Circular Labyrinth').split(/\s+/);
     for (const fs of text ? [68, 58, 50, 42, 36, 30] : [64]) {
       x.font = 'italic ' + fs + 'px Georgia, "Times New Roman", serif'; const lines = []; let cur = '';
       for (const w of words) { const t = cur ? cur + ' ' + w : w; if (cur && x.measureText(t).width > tw) { lines.push(cur); cur = w; } else cur = t; }
@@ -2537,7 +2537,14 @@ const KEYS = ['time', 'season', 'stone', 'metal', 'pattern', 'infill', 'dia', 'r
 // Before S10 one palette set both: bronze · travertine, silver · granite, gold · white marble, corten · concrete.
 const LEGACY_PALETTE = { bronze: ['travertine', 'bronze'], silver: ['granite', 'silver'], gold: ['marble', 'gold'], corten: ['concrete', 'steel'] };
 function save() { try { const o = {}; KEYS.forEach(k => o[k] = $('#' + k).value); CHECKS.forEach(k => o[k] = $('#' + k).checked); o.heights = H; localStorage.setItem('phiCircle2', JSON.stringify(o)); } catch (e) {} syncPreset(); }
-function restore() { try { const s = JSON.parse(localStorage.getItem('phiCircle2') || 'null'); if (!s) return;
+const FIRST_LOAD = {"dia":89,"ratio":2,"heights":[34,21,13,8],"torchStyle":"sconce","flameColor":"warm","torchCount":"std","roof":"open","finish":"glass","centerPiece":"fountain","niche":"none","inlay":"sun55","infill":"colonnade","stone":"travertine","metal":"gold","pattern":"ashlar","bearing":"180","mirror":"0","lat":"41.9","season":"172","windDir":"sw","windStr":"light","bannerColor":"red","arcRate":"lively","arcColor":"violet","seq":true,"oculus":true,"torches":false,"drains":true,"ivy":true,"floor":true,"rills":true,"reflect":true,"spouts":false,"cascade":false,"banners":false,"chimes":false,"globes":false,"vines":true,"planters":false,"plaque":false,"bannerImg":false,"time":11.75};
+function firstLoad() {   // nothing saved yet: set the controls to the default design (the boot code builds from them)
+  const c = FIRST_LOAD;
+  CFG_SEL.forEach(k => { $('#' + k).value = c[k]; });
+  for (const [k, id] of Object.entries(CFG_CHK)) $('#' + id).checked = c[k];
+  $('#time').value = c.time; $('#dia').value = c.dia; $('#ratio').value = c.ratio; H = c.heights.slice();
+}
+function restore() { try { const s = JSON.parse(localStorage.getItem('phiCircle2') || 'null'); if (!s) { firstLoad(); return; }
   if (typeof s.palette === 'string' && LEGACY_PALETTE[s.palette]) { if (s.stone === undefined) s.stone = LEGACY_PALETTE[s.palette][0]; if (s.metal === undefined) s.metal = LEGACY_PALETTE[s.palette][1]; }   // saved before S10
   KEYS.forEach(k => { const el = $('#' + k); if (s[k] === undefined) return; if (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === s[k])) el.value = s[k]; }); CHECKS.forEach(k => { if (s[k] !== undefined) $('#' + k).checked = s[k]; });
   const p = $('#profile').value;
@@ -2647,7 +2654,7 @@ let toastT = 0;
 function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3200); }
 function designNotes() {
   const d = D(), name = id => $('#' + id).selectedOptions[0].textContent, dome = REF.dome;
-  return ['Phi Circular Labyrinth · design notes',
+  return ['Circular Labyrinth · design notes',
     'Plan: Ø ' + DIA + '′, wall : path ' + ratioText() + ' (walls ' + ftin(W) + ', paths ' + ftin(P) + ', center Ø ' + ftin(2 * RC) + ')',
     'Walls: ' + (presetOf(H) === 'custom' ? 'custom' : name('profile').split(' · ')[0]) + ', ' + H.map(ftr).join(' · ') + ', ' + name('infill').toLowerCase(),
     'Roof: ' + (dome ? name('roof') + ', ' + name('finish').toLowerCase() + (dome.ocu ? ', oculus Ø ' + ftin(dome.ocu) : ', no oculus') : 'open sky'),
