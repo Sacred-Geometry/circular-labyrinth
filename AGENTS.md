@@ -11,7 +11,7 @@ Sister site: [Sacred-Geometry/square-labyrinth](https://github.com/Sacred-Geomet
 
 ## Ground rules
 
-- No build step. `index.html` holds the HTML, CSS and an ES-module script. three.js 0.170.0 loads from jsDelivr through an import map. Textures are procedural (canvas), so the repo has no image assets.
+- No build step. `index.html` holds the HTML, CSS and an ES-module script. three.js 0.170.0 loads from jsDelivr through an import map. Textures are procedural (canvas), so the repo has no image assets; the only binaries are the compressed glTF statues in `statues/` (original, CC0), made by the dev-only `tools/make-statues.mjs`.
 - Units are feet. World axes: x east, y up, z south. Plan angles are degrees counterclockwise from east. Everything sits in the `world` group, which rotates for the Entrance faces setting; the sun does not.
 - Layout constants (top of the script): outer radius 44.5, wall φ, path 10, spoke corridor 10/φ, four rings `RO`/`RI`/`RM`, ring ends `RING_END`, spoke walls `RADIAL`. Height profiles are in `PROFILES`; even steps are `APEX / 5`.
 - The golden ratio leads. New measures should be Fibonacci numbers or powers of φ where reasonable, and the specs list should say so.
