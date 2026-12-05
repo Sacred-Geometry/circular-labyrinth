@@ -71,7 +71,9 @@ button[aria-pressed=true],button[aria-selected=true]{background:var(--on);color:
 #sheet{position:fixed;top:16px;right:16px;bottom:96px;width:380px;overflow-y:auto;padding:18px 20px 22px;transform:translateX(0);transition:transform .35s ease,opacity .35s}
 #sheet.off{transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none}
 #sheet h2{font:600 18px/1.2 Cinzel,Georgia,serif;margin:22px 0 10px}
-.shHead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.shHead{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-18px;z-index:2;margin:-18px -20px 0;padding:18px 20px 10px;background:light-dark(#faf8f4,#1a1815);border-bottom:1px solid var(--line);border-radius:14px 14px 0 0}
+#sheetClose{width:44px;padding:0;flex:none;display:grid;place-items:center}
+#sheetClose svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;stroke-linecap:round;fill:none}
 .tabs{display:flex;gap:6px}
 .fig{position:relative;aspect-ratio:1;border-radius:10px;background:light-dark(#f3efe7,#24211d);border:1px solid var(--line)}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
@@ -155,7 +157,7 @@ a{color:var(--bronze)}
       <button role="tab" id="tabDesign" aria-selected="true" aria-controls="paneDesign">Design</button>
       <button role="tab" id="tabPlan" aria-selected="false" aria-controls="panePlan">Plan &amp; specs</button>
     </div>
-    <button id="sheetClose" aria-label="Close the sheet">Close</button>
+    <button id="sheetClose" aria-label="Close the sheet" title="Close"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
   </div>
 
   <section id="paneDesign" role="tabpanel" aria-labelledby="tabDesign">
