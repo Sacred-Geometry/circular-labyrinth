@@ -1,21 +1,23 @@
 # Handoff · circular-labyrinth
 
-Updated 7 Dec 2026, end of S23.
+Updated 7 Dec 2026, end of S24.
 
 ## State
-`index.html` renders the circular labyrinth (default 89′ × 89′ × 34′, walls 1 : 4.24, open sky, fountain) with the shared sheet shell the square ported first. Dock: Aerial · Elevation · Eye level · Approach · Entrance · Center · Plan · Rain · Walk the path, then the sun. Design tab: eight collapsible sections (Presets and saving, Form, Roof and center, Style, Art and images, Elements, Site and sun, Show); Plan & specs keeps About, the golden ratio and Credits behind More.
+`index.html` renders the circular labyrinth (default 89′ × 89′ × 34′, walls 1 : 4.24, open sky, fountain) with the shared sheet shell. Dock: Aerial · Elevation · Eye level · Approach · Entrance · Center · Plan · Rain · Walk the path, then the sun. Design tab: eight collapsible sections; Show now opens with a Graphics select (Fast · Balanced · Lifelike). S24 made the first load and the settings faster (see `AGENTS.md`, Speed).
 
-## This session (S23)
-- Ported the square's S24 sheet with the same classes and function names: `details.sec`, section memory (`phiCircle2.sections`), Expand all / Collapse all, one-line state on closed sections, the ⓘ note component (`button.info`, `p.more`), Show with labelled groups. Section list and ids are in `AGENTS.md`.
-- People, Labels, Plaza trees, Soft shadows and Wall infill moved from the dock into the sheet. Copy design notes moved up to Presets. First turn sits in Form. Labels cut to four words or fewer.
-- New Eye level view (`eye`, 5′-5″ eye from the plaza lawn).
-- BUILD-PLAN gained S23 to S28 under "7 Dec round".
-- Checked in headless Chromium: no console errors; every element id kept; JSON round trip identical for all ten presets; nothing wider than the sheet at 375 px; closed Design tab fits 1280×720 and 375×667; section state survives reload.
-
+## This session (S24)
+Ported the square's S25 with the same names: stone and grass maps drawn in workers (byte-identical to the old `makeStone()`, checked on 41 maps) and cached by key; loader on real stages with preconnect and modulepreload; the grass and stone jobs start first; statues on idle unless the design shows a figure; shader warm-up (`compileAsync`); Building… chip; ring sliders and Wall : path build on release; planting built only for the parts that show; Metal keeps its shaders; one shadow update per change; Graphics select (`phiCircle2.gfx`).
+Time until shown, ms, base → S24, headless Chromium, software GL (render stubbed for controls), 1× · 4× CPU:
+| First load (in page) | 5700 → 4700 · 16600 → 7900 | Preset Night fire | 1663 → 643 · 7836 → 1532 |
+|---|---|---|---|
+| Preset Pantheon | 1780 → 597 · 7724 → 1596 | Preset Statue court | 1867 → 313 · 7748 → 1264 |
+| Stone onyx | 1780 → 480 · 8879 → 531 | Pattern incertum | 1913 → 630 · 7399 → 713 |
+| Pattern herring · spiral | 1197 → 230 · 997 → 196 | Metal gold | 1113 → 130 · 5430 → 513 |
+| Rebuilds (roof, center, slider) | 130–180 → 110–150 · 360–730 → 360–600 | Map used before | about 80 |
+The five slowest controls (Pattern incertum, Statue court, Pantheon, Stone onyx, Night fire) are 2.6–6× faster at 1× and 4.8–17× at 4×. First load is 2.1× faster at 4× but only 1.2× at 1×: the first frame (software GL, the same in both builds) and the 4-core texture workers (the grass alone takes 1.2 s) dominate there. Statue court ran after Pantheon had warmed the marble map, so it is partly a cache hit.
 ## Known problems
-- The roof note's ⓘ never turns red for a roof that does not fit (only "could not be read" flags); the unfit option is simply disabled.
-- Eye level stands on the plaza lawn at one fixed spot; a lamp post can sit in the middle of the frame.
-- Carried over from S20 (banner stretch on low walls, few niche statues at the default, silent chimes, six torch point lights, social image shows the plan).
-
+- fps can't be checked here (software GL); 60 fps in Walk and Rain at Balanced needs a check on a real GPU. `KHR_parallel_shader_compile` is not supported by SwiftShader (one console warning here, not an error).
+- Floor inlay still rebuilds the monument (the 34 drains follow the inlay), so it is not faster than before.
+- Carried over: the roof note's ⓘ never turns red for a roof that does not fit; Eye level stands at one fixed spot; S20 items (banner stretch on low walls, few niche statues at the default, silent chimes, six torch point lights, social image shows the plan).
 ## Next
-S24 faster first load and settings (port of the square's S25), Sonnet · high, after the square's S25.
+S25 stairs, upper walkways and Walk up on the rings (Opus · high). S26 is the milestone (outside audits after it).
