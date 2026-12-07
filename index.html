@@ -64,11 +64,11 @@ button[aria-pressed=true],button[aria-selected=true]{background:var(--on);color:
 .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .grp>span{font-size:13px;color:var(--muted);margin-right:2px}
 .sep{width:1px;align-self:stretch;background:var(--line)}
-#time{width:170px;accent-color:#8a5a2b;height:44px}
+#time{width:130px;accent-color:#8a5a2b;height:44px}
 #timeLbl{font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;min-width:64px;white-space:nowrap}
 .tog{display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px;padding:0 4px;cursor:pointer;white-space:nowrap}
 .tog input{width:18px;height:18px;accent-color:#8a5a2b}
-#sheet{position:fixed;top:16px;right:16px;bottom:96px;width:380px;overflow-y:auto;padding:18px 20px 22px;transform:translateX(0);transition:transform .35s ease,opacity .35s}
+#sheet{position:fixed;top:16px;right:16px;bottom:96px;width:380px;overflow-y:auto;overflow-x:hidden;padding:18px 20px 22px;transform:translateX(0);transition:transform .35s ease,opacity .35s}
 #sheet.off{transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none}
 #sheet h2{font:600 18px/1.2 Cinzel,Georgia,serif;margin:22px 0 10px}
 .shHead{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-18px;z-index:2;margin:-18px -20px 0;padding:18px 20px 10px;background:light-dark(#faf8f4,#1a1815);border-bottom:1px solid var(--line);border-radius:14px 14px 0 0}
@@ -100,6 +100,31 @@ dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
 #cfgBox{display:block;min-height:96px;padding:10px 12px;margin:0 0 10px;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
 .row button:disabled{opacity:.45;cursor:default}
 .note{font-size:13px;color:var(--muted);margin:-6px 0 12px}
+/* S24 collapsible sections: details.sec > summary(.secName + .secState) + .secBody; the info button .info shows the full text in p.more (shared with the square) */
+.secTools{display:flex;justify-content:flex-end;gap:6px;margin:8px 0 6px}
+.secTools button{min-height:32px;padding:0 10px;font-size:13px}
+.sec{border-top:1px solid var(--line)}
+.sec:last-of-type{border-bottom:1px solid var(--line)}
+.sec>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 4px;cursor:pointer;user-select:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary::before{content:'';flex:none;width:7px;height:7px;margin:0 3px 3px 2px;border-right:2px solid var(--bronze);border-bottom:2px solid var(--bronze);transform:rotate(-45deg);transition:transform .2s}
+.sec[open]>summary::before{transform:rotate(45deg);margin-bottom:5px}
+.sec>summary:focus-visible{outline:2px solid var(--bronze);outline-offset:-2px;border-radius:8px}
+.secName{font:600 15px/1.2 Cinzel,Georgia,serif;flex:none}
+.secState{flex:1;min-width:0;font-size:13px;color:var(--muted);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec[open]>summary .secState{display:none}
+.secBody{padding:6px 2px 12px}
+.sgrp{margin:0 0 6px}
+.gT{font-size:13px;font-weight:600;color:var(--bronze);margin:4px 0 0}
+#sheet .sec .tog{white-space:normal;min-height:40px}
+.hint{display:flex;align-items:center;gap:8px;margin:-4px 0 10px}
+.hs{flex:1;font-size:13px;color:var(--muted);line-height:1.35}
+.info{flex:none;width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;font-size:17px;line-height:1;display:grid;place-items:center}
+.info[aria-expanded=true]{background:var(--on);color:var(--onInk);border-color:var(--on)}
+.info[data-warn]{border-color:#b8432a;color:#b8432a}
+.info[data-warn][aria-expanded=true]{color:var(--onInk)}
+#sheet p.more{font-size:13px;line-height:1.45;color:var(--muted);margin:-4px 0 12px;padding:8px 10px;background:var(--chip);border-left:3px solid var(--bronze);border-radius:0 8px 8px 0}
+#sheet h3{font:600 15px/1.2 Cinzel,Georgia,serif;margin:14px 0 8px}
 a{color:var(--bronze)}
 #walkHud{position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:10px 14px;display:none;gap:10px;align-items:center;width:min(560px,calc(100% - 32px))}
 #walkHud.on{display:flex}
@@ -127,7 +152,9 @@ a{color:var(--bronze)}
  #sheetBtn{top:10px;right:10px}
  #dock{left:8px;right:8px;bottom:8px;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity}
  .grp{flex-wrap:nowrap;flex:none}.sep{flex:none}
- #sheet{left:8px;right:8px;bottom:8px;max-height:70vh}
+ #sheet{left:8px;right:8px;bottom:8px;max-height:78vh;padding:14px 14px 18px}
+ .shHead{margin:-14px -14px 0;padding:14px 14px 8px;top:-14px}
+ .sec>summary{min-height:40px}.secTools{margin:6px 0 4px}
  #walkHud{top:auto;bottom:88px}#rainHud{top:auto;bottom:88px;left:8px;right:8px;width:auto;max-height:38vh}
 }
 @media(prefers-reduced-motion:reduce){#sheet,#loader{transition:none}}
@@ -161,10 +188,14 @@ a{color:var(--bronze)}
   </div>
 
   <section id="paneDesign" role="tabpanel" aria-labelledby="tabDesign">
-    <h2>Presets</h2>
-    <label class="field"><span>Start from a preset, or one of yours</span>
+    <div class="secTools"><button type="button" id="secExpand">Expand all</button><button type="button" id="secCollapse">Collapse all</button></div>
+  <details class="sec" id="secPresets" open>
+    <summary><span class="secName">Presets and saving</span><span class="secState" id="stPresets"></span></summary>
+    <div class="secBody">
+    <label class="field"><span>Start from a preset</span>
       <select id="preset"></select></label>
-    <p class="note" id="presetNote"></p>
+    <div class="hint"><span class="hs">Named designs, or ones you saved here.</span><button type="button" class="info" aria-expanded="false" aria-controls="presetNote" aria-label="More about presets" title="More">ⓘ</button></div>
+    <p class="more" id="presetNote" hidden></p>
     <div class="row">
       <input type="text" id="presetName" maxlength="40" placeholder="Name this design" aria-label="Name for a saved design" autocomplete="off">
       <button id="presetSave">Save to my presets</button>
@@ -177,14 +208,20 @@ a{color:var(--bronze)}
     </div>
     <textarea id="cfgBox" spellcheck="false" aria-label="Design as JSON" placeholder="Paste a design here and press Apply." hidden></textarea>
     <div class="row" id="cfgApplyRow" hidden><button id="cfgApply">Apply</button><button id="cfgClose">Close</button></div>
-    <h2>Form</h2>
+    <button id="notesBtn">Copy design notes</button>
+    </div>
+  </details>
+  <details class="sec" id="secForm">
+    <summary><span class="secName">Form</span><span class="secState" id="stForm"></span></summary>
+    <div class="secBody">
     <div class="field"><label for="dia">Base diameter</label>
       <div class="rng"><input id="dia" type="range" min="21" max="89" step="1" value="89" list="diaStops"><output id="diaV" for="dia"></output></div>
       <datalist id="diaStops"><option value="21"></option><option value="34"></option><option value="55"></option><option value="89"></option></datalist></div>
     <div class="field"><label for="ratio">Wall : path</label>
       <div class="rng"><input id="ratio" type="range" min="0" max="8" step="1" value="5"><output id="ratioV" for="ratio"></output></div></div>
-    <p class="note" id="ratioNote"></p>
-    <label class="field"><span>Wall heights, outer to inner ring</span>
+    <div class="hint"><span class="hs">Walls and paths follow the base diameter.</span><button type="button" class="info" aria-expanded="false" aria-controls="ratioNote" aria-label="More about base diameter and wall : path" title="More">ⓘ</button></div>
+    <p class="more" id="ratioNote" hidden></p>
+    <label class="field"><span>Wall heights</span>
       <select id="profile">
         <option value="evenInv" selected>Even steps, inverted · 27.2′ · 20.4′ · 13.6′ · 6.8′</option>
         <option value="evenPyr">Even steps, pyramid · 6.8′ · 13.6′ · 20.4′ · 27.2′</option>
@@ -199,19 +236,32 @@ a{color:var(--bronze)}
       <div class="rng"><label for="h2">Ring 3</label><input id="h2" type="range" min="0" max="6" step="1"><output id="h2v" for="h2"></output></div>
       <div class="rng"><label for="h3">Ring 4</label><input id="h3" type="range" min="0" max="6" step="1"><output id="h3v" for="h3"></output></div>
     </div>
+    <label class="field"><span>First turn</span>
+      <select id="mirror">
+        <option value="0">Right · as drawn</option>
+        <option value="1">Left · mirrored plan</option>
+      </select></label>
+    </div>
+  </details>
+  <details class="sec" id="secRoof">
+    <summary><span class="secName">Roof and center</span><span class="secState" id="stRoof"></span></summary>
+    <div class="secBody">
     <label class="field"><span>Roof</span>
       <select id="roof">
         <option value="grand" selected>Grand dome over the whole labyrinth</option>
         <option value="center">Ribbed center dome with a lantern</option>
         <option value="open">Open sky</option>
       </select></label>
-    <p class="note" id="roofNote"></p>
+    <div class="hint"><span class="hs">Grand dome, ribbed center dome, or open sky.</span><button type="button" class="info" aria-expanded="false" aria-controls="roofNote" aria-label="More about the roof" title="More">ⓘ</button></div>
+    <p class="more" id="roofNote" hidden></p>
     <label class="field"><span>Dome finish</span>
       <select id="finish">
         <option value="glass" selected>Glass on bronze ribs</option>
         <option value="stone">Stone, coffered inside</option>
       </select></label>
-    <div class="checks"><label class="tog"><input type="checkbox" id="tOculus" checked>Oculus in the grand dome (Ø = dome ÷ Φ⁴)</label></div>
+    <div class="checks">
+      <label class="tog"><input type="checkbox" id="tOculus" checked>Oculus in the dome</label>
+    </div>
     <label class="field"><span>Center piece</span>
       <select id="centerPiece">
         <option value="sphere">Golden sphere and armillary</option>
@@ -229,40 +279,11 @@ a{color:var(--bronze)}
         </optgroup>
         <option value="none">Open floor, inlay only</option>
       </select></label>
-    <label class="field"><span>Arcade niche statues</span>
-      <select id="niche">
-        <option value="none" selected>None</option>
-        <option value="cycle">The three figures in turn</option>
-        <option value="wayfarer">Wayfarer · figure</option>
-        <option value="bearer">Water-bearer · figure</option>
-        <option value="sky-watcher">Sky-watcher · figure</option>
-        <option value="sphere">Golden sphere</option>
-        <option value="spiral">Golden spiral</option>
-        <option value="obelisk">Obelisk</option>
-      </select></label>
-    <p class="note" id="statueNote">One statue stands in each arched recess of the spoke walls, on a plinth in Φ tiers. The figures are original, CC0 glTF files; the sphere, spiral and obelisk are modelled in the page. Niche statues show with stone spoke walls.</p>
-    <label class="field"><span>Center floor inlay</span>
-      <select id="inlay">
-        <option value="sun34">Sunflower spirals · 34 one way, 55 the other</option>
-        <option value="sun55">Sunflower spirals · 55 one way, 89 the other</option>
-        <option value="penta">Pentagram and golden spiral</option>
-        <option value="flower">Flower of Life · 19 circles in a Zona Paluzita</option>
-        <option value="nest">Nested pentagrams, each 1/Φ² inside the last</option>
-        <option value="rings">Golden rings and rays</option>
-        <option value="image" disabled>Your own image · upload one below</option>
-      </select></label>
-    <div class="row">
-      <button id="imgBtn">Upload an image</button>
-      <button id="imgClear" disabled>Remove image</button>
     </div>
-    <input type="file" id="imgFile" accept="image/*" hidden>
-    <div class="checks">
-      <label class="tog"><input type="checkbox" id="tPlaque">Entrance plaque</label>
-      <label class="tog"><input type="checkbox" id="tBannerImg">Image on the banners</label>
-    </div>
-    <label class="field"><span>Plaque inscription</span><input type="text" id="plaqueText" maxlength="60" placeholder="Optional, up to 60 characters" autocomplete="off"></label>
-    <p class="note" id="imgNote">One upload, three places: the center floor (choose Your own image above), a plaque on a raked stone beside the entrance ramp, and the banners on the drum (they need Banners on the drum, under Wind). The image is cropped to fit each place. It stays in this browser and is not part of Copy JSON.</p>
-    <h2>Materials</h2>
+  </details>
+  <details class="sec" id="secStyle">
+    <summary><span class="secName">Style</span><span class="secState" id="stStyle"></span></summary>
+    <div class="secBody">
     <label class="field"><span>Stone</span>
       <select id="stone">
         <option value="travertine" selected>Travertine · warm, pitted</option>
@@ -290,50 +311,17 @@ a{color:var(--bronze)}
         <option value="herring">Herringbone floors</option>
         <option value="spiral">Fibonacci spiral paving</option>
       </select></label>
-    <p class="note" id="patNote"></p>
-    <h2>Site</h2>
-    <label class="field"><span>Entrance faces</span>
-      <select id="bearing">
-        <option value="180">South</option><option value="225">Southwest</option><option value="270">West</option><option value="315">Northwest</option>
-        <option value="0">North</option><option value="45">Northeast</option><option value="90">East</option><option value="135">Southeast</option>
-      </select></label>
-    <label class="field"><span>First turn inside</span>
-      <select id="mirror">
-        <option value="0">Right · as drawn</option>
-        <option value="1">Left · mirrored plan</option>
-      </select></label>
-    <label class="field"><span>Latitude for the sun study</span>
-      <select id="lat">
-        <option value="0">0° · Equator</option>
-        <option value="21.3">21° N · Honolulu</option>
-        <option value="33.6">34° N · Southern California</option>
-        <option value="38" selected>38° N · default</option>
-        <option value="41.9">42° N · Rome (the Pantheon)</option>
-        <option value="51.5">52° N · London</option>
-        <option value="-33.9">34° S · Sydney</option>
-      </select></label>
-    <h2>Water</h2>
-    <div class="checks">
-      <label class="tog"><input type="checkbox" id="tRills">Rills in the spoke corridors</label>
-      <label class="tog"><input type="checkbox" id="tReflect">Reflecting ring outside the wall</label>
-      <label class="tog"><input type="checkbox" id="tSpouts">Wall spouts</label>
-      <label class="tog"><input type="checkbox" id="tCascade">Cascade down the drum</label>
-    </div>
-    <p class="note">Two rills, eight spouts into the slot drains, thirteen drum scuppers. Press <b>Rain</b> in the dock to follow the water.</p>
-    <h2>Wind</h2>
-    <label class="field"><span>Wind from</span>
-      <select id="windDir">
-        <option value="n">North</option><option value="ne">Northeast</option><option value="e">East</option><option value="se">Southeast</option>
-        <option value="s">South</option><option value="sw" selected>Southwest</option><option value="w">West</option><option value="nw">Northwest</option>
-      </select></label>
-    <label class="field"><span>Strength</span>
-      <select id="windStr">
-        <option value="calm">Calm</option>
-        <option value="light" selected>Light breeze</option>
-        <option value="fresh">Fresh breeze</option>
-        <option value="strong">Strong wind</option>
-        <option value="gale">Gale</option>
-      </select></label>
+    <div class="hint"><span class="hs">How the stone is laid.</span><button type="button" class="info" aria-expanded="false" aria-controls="patNote" aria-label="More about coursing" title="More">ⓘ</button></div>
+    <p class="more" id="patNote" hidden></p>
+    <label class="field"><span>Wall infill</span>
+      <select id="infill">
+      <option value="open">Open arcades</option>
+      <option value="screen">Lattice screens</option>
+      <option value="solid">Blind arcades</option>
+      <option value="colonnade">Greek colonnade, walk-through</option>
+      <option value="hedge">Hedge walls</option>
+      <option value="shrub">Shrub walls, low</option>
+    </select></label>
     <label class="field"><span>Banner color</span>
       <select id="bannerColor">
         <option value="red" selected>Red</option>
@@ -344,20 +332,70 @@ a{color:var(--bronze)}
         <option value="indigo">Indigo</option>
         <option value="violet">Violet</option>
       </select></label>
-    <div class="checks">
-      <label class="tog"><input type="checkbox" id="tBanners" checked>Banners on the drum</label>
-      <label class="tog"><input type="checkbox" id="tChimes" checked>Wind chimes in the arcades</label>
     </div>
-    <p class="note">Thirteen banners hang from the cornice, in any color of the rainbow, a chime in every open arcade bay, and the kinetic center piece turns its three rotors and points its vane into the wind. The compass is fixed, so turning the entrance changes how the wind meets the walls. Calm hangs them still.</p>
-    <h2>Plasma</h2>
-    <label class="field"><span>Arc rate</span>
+  </details>
+  <details class="sec" id="secArt">
+    <summary><span class="secName">Art and images</span><span class="secState" id="stArt"></span></summary>
+    <div class="secBody">
+    <label class="field"><span>Floor inlay</span>
+      <select id="inlay">
+        <option value="sun34">Sunflower spirals · 34 one way, 55 the other</option>
+        <option value="sun55">Sunflower spirals · 55 one way, 89 the other</option>
+        <option value="penta">Pentagram and golden spiral</option>
+        <option value="flower">Flower of Life · 19 circles in a Zona Paluzita</option>
+        <option value="nest">Nested pentagrams, each 1/Φ² inside the last</option>
+        <option value="rings">Golden rings and rays</option>
+        <option value="image" disabled>Your own image · upload one below</option>
+      </select></label>
+    <div class="row">
+      <button id="imgBtn">Upload an image</button>
+      <button id="imgClear" disabled>Remove image</button>
+    </div>
+    <input type="file" id="imgFile" accept="image/*" hidden>
+    <div class="hint"><span class="hs">One upload serves floor, plaque and banners.</span><button type="button" class="info" aria-expanded="false" aria-controls="imgNote" aria-label="More about your own image" title="More">ⓘ</button></div>
+    <p class="more" id="imgNote" hidden>One upload, three places: the center floor (choose Your own image above), a plaque on a raked stone beside the entrance ramp, and the banners on the drum (tick Banners on the drum and Image on the banners under Show). The image is cropped to fit each place. It stays in this browser and is not part of Copy JSON.</p>
+    <label class="field"><span>Plaque inscription</span><input type="text" id="plaqueText" maxlength="60" placeholder="Optional, up to 60 characters" autocomplete="off"></label>
+    <label class="field"><span>Niche statues</span>
+      <select id="niche">
+        <option value="none" selected>None</option>
+        <option value="cycle">The three figures in turn</option>
+        <option value="wayfarer">Wayfarer · figure</option>
+        <option value="bearer">Water-bearer · figure</option>
+        <option value="sky-watcher">Sky-watcher · figure</option>
+        <option value="sphere">Golden sphere</option>
+        <option value="spiral">Golden spiral</option>
+        <option value="obelisk">Obelisk</option>
+      </select></label>
+    <div class="hint"><span class="hs">One statue in each recess of the spoke walls.</span><button type="button" class="info" aria-expanded="false" aria-controls="statueNote" aria-label="More about niche statues" title="More">ⓘ</button></div>
+    <p class="more" id="statueNote" hidden>One statue stands in each arched recess of the spoke walls, on a plinth in Φ tiers. The figures are original, CC0 glTF files; the sphere, spiral and obelisk are modelled in the page. Niche statues show with stone spoke walls.</p>
+    </div>
+  </details>
+  <details class="sec" id="secElements">
+    <summary><span class="secName">Elements</span><span class="secState" id="stElements"></span></summary>
+    <div class="secBody">
+    <label class="field"><span>Wind from</span>
+      <select id="windDir">
+        <option value="n">North</option><option value="ne">Northeast</option><option value="e">East</option><option value="se">Southeast</option>
+        <option value="s">South</option><option value="sw" selected>Southwest</option><option value="w">West</option><option value="nw">Northwest</option>
+      </select></label>
+    <label class="field"><span>Wind strength</span>
+      <select id="windStr">
+        <option value="calm">Calm</option>
+        <option value="light" selected>Light breeze</option>
+        <option value="fresh">Fresh breeze</option>
+        <option value="strong">Strong wind</option>
+        <option value="gale">Gale</option>
+      </select></label>
+    <div class="hint"><span class="hs">Banners, chimes and the kinetic piece follow the wind.</span><button type="button" class="info" aria-expanded="false" aria-controls="nWind" aria-label="More about wind" title="More">ⓘ</button></div>
+    <p class="more" id="nWind" hidden>Thirteen banners hang from the cornice, in any color of the rainbow, a chime in every open arcade bay, and the kinetic center piece turns its three rotors and points its vane into the wind. The compass is fixed, so turning the entrance changes how the wind meets the walls. Calm hangs them still.</p>
+    <label class="field"><span>Plasma rate</span>
       <select id="arcRate">
         <option value="still">Still (glow only)</option>
         <option value="slow">Slow</option>
         <option value="lively" selected>Lively</option>
         <option value="storm">Storm</option>
       </select></label>
-    <label class="field"><span>Arc color</span>
+    <label class="field"><span>Plasma color</span>
       <select id="arcColor">
         <option value="violet" selected>Violet</option>
         <option value="blue">Blue</option>
@@ -365,24 +403,8 @@ a{color:var(--bronze)}
         <option value="rose">Rose</option>
         <option value="green">Green</option>
       </select></label>
-    <div class="checks">
-      <label class="tog"><input type="checkbox" id="tGlobes" checked>Plasma globes in the arcades</label>
-    </div>
-    <p class="note">A glass plasma globe on the sill of every open arcade bay. Rate and color also drive the center Tesla coil and the large center plasma globe (pick it under Center piece). With globes on, the wind chimes hang shorter to clear them.</p>
-    <h2>Planting</h2>
-    <div class="checks">
-      <label class="tog"><input type="checkbox" id="tVines" checked>Climbing vines</label>
-      <label class="tog"><input type="checkbox" id="tPlanters" checked>Planters on the cornices</label>
-    </div>
-    <p class="note">Vines climb every pier and spoke wall with the season set below the dock: bare stems to 1/Φ² of the wall in winter, new leaves to 1/Φ in spring, the full wall in summer and in autumn colour. Planters (Φ³ ft long) sit over each arcade bay, between the coils, with trailing ivy. Choose Shrub walls under Walls for low 5′ shrub walls instead of stone.</p>
-    <h2>Features</h2>
-    <div class="checks">
-      <label class="tog"><input type="checkbox" id="tTorches" checked>Torches</label>
-      <label class="tog"><input type="checkbox" id="tDrains" checked>Drainage</label>
-      <label class="tog"><input type="checkbox" id="tIvy" checked>Ivy and flowers</label>
-      <label class="tog"><input type="checkbox" id="tFloor" checked>Floor lights</label>
-    </div>
-    <h2>Torches and night</h2>
+    <div class="hint"><span class="hs">Rate and color drive every plasma piece.</span><button type="button" class="info" aria-expanded="false" aria-controls="nPlasma" aria-label="More about plasma" title="More">ⓘ</button></div>
+    <p class="more" id="nPlasma" hidden>A glass plasma globe on the sill of every open arcade bay. Rate and color also drive the center Tesla coil and the large center plasma globe (pick it under Roof and center). With globes on, the wind chimes hang shorter to clear them.</p>
     <label class="field"><span>Torch style</span>
       <select id="torchStyle">
         <option value="sconce">Wall sconce</option>
@@ -400,12 +422,91 @@ a{color:var(--bronze)}
         <option value="std" selected>21 · 13 · 8 · 5</option>
         <option value="full">34 · 21 · 13 · 8</option>
       </select></label>
-    <div class="checks"><label class="tog"><input type="checkbox" id="tSeq" checked>Light them in turn at dusk</label></div>
     <label class="field"><span>Night glow</span><input type="range" id="glow" min="0" max="100" step="5" value="50" aria-label="Night glow"></label>
     <button id="duskPlay">Play the dusk program</button>
-    <p class="note">Outer circuit first, then inward, each torch at its own moment as the light falls. Night glow sets the bloom on the flames, the Tesla coil and the plasma globe; 0 turns it off. The sun time and season below the dock set the dusk.</p>
-    <button id="notesBtn">Copy design notes</button>
-    <p class="fine">Copies the current settings as text, ready to paste into chat with your notes.</p>
+    <div class="hint"><span class="hs">Torches light in turn as the sun sets.</span><button type="button" class="info" aria-expanded="false" aria-controls="nNight" aria-label="More about torches and night" title="More">ⓘ</button></div>
+    <p class="more" id="nNight" hidden>Outer circuit first, then inward, each torch at its own moment as the light falls. Night glow sets the bloom on the flames, the Tesla coil and the plasma globe; 0 turns it off. The sun time and season in the dock set the dusk.</p>
+    </div>
+  </details>
+  <details class="sec" id="secSite">
+    <summary><span class="secName">Site and sun</span><span class="secState" id="stSite"></span></summary>
+    <div class="secBody">
+    <label class="field"><span>Entrance faces</span>
+      <select id="bearing">
+        <option value="180">South</option><option value="225">Southwest</option><option value="270">West</option><option value="315">Northwest</option>
+        <option value="0">North</option><option value="45">Northeast</option><option value="90">East</option><option value="135">Southeast</option>
+      </select></label>
+    <label class="field"><span>Latitude</span>
+      <select id="lat">
+        <option value="0">0° · Equator</option>
+        <option value="21.3">21° N · Honolulu</option>
+        <option value="33.6">34° N · Southern California</option>
+        <option value="38" selected>38° N · default</option>
+        <option value="41.9">42° N · Rome (the Pantheon)</option>
+        <option value="51.5">52° N · London</option>
+        <option value="-33.9">34° S · Sydney</option>
+      </select></label>
+    </div>
+  </details>
+  <details class="sec" id="secShow">
+    <summary><span class="secName">Show</span><span class="secState" id="stShow"></span></summary>
+    <div class="secBody">
+      <div class="sgrp" role="group" aria-labelledby="gScene"><div class="gT" id="gScene">Scene</div>
+    <div class="checks">
+      <label class="tog"><input type="checkbox" id="tPeople" checked>People</label>
+      <label class="tog"><input type="checkbox" id="tLabels">Labels</label>
+      <label class="tog"><input type="checkbox" id="tTrees" checked>Plaza trees</label>
+      <label class="tog"><input type="checkbox" id="tAO">Soft shadows</label>
+    </div>
+      </div>
+      <div class="sgrp" role="group" aria-labelledby="gWater"><div class="gT" id="gWater">Water</div>
+    <div class="checks">
+      <label class="tog"><input type="checkbox" id="tRills">Corridor rills</label>
+      <label class="tog"><input type="checkbox" id="tReflect">Reflecting ring</label>
+      <label class="tog"><input type="checkbox" id="tSpouts">Wall spouts</label>
+      <label class="tog"><input type="checkbox" id="tCascade">Drum cascade</label>
+    </div>
+    <div class="hint"><span class="hs">Rills, a ring, spouts and a cascade.</span><button type="button" class="info" aria-expanded="false" aria-controls="nWater" aria-label="More about water" title="More">ⓘ</button></div>
+    <p class="more" id="nWater" hidden>Two rills, eight spouts into the slot drains, thirteen drum scuppers. Press Rain in the dock to follow the water.</p>
+      </div>
+      <div class="sgrp" role="group" aria-labelledby="gWind"><div class="gT" id="gWind">Wind</div>
+    <div class="checks">
+      <label class="tog"><input type="checkbox" id="tBanners" checked>Banners on the drum</label>
+      <label class="tog"><input type="checkbox" id="tChimes" checked>Arcade chimes</label>
+    </div>
+      </div>
+      <div class="sgrp" role="group" aria-labelledby="gPlasma"><div class="gT" id="gPlasma">Plasma</div>
+    <div class="checks">
+      <label class="tog"><input type="checkbox" id="tGlobes" checked>Arcade plasma globes</label>
+    </div>
+      </div>
+      <div class="sgrp" role="group" aria-labelledby="gPlant"><div class="gT" id="gPlant">Planting</div>
+    <div class="checks">
+      <label class="tog"><input type="checkbox" id="tVines" checked>Climbing vines</label>
+      <label class="tog"><input type="checkbox" id="tPlanters" checked>Cornice planters</label>
+      <label class="tog"><input type="checkbox" id="tIvy" checked>Ivy and flowers</label>
+    </div>
+    <div class="hint"><span class="hs">Vines follow the season in the dock.</span><button type="button" class="info" aria-expanded="false" aria-controls="nPlant" aria-label="More about planting" title="More">ⓘ</button></div>
+    <p class="more" id="nPlant" hidden>Vines climb every pier and spoke wall with the season in the dock: bare stems to 1/Φ² of the wall in winter, new leaves to 1/Φ in spring, the full wall in summer and in autumn colour. Planters (Φ³ ft long) sit over each arcade bay, between the coils, with trailing ivy. Choose Shrub walls under Style for low 5′ shrub walls instead of stone.</p>
+      </div>
+      <div class="sgrp" role="group" aria-labelledby="gLight"><div class="gT" id="gLight">Lighting</div>
+    <div class="checks">
+      <label class="tog"><input type="checkbox" id="tTorches" checked>Torches</label>
+      <label class="tog"><input type="checkbox" id="tDrains" checked>Drainage</label>
+      <label class="tog"><input type="checkbox" id="tFloor" checked>Floor lights</label>
+      <label class="tog"><input type="checkbox" id="tSeq" checked>Light torches in turn</label>
+    </div>
+    <div class="hint"><span class="hs">Torches, drains and floor lights after dusk.</span><button type="button" class="info" aria-expanded="false" aria-controls="nLight" aria-label="More about lighting" title="More">ⓘ</button></div>
+    <p class="more" id="nLight" hidden>Torches stand on the cornices of the rings. Slot drains run along every wall foot. Floor lights wash the walls after dusk. Light torches in turn lights them one by one, outer circuit first.</p>
+      </div>
+      <div class="sgrp" role="group" aria-labelledby="gImages"><div class="gT" id="gImages">Images</div>
+    <div class="checks">
+      <label class="tog"><input type="checkbox" id="tPlaque">Entrance plaque</label>
+      <label class="tog"><input type="checkbox" id="tBannerImg">Image on the banners</label>
+    </div>
+      </div>
+    </div>
+  </details>
   </section>
 
   <section id="panePlan" role="tabpanel" aria-labelledby="tabPlan" hidden>
@@ -421,15 +522,20 @@ a{color:var(--bronze)}
     </ul>
     <h2>Key dimensions</h2>
     <dl id="specs"></dl>
-    <h2>The golden ratio in the plan</h2>
-    <p>Every governing measure is a Fibonacci number or a power of Φ. On the default design the 89′ diameter and 34′ height are Fibonacci numbers, and 89 ÷ 34 = 2.618 ≈ Φ². Walls are Φ ft thick and paths 10 ft wide, so wall to path is 1 : 10/Φ = 1 : 6.18. Change the diameter or the wall : path ratio and the center chamber keeps its proportion of the circle while the walls and paths share the rest; ring heights step through Fibonacci numbers 3 to 55 ft. The spoke corridors are 10/Φ ft wide, the parapet sill is 2Φ ft, the cornice 1/Φ ft and the plinth 1/Φ ft.</p>
-    <p>The arcade bays are Fibonacci counts, 34 · 21 · 13 · 8 from the outer ring in. Even-step profiles divide the 34′ apex into fifths, 6′-9⅝″ each, so the tallest point stays at 89 ÷ Φ². Fibonacci heights 5 · 8 · 13 · 21 rise by Φ ring to ring. The ribbed center dome and its lantern split their rise Φ² : 1. The center floor is a sunflower: seeds on the golden angle, read as 34 spirals one way and 55 the other (or 55 and 89). Each oculus is its dome's diameter ÷ Φ⁴, so the grand dome's is 13′. The plaza is Ø 144′ = 89 × Φ, and the 34 center drains are set on the golden angle, 137.5°.</p>
-    <p>The stone is laid to the same measures. Ashlar courses are Φ ft high with blocks 2Φ long, so each course is a 1 : 2Φ block and four blocks make the 8Φ ft texture repeat. Herringbone bricks are Φ × 2Φ ft. The spiral paving uses the Fibonacci squares 8 · 5 · 3 · 2 · 1 · 1 ft, which fill a 13′ × 8′ rectangle, and a quarter-circle through each square draws the golden spiral. Opus incertum has no fixed module, only stones averaging Φ ft across.</p>
-    <p>Water follows the same measures. A rill is 1/Φ ft wide between curbs 1/Φ² wide and 1/Φ³ high, with the water 1/Φ⁴ deep. The reflecting ring is Φ² ft wide and stands Φ² ft outside the plinth, open on the entrance causeway. Eight spouts and thirteen drum scuppers keep to Fibonacci counts, and the cascade sheets are Φ ft wide. Every spout and rill feeds the slot drains, which run on to the outer channel.</p>
-    <h2>About the design</h2>
-    <p>A labyrinth is not a maze: there is one path and no wrong turns. From the south doorway a straight spoke corridor runs to the innermost circuit. Walk it counterclockwise, step out and walk the middle circuit clockwise, then step out again and walk the outer circuit counterclockwise. A second spoke beside the first then delivers you to the center. The plan follows the 4-ring study model, with paths widened to golden proportions.</p>
-    <h2>Credits</h2>
-    <p>Concept: <a href="https://bronzesquare.wixsite.com/labyrinth/other-labyrinths">Bronze Square Labyrinth, other labyrinths</a> by Giacomo Aureo. Sister project: <a href="https://sacred-geometry.github.io/square-labyrinth/">Phi Pyramidal Square Labyrinth</a>. Source code: <a href="https://github.com/Sacred-Geometry/circular-labyrinth">Sacred-Geometry/circular-labyrinth</a>. Rendered with three.js.</p>
+  <details class="sec" id="secMore">
+    <summary><span class="secName">More</span><span class="secState">About, the golden ratio, credits</span></summary>
+    <div class="secBody">
+      <h3>The golden ratio in the plan</h3>
+      <p>Every governing measure is a Fibonacci number or a power of Φ. On the default design the 89′ diameter and 34′ height are Fibonacci numbers, and 89 ÷ 34 = 2.618 ≈ Φ². Walls are Φ ft thick and paths 10 ft wide, so wall to path is 1 : 10/Φ = 1 : 6.18. Change the diameter or the wall : path ratio and the center chamber keeps its proportion of the circle while the walls and paths share the rest; ring heights step through Fibonacci numbers 3 to 55 ft. The spoke corridors are 10/Φ ft wide, the parapet sill is 2Φ ft, the cornice 1/Φ ft and the plinth 1/Φ ft.</p>
+      <p>The arcade bays are Fibonacci counts, 34 · 21 · 13 · 8 from the outer ring in. Even-step profiles divide the 34′ apex into fifths, 6′-9⅝″ each, so the tallest point stays at 89 ÷ Φ². Fibonacci heights 5 · 8 · 13 · 21 rise by Φ ring to ring. The ribbed center dome and its lantern split their rise Φ² : 1. The center floor is a sunflower: seeds on the golden angle, read as 34 spirals one way and 55 the other (or 55 and 89). Each oculus is its dome's diameter ÷ Φ⁴, so the grand dome's is 13′. The plaza is Ø 144′ = 89 × Φ, and the 34 center drains are set on the golden angle, 137.5°.</p>
+      <p>The stone is laid to the same measures. Ashlar courses are Φ ft high with blocks 2Φ long, so each course is a 1 : 2Φ block and four blocks make the 8Φ ft texture repeat. Herringbone bricks are Φ × 2Φ ft. The spiral paving uses the Fibonacci squares 8 · 5 · 3 · 2 · 1 · 1 ft, which fill a 13′ × 8′ rectangle, and a quarter-circle through each square draws the golden spiral. Opus incertum has no fixed module, only stones averaging Φ ft across.</p>
+      <p>Water follows the same measures. A rill is 1/Φ ft wide between curbs 1/Φ² wide and 1/Φ³ high, with the water 1/Φ⁴ deep. The reflecting ring is Φ² ft wide and stands Φ² ft outside the plinth, open on the entrance causeway. Eight spouts and thirteen drum scuppers keep to Fibonacci counts, and the cascade sheets are Φ ft wide. Every spout and rill feeds the slot drains, which run on to the outer channel.</p>
+      <h3>About the design</h3>
+      <p>A labyrinth is not a maze: there is one path and no wrong turns. From the south doorway a straight spoke corridor runs to the innermost circuit. Walk it counterclockwise, step out and walk the middle circuit clockwise, then step out again and walk the outer circuit counterclockwise. A second spoke beside the first then delivers you to the center. The plan follows the 4-ring study model, with paths widened to golden proportions.</p>
+      <h3>Credits</h3>
+      <p>Concept: <a href="https://bronzesquare.wixsite.com/labyrinth/other-labyrinths">Bronze Square Labyrinth, other labyrinths</a> by Giacomo Aureo. Sister project: <a href="https://sacred-geometry.github.io/square-labyrinth/">Phi Pyramidal Square Labyrinth</a>. Source code: <a href="https://github.com/Sacred-Geometry/circular-labyrinth">Sacred-Geometry/circular-labyrinth</a>. Rendered with three.js.</p>
+    </div>
+  </details>
     <p class="fine" id="fineSun">Concept visualization for discussion. Not for construction.</p>
   </section>
 </aside>
@@ -453,11 +559,12 @@ a{color:var(--bronze)}
 <nav id="dock" class="glass" aria-label="Rendering controls">
   <div class="grp" id="views" role="group" aria-label="Camera views">
     <button data-v="aerial">Aerial</button>
+    <button data-v="elevation">Elevation</button>
+    <button data-v="eye">Eye level</button>
     <button data-v="approach">Approach</button>
     <button data-v="entrance">Entrance</button>
     <button data-v="center">Center</button>
     <button data-v="plan">Plan</button>
-    <button data-v="elevation">Elevation</button>
     <button data-v="rain">Rain</button>
     <button data-v="walk">Walk the path</button>
   </div>
@@ -467,24 +574,6 @@ a{color:var(--bronze)}
     <input id="time" type="range" min="5" max="21.5" step="0.25" value="14" aria-label="Time of day">
     <output id="timeLbl" for="time">2:00 pm</output>
     <select id="season" aria-label="Season"><option value="355">Winter</option><option value="80" selected>Spring</option><option value="172">Summer</option><option value="266">Autumn</option></select>
-  </div>
-  <div class="sep"></div>
-  <div class="grp">
-    <select id="infill" aria-label="Walls">
-      <option value="open">Open arcades</option>
-      <option value="screen">Lattice screens</option>
-      <option value="solid">Blind arcades</option>
-      <option value="colonnade">Greek colonnade, walk-through</option>
-      <option value="hedge">Hedge walls</option>
-      <option value="shrub">Shrub walls, low</option>
-    </select>
-  </div>
-  <div class="sep"></div>
-  <div class="grp">
-    <label class="tog"><input type="checkbox" id="tPeople" checked>People</label>
-    <label class="tog"><input type="checkbox" id="tLabels">Labels</label>
-    <label class="tog"><input type="checkbox" id="tTrees" checked>Plaza trees</label>
-    <label class="tog"><input type="checkbox" id="tAO">Soft shadows</label>
   </div>
   <button id="dockMin" class="x" aria-label="Minimize settings">×</button>
 </nav>
@@ -2408,6 +2497,7 @@ function viewDefs() {
   const v = Math.max(0.5, R0 / 44.5), c = Math.min(1, RC / RC0);   // pull the aerial views in on a smaller circle; keep the center view inside the chamber
   return {
     aerial: { p: [100 * v, 104 * v, 126 * v], t: [0, 7 * v, 0], fov: 38 },
+    eye: { p: [60 * v, EYE, 66 * v], t: [0, EYE, 0], fov: 56 },   // level gaze from the plaza lawn, the eye at 5′-5″
     approach: { p: [9, 5.6, 124], t: [3, 15, 0], fov: 50 },
     entrance: { p: [XR, WY + 5.4, R0 + 9], t: [XR, WY + 7.5, R0 - 25], fov: 62 },
     center: { p: [-3.2 * c, WY + 5.4, 5.2 * c], t: [0.4 * c, WY + 21, -1.2 * c], fov: 78 },
@@ -2535,10 +2625,58 @@ function updateSpecs(d, dome) {
 }
 
 // ---------- UI ----------
+// ---------- sections, info buttons and the one-line states (S23; the square's S24, same names) ----------
+// details.sec open or closed is kept per visitor (localStorage, try/catch); button.info toggles its p.more (aria-controls) and Esc closes it.
+const SECKEY = 'phiCircle2.sections';
+function secLoad() { try { const o = JSON.parse(localStorage.getItem(SECKEY) || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+function secSave() { try { const o = {}; document.querySelectorAll('#paneDesign details.sec, #panePlan details.sec').forEach(d => { o[d.id] = d.open; }); localStorage.setItem(SECKEY, JSON.stringify(o)); } catch (e) {} }
+function initSections() {
+  const st = secLoad(), all = [...document.querySelectorAll('details.sec')];
+  all.forEach(d => { if (typeof st[d.id] === 'boolean') d.open = st[d.id]; });
+  all.forEach(d => d.addEventListener('toggle', secSave));
+  const setAll = o => { document.querySelectorAll('#paneDesign details.sec').forEach(d => { d.open = o; }); secSave(); };
+  $('#secExpand').addEventListener('click', () => setAll(true));
+  $('#secCollapse').addEventListener('click', () => setAll(false));
+  // info buttons: one delegated click; a second click or Esc closes the text
+  const closeInfo = b => { b.setAttribute('aria-expanded', 'false'); const t = document.getElementById(b.getAttribute('aria-controls')); if (t) t.hidden = true; };
+  document.querySelectorAll('button.info').forEach(b => { const t = document.getElementById(b.getAttribute('aria-controls')); if (t) t.hidden = true; });
+  $('#sheet').addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('button.info'); if (!b) return;
+    const t = document.getElementById(b.getAttribute('aria-controls')), open = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', String(open)); if (t) t.hidden = !open;
+  });
+  addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const open = [...document.querySelectorAll('button.info[aria-expanded=true]')]; if (!open.length) return;
+    const f = open.find(b => b === document.activeElement || document.getElementById(b.getAttribute('aria-controls')).contains(document.activeElement));
+    open.forEach(closeInfo); if (f) f.focus(); e.stopPropagation();
+  }, true);
+  // a full text that carries a warning flags its button
+  const WARN = /could not be read|warning/i, flag = t => { const b = document.querySelector('button.info[aria-controls="' + t.id + '"]'); if (b) { if (WARN.test(t.textContent)) b.setAttribute('data-warn', ''); else b.removeAttribute('data-warn'); } };
+  document.querySelectorAll('p.more').forEach(t => { flag(t); new MutationObserver(() => flag(t)).observe(t, { childList: true, characterData: true, subtree: true }); });
+  $('#paneDesign').addEventListener('input', secStates); $('#paneDesign').addEventListener('change', secStates);
+  secStates();
+}
+const SHOW_IDS = ['tPeople', 'tLabels', 'tTrees', 'tAO', 'tRills', 'tReflect', 'tSpouts', 'tCascade', 'tBanners', 'tChimes', 'tGlobes', 'tVines', 'tPlanters', 'tIvy', 'tTorches', 'tDrains', 'tFloor', 'tSeq', 'tPlaque', 'tBannerImg'];
+function secStates() {
+  const el = id => $('#' + id), ot = id => { const x = el(id); return x.selectedIndex >= 0 ? x.options[x.selectedIndex].text : ''; };
+  const hd = t => t.split(' · ')[0].split(' (')[0].replace(/\s+$/, '');
+  const set = (k, t) => { const x = $('#st' + k); if (x && x.textContent !== t) { x.textContent = t; x.title = t; } };
+  const pv = el('preset').value;
+  set('Presets', pv.startsWith('n:') || pv.startsWith('u:') ? hd(ot('preset')) : 'Your own settings');
+  set('Form', DIA + '′ · ' + ratioText() + ' · ' + hd(ot('profile')).toLowerCase());
+  set('Roof', hd(ot('roof')).toLowerCase() + ' · ' + hd(ot('centerPiece')).toLowerCase());
+  set('Style', hd(ot('stone')) + ' · ' + hd(ot('metal')) + ' · ' + hd(ot('infill')).split(',')[0].toLowerCase());
+  set('Art', hd(ot('inlay')) + (el('niche').value === 'none' ? '' : ' · statues'));
+  set('Elements', hd(ot('windStr')).toLowerCase() + ' · plasma ' + hd(ot('arcRate')).toLowerCase());
+  set('Site', hd(ot('bearing')) + ' · ' + hd(ot('lat')));
+  set('Show', SHOW_IDS.filter(id => el(id).checked).length + ' of ' + SHOW_IDS.length + ' on');
+}
+
 const KEYS = ['time', 'season', 'stone', 'metal', 'pattern', 'infill', 'dia', 'ratio', 'profile', 'roof', 'finish', 'centerPiece', 'niche', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'plaqueText'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tCascade', 'tBanners', 'tChimes', 'tGlobes', 'tVines', 'tPlanters', 'tPlaque', 'tBannerImg'];
 // Before S10 one palette set both: bronze · travertine, silver · granite, gold · white marble, corten · concrete.
 const LEGACY_PALETTE = { bronze: ['travertine', 'bronze'], silver: ['granite', 'silver'], gold: ['marble', 'gold'], corten: ['concrete', 'steel'] };
-function save() { try { const o = {}; KEYS.forEach(k => o[k] = $('#' + k).value); CHECKS.forEach(k => o[k] = $('#' + k).checked); o.heights = H; localStorage.setItem('phiCircle2', JSON.stringify(o)); } catch (e) {} syncPreset(); }
+function save() { try { secStates(); } catch (e) {} try { const o = {}; KEYS.forEach(k => o[k] = $('#' + k).value); CHECKS.forEach(k => o[k] = $('#' + k).checked); o.heights = H; localStorage.setItem('phiCircle2', JSON.stringify(o)); } catch (e) {} syncPreset(); }
 const FIRST_LOAD = {"dia":89,"ratio":2,"heights":[34,21,13,8],"torchStyle":"sconce","flameColor":"warm","torchCount":"std","roof":"open","finish":"glass","centerPiece":"fountain","niche":"none","inlay":"sun55","infill":"colonnade","stone":"travertine","metal":"gold","pattern":"ashlar","bearing":"180","mirror":"0","lat":"41.9","season":"172","windDir":"sw","windStr":"light","bannerColor":"red","arcRate":"lively","arcColor":"violet","seq":true,"oculus":true,"torches":false,"drains":true,"ivy":true,"floor":true,"rills":true,"reflect":true,"spouts":false,"cascade":false,"banners":false,"chimes":false,"globes":false,"vines":true,"planters":false,"plaque":false,"bannerImg":false,"time":11.75};
 function firstLoad() {   // nothing saved yet: set the controls to the default design (the boot code builds from them)
   const c = FIRST_LOAD;
@@ -2966,7 +3104,7 @@ async function boot() {
   setLoad(60, 'Planting the plaza…'); await frame();
   buildTrees(); buildPeople();
   setLoad(85, 'Lighting the sky…'); await frame();
-  bindUI(); initPresets(); setMirror(); world.rotation.y = Math.PI - (+$('#bearing').value) * DEG; world.updateMatrixWorld(); drawPlan(D(), REF.dome);
+  bindUI(); initPresets(); initSections(); setMirror(); world.rotation.y = Math.PI - (+$('#bearing').value) * DEG; world.updateMatrixWorld(); drawPlan(D(), REF.dome);
   peopleGroup.visible = $('#tPeople').checked; plazaTrees.visible = $('#tTrees').checked; gtao.enabled = $('#tAO').checked;
   if (innerWidth < 1100) setSheet(false); else sheetOffset();
   offCur = offTarget; applyOffset(); camera.updateProjectionMatrix();
