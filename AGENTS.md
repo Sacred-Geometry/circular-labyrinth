@@ -9,6 +9,13 @@ Live: https://sacred-geometry.github.io/circular-labyrinth/ (GitHub Pages, `main
 
 Sister site: [Sacred-Geometry/square-labyrinth](https://github.com/Sacred-Geometry/square-labyrinth) (144′ × 144′ × 89′). Both use one page shell: the title block, the bottom dock, a side sheet with **Design** and **Plan & specs** tabs, and the same element ids, CSS and function names. New shared features are built here first, then ported to the square site with the same ids and function names.
 
+## Sheet and dock (S23; ported from the square's S24, same names)
+
+- **Dock:** views Aerial · Elevation · Eye level · Approach · Entrance · Center · Plan · Rain · Walk the path, then the sun (`#time`, `#season`). People, Labels, Plaza trees, Soft shadows and the Wall infill select (`#infill`) live in the sheet.
+- **Design tab:** one `<details class="sec" id="sec…">` per section (`<summary><span class="secName">` + `<span class="secState" id="st…">`, then `div.secBody`): `secPresets` (open by default; includes Copy design notes) · `secForm` (Base diameter, Wall : path, Wall heights and ring sliders, First turn) · `secRoof` Roof and center (Roof, Dome finish, Oculus, Center piece) · `secStyle` (Stone, Metal, Coursing pattern, Wall infill, Banner color) · `secArt` (Floor inlay, upload, Plaque inscription, Niche statues) · `secElements` (Wind, Plasma, Torches and night) · `secSite` Site and sun (Entrance faces, Latitude) · `secShow` (every plain tick box in `div.sgrp` groups with a `div.gT` title). `.secTools` holds `#secExpand` and `#secCollapse`. Plan & specs keeps About, the golden ratio and Credits in `details.sec#secMore`.
+- **State:** open or closed is kept in `localStorage` key `phiCircle2.sections` (`initSections()`, `secSave()`); `secStates()` fills each `#st…` one-liner and runs on every input or change and in `save()`.
+- **Note = short line + ⓘ:** `div.hint` (`span.hs` of 15 words or fewer, `button.info` with `aria-expanded`, `aria-controls`, `aria-label`) then a hidden `p.more`. Dynamic notes keep their ids and are the `p.more` (`presetNote`, `ratioNote`, `roofNote`, `patNote`, `statueNote`, `imgNote`); static ones are `nWind`, `nPlasma`, `nNight`, `nWater`, `nPlant`, `nLight`. Esc or a second click closes; the button turns red when the text holds a warning (`WARN`). Labels are four words or fewer. A new control goes in a section (a plain tick in Show) and keeps its id.
+
 ## Ground rules
 
 - No build step. `index.html` holds the HTML, CSS and an ES-module script. three.js 0.170.0 loads from jsDelivr through an import map. Textures are procedural (canvas), so the repo has no image assets; the only binaries are the compressed glTF statues in `statues/` (original, CC0), made by the dev-only `tools/make-statues.mjs`.

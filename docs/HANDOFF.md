@@ -1,32 +1,21 @@
 # Handoff · circular-labyrinth
 
-Updated 5 Dec 2026, after S20 (last step of phase 5 would be S21, the owner's v1.0 release). Phase 5 (Share and publish) is next.
+Updated 7 Dec 2026, end of S23.
 
 ## State
-`index.html` renders the Phi circular labyrinth: four rings, three spoke corridors, one path in and out, in a Ø 144′ plaza. The default is 89′ × 89′ × 34′ with walls 1 : 6.18, even-step inverted heights, a glass grand dome with a 13′ oculus and a golden sphere. Design holds presets, saved designs, JSON and PNG export, the form, roofs, center pieces, wall styles, materials, ivy, vines and planters, torches, plasma, wind, water, statues, your own image, floor inlays, entrance direction, mirror, latitude, Rain and Walk the path.
+`index.html` renders the circular labyrinth (default 89′ × 89′ × 34′, walls 1 : 4.24, open sky, fountain) with the shared sheet shell the square ported first. Dock: Aerial · Elevation · Eye level · Approach · Entrance · Center · Plan · Rain · Walk the path, then the sun. Design tab: eight collapsible sections (Presets and saving, Form, Roof and center, Style, Art and images, Elements, Site and sun, Show); Plan & specs keeps About, the golden ratio and Credits behind More.
 
-## This session (S20)
-- README rewritten for the features since S10, with the sister site linked.
-- Open Graph and Twitter card tags, canonical URL and JSON-LD in `index.html`.
-- `social/og.png`: 1200 × 630 preview card, the first binary image in the repo. It is referenced by absolute URL from the meta tags.
-- Checked in headless Chromium: page loads with no console errors (GPU stall notices only under software GL); Entrance, Plan, Elevation, Center and Aerial switch cleanly. The sheet's Plan & specs tab was not clicked (it sits behind Settings).
-- PR #23 squash-merged. No CI checks are configured on the repo.
-
-## Owner changes after S20 (outside the ledger)
-- Floor inlay: Fibonacci squares and spiral removed; Flower of Life added (19 circles in a Zona Paluzita of two rings). A saved design that used the old inlay falls back to the 34 · 55 sunflower.
-- Plasma: small ring coils and safety fences removed (their toggles are gone from Design and from Copy JSON; old JSON with those keys still loads, the keys are ignored). Arcade plasma globes stay; new center piece, a large plasma globe (radius Φ²).
-- Banners: a Banner color select (rainbow: red default, orange, yellow, green, blue, indigo, violet); the banner glyph is Φ.
-- Φ (1.618) is now written in capitals in the page, README, AGENTS.md and docs; 1/Φ is 0.618. `social/og.png` was not regenerated.
-- Classic pyramid preset now matches the owner's own design (walls 5 · 13 · 21 · 21 at 1 : Φ⁴, center dome, brazier torches, limestone and gold, 55 · 89 sunflower, arcade globes off).
-- Not yet ported to square-labyrinth.
+## This session (S23)
+- Ported the square's S24 sheet with the same classes and function names: `details.sec`, section memory (`phiCircle2.sections`), Expand all / Collapse all, one-line state on closed sections, the ⓘ note component (`button.info`, `p.more`), Show with labelled groups. Section list and ids are in `AGENTS.md`.
+- People, Labels, Plaza trees, Soft shadows and Wall infill moved from the dock into the sheet. Copy design notes moved up to Presets. First turn sits in Form. Labels cut to four words or fewer.
+- New Eye level view (`eye`, 5′-5″ eye from the plaza lawn).
+- BUILD-PLAN gained S23 to S28 under "7 Dec round".
+- Checked in headless Chromium: no console errors; every element id kept; JSON round trip identical for all ten presets; nothing wider than the sheet at 375 px; closed Design tab fits 1280×720 and 375×667; section state survives reload.
 
 ## Known problems
-- Banners on a low outer wall are shorter than Φ⁴, so the image banner stretches. The plaque stays in every wall mode and is not on the plan drawing.
-- Only 10 spoke recesses fit a niche statue at the default; arcade plasma globes have no point lights; chimes are silent; 6 point lights serve all torches.
-- Below about 40′ the paths are under 5′; no niche statue fits at Ø 21′.
-- Plaza trees, grass and sky do not follow the season; torches and plasma stay on hidden walls in hedge and shrub modes.
-- Not yet ported to square-labyrinth: S7 to S16 and S19 (image upload, plaque, banner art, inlays) and the `statues/` files.
-- The social image shows the default plan, not a render; regenerate it if the look changes.
+- The roof note's ⓘ never turns red for a roof that does not fit (only "could not be read" flags); the unfit option is simply disabled.
+- Eye level stands on the plaza lawn at one fixed spot; a lamp post can sit in the middle of the frame.
+- Carried over from S20 (banner stretch on low walls, few niche statues at the default, silent chimes, six torch point lights, social image shows the plan).
 
 ## Next
-S21 Release v1.0 on GitHub Pages (owner-run). Nothing for Claude to do unless the owner asks for a release checklist.
+S24 faster first load and settings (port of the square's S25), Sonnet · high, after the square's S25.

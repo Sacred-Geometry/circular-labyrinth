@@ -34,3 +34,13 @@ Mirrors the public steps in the owner's ledger. One step is one session and one 
 ## Phase 5 · Share and publish
 - [x] S20 README, social preview and SEO pass (Haiku · low)
 - [ ] S21 Release v1.0 on GitHub Pages (owner)
+
+## 7 Dec round · Settings, speed, walkways, people, v1.1
+- [x] S23 Settings in collapsible sections, new view order and a clarity edit (port) (Sonnet · medium)
+- [ ] S24 Faster first load and faster settings (port) (Sonnet · high)
+- [ ] S25 Stairs, upper walkways and Walk up on the rings (Opus · high)
+- [ ] S26 Lifelike people and rendering (port) (Sonnet · medium; milestone: run the outside audits after)
+- [ ] S27 README and SEO pass for v1.1 (Haiku · low)
+- [ ] S28 Release v1.1 on GitHub Pages (owner)
+
+Note: the square's S24 leads S23; S24 to S26 here copy the square's S25 to S27.
