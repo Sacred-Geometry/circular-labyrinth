@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <title>Circular Labyrinth</title>
 <meta name="description" content="Lifelike 3D architectural rendering of the Circular Labyrinth, an 89 x 89 x 34 ft public park monument concept built on the golden ratio.">
 <meta name="author" content="Sacred Geometry">
@@ -137,6 +138,8 @@ a{color:var(--bronze)}
 #walkBar i{display:block;height:100%;width:0;background:#8a5a2b}
 #walkTxt{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);padding:10px 16px;font-size:14px;z-index:5}
+#busy{position:fixed;left:50%;top:14px;transform:translateX(-50%);padding:6px 14px;font-size:13px;z-index:6;pointer-events:none;animation:busyIn .2s .12s both}
+@keyframes busyIn{from{opacity:0}to{opacity:1}}
 #loader{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#d7e1ea,#9eb2c4);z-index:9;transition:opacity .6s}
 #loader.done{opacity:0;pointer-events:none}
 #loader div{text-align:center;color:#1d1a16;padding:24px}
@@ -162,6 +165,28 @@ a{color:var(--bronze)}
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
+<!-- S24: fetch three.js and every addon module (and the ones they import) in parallel, before the module script runs -->
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/objects/Sky.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/GTAOPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/renderers/CSS2DRenderer.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/Pass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/MaskPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/CopyShader.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/OutputShader.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/GTAOShader.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/PoissonDenoiseShader.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/math/SimplexNoise.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/LuminosityHighPassShader.js" crossorigin>
 </head>
 <body>
 <div id="view" aria-label="3D model of the Circular Labyrinth; drag to orbit, scroll or pinch to zoom"></div>
@@ -451,6 +476,14 @@ a{color:var(--bronze)}
   <details class="sec" id="secShow">
     <summary><span class="secName">Show</span><span class="secState" id="stShow"></span></summary>
     <div class="secBody">
+    <label class="field"><span>Graphics</span>
+      <select id="gfx">
+        <option value="fast">Fast · for older phones and laptops</option>
+        <option value="balanced" selected>Balanced</option>
+        <option value="lifelike">Lifelike · sharpest, soft shadows on</option>
+      </select></label>
+    <div class="hint"><span class="hs">Detail against speed on this device.</span><button type="button" class="info" aria-expanded="false" aria-controls="nGfx" aria-label="More about graphics" title="More">ⓘ</button></div>
+    <p class="more" id="nGfx" hidden>Fast draws at one pixel per screen pixel, with a smaller sun shadow map, no smoothing, no soft shadows and half the spray and rain. Balanced is the full rendering, with Soft shadows as you tick it. Lifelike draws at up to three pixels per screen pixel, the largest shadow map, half again as much spray and rain, and turns Soft shadows on. Kept in this browser; not part of a design.</p>
       <div class="sgrp" role="group" aria-labelledby="gScene"><div class="gT" id="gScene">Scene</div>
     <div class="checks">
       <label class="tog"><input type="checkbox" id="tPeople" checked>People</label>
@@ -579,6 +612,7 @@ a{color:var(--bronze)}
 </nav>
 
 <div id="toast" class="glass" role="status" hidden></div>
+<div id="busy" class="glass" role="status" hidden>Building…</div>
 
 <div id="loader"><div>
   <h1>Circular Labyrinth</h1>
@@ -700,11 +734,20 @@ const PATTERNS = {
 
 // ---------- renderer ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-const DPR = Math.min(devicePixelRatio || 1, small ? 1.5 : 2);
+// Graphics (S24, Show): Fast · Balanced · Lifelike set the pixel-ratio cap, the sun's shadow map, soft shadows (AO), MSAA and the particle counts.
+// A view setting kept in this browser (phiCircle2.gfx), not part of a design.
+const GFX_LEVELS = {
+  fast: { dpr: 1, shadow: small ? 1024 : 2048, soft: false, samples: 0, part: 0.5, ao: 'off' },
+  balanced: { dpr: small ? 1.5 : 2, shadow: small ? 2048 : 4096, soft: true, samples: 4, part: 1, ao: 'tick' },
+  lifelike: { dpr: small ? 2 : 3, shadow: 4096, soft: true, samples: 4, part: 1.5, ao: 'on' }
+};
+let GFX_KEY = 'balanced'; try { const g = localStorage.getItem('phiCircle2.gfx'); if (GFX_LEVELS[g]) GFX_KEY = g; } catch (e) {}
+let GFX = GFX_LEVELS[GFX_KEY];
+let DPR = Math.min(devicePixelRatio || 1, GFX.dpr);
 renderer.setPixelRatio(DPR);
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = GFX.soft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.6;
@@ -725,17 +768,37 @@ controls.minDistance = 6; controls.maxDistance = 1200; controls.maxPolarAngle = 
 function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function noise2(px, py, r) {
   const g = new Float32Array(px * py); for (let i = 0; i < g.length; i++) g[i] = r();
-  return (u, v) => {
+  const f = (u, v) => {
     const x = u * px, y = v * py, xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
-    const x0 = ((xi % px) + px) % px, y0 = ((yi % py) + py) % py, x1 = (x0 + 1) % px, y1 = (y0 + 1) % py;
+    const x0 = xi >= 0 && xi < px ? xi : ((xi % px) + px) % px, y0 = yi >= 0 && yi < py ? yi : ((yi % py) + py) % py, x1 = x0 + 1 === px ? 0 : x0 + 1, y1 = y0 + 1 === py ? 0 : y0 + 1;
     const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
     const a = g[y0 * px + x0], b = g[y0 * px + x1], c = g[y1 * px + x0], d = g[y1 * px + x1];
     const top = a + (b - a) * sx, bot = c + (d - c) * sx; return top + (bot - top) * sy;
   };
+  f.g = g; f.px = px; f.py = py; return f;
 }
 function fbm(r, base, oct, ax = 1, ay = 1) {
   const ns = []; for (let o = 0; o < oct; o++) ns.push(noise2(Math.max(1, Math.round(base * ax * 2 ** o)), Math.max(1, Math.round(base * ay * 2 ** o)), r));
-  return (u, v) => { let s = 0, a = 1, t = 0; for (const n of ns) { s += n(u, v) * a; t += a; a *= 0.5; } return s / t; };
+  let t = 0; for (let o = 0, a = 1; o < oct; o++, a *= 0.5) t += a;   // the weights' sum, as the loop below would add it up
+  const f = (u, v) => { let s = 0, a = 1; for (let o = 0; o < oct; o++, a *= 0.5) s += ns[o](u, v) * a; return s / t; };
+  // S24: the same values on a pixel grid (u = x / S, v = y / SY), with each column's and each row's terms worked out once: at.row(y), then at(x)
+  f.grid = (S, SY) => {
+    const wrap = (i, p) => i >= 0 && i < p ? i : ((i % p) + p) % p;
+    const C = ns.map(n => { const X0 = new Int32Array(S), X1 = new Int32Array(S), SX = new Float64Array(S); for (let x = 0; x < S; x++) { const u = x / S, xx = u * n.px, xi = Math.floor(xx), fx = xx - xi, x0 = wrap(xi, n.px); X0[x] = x0; X1[x] = x0 + 1 === n.px ? 0 : x0 + 1; SX[x] = fx * fx * (3 - 2 * fx); } return { X0, X1, SX }; });
+    const R0 = new Int32Array(oct), R1 = new Int32Array(oct), SYo = new Float64Array(oct);
+    const at = x => {
+      let s = 0, a = 1;
+      for (let o = 0; o < oct; o++, a *= 0.5) {
+        const n = ns[o], c = C[o], g = n.g, x0 = c.X0[x], x1 = c.X1[x], sx = c.SX[x], r0 = R0[o], r1 = R1[o];
+        const A = g[r0 + x0], B = g[r0 + x1], Cc = g[r1 + x0], Dd = g[r1 + x1], top = A + (B - A) * sx, bot = Cc + (Dd - Cc) * sx;
+        s += (top + (bot - top) * SYo[o]) * a;
+      }
+      return s / t;
+    };
+    at.row = y => { const v = y / SY; for (let o = 0; o < oct; o++) { const n = ns[o], yy = v * n.py, yi = Math.floor(yy), fy = yy - yi, y0 = wrap(yi, n.py); R0[o] = y0 * n.px; R1[o] = (y0 + 1 === n.py ? 0 : y0 + 1) * n.px; SYo[o] = fy * fy * (3 - 2 * fy); } };
+    return at;
+  };
+  return f;
 }
 const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 const cnv = (n, h = n) => { const c = document.createElement('canvas'); c.width = n; c.height = h; return c; };
@@ -744,19 +807,24 @@ function texOf(c, tile, srgb = true, tileY = tile) { const t = new THREE.CanvasT
 // stone, laid as: ashlar (phi ft courses), grid (square pavers), bond (running-bond pavers), board (board-formed concrete),
 // incertum (irregular cells), herring (herringbone bricks, 1 : 2) or fibo (Fibonacci squares with a spiral line in p.ink).
 // tile is the repeat in feet across; the canvas is S wide and SY high (a 13 x 8 ft repeat for fibo).
-function makeStone(p, mode, tile, S = 1024, SY = S) {
-  const r = rng(p.seed || 3), c = cnv(S, SY), b = cnv(S, SY), cx = c.getContext('2d'), bx = b.getContext('2d');
-  const im = cx.createImageData(S, SY), bm = bx.createImageData(S, SY);
+// S24: stonePix() is pure (no DOM, no three.js) so the texture workers can run it on a band of rows [y0, y1);
+// the grain draws from the same random stream, so a band first runs the stream through the rows above it and the result matches pixel for pixel.
+function stonePix(p, mode, tile, S, SY, y0 = 0, y1 = SY) {
+  const r = rng(p.seed || 3), n4 = S * (y1 - y0) * 4, imd = new Uint8ClampedArray(n4), bmd = new Uint8ClampedArray(n4);
   const f1 = fbm(r, 4, 5), f2 = fbm(r, 2, 4, 6, 0.6), f3 = fbm(r, 24, 2, 2, 0.5), f4 = fbm(r, 3, 3);
   const px = S / tile, jw = Math.max(2, px * 0.045);
   let pts = null; const NC = 8;   // opus incertum: a jittered grid of NC x NC stones per repeat
   if (mode === 'incertum') { pts = []; for (let j = 0; j < NC; j++) for (let i = 0; i < NC; i++) pts.push([(i + 0.12 + 0.76 * r()) / NC * S, (j + 0.12 + 0.76 * r()) / NC * S]); }
-  for (let y = 0; y < SY; y++) for (let x = 0; x < S; x++) {
-    const u = x / S, v = y / SY, n = f1(u, v);
-    let t = 1 + p.vary * (n - 0.5) * 2 + (p.streak || 0) * (f2(u, v) - 0.5) * 2, joint = 0, bid = 0, dome = 0;
-    if (p.pits) { const q = f3(u, v); if (q > 0.7) t -= (q - 0.7) * p.pits * 1.6; }
-    if (p.veins) { const w = Math.abs(Math.sin((u * 2 + v * 1.3 + f4(u, v) * 2.6) * Math.PI * 2)); t -= p.veins * Math.pow(1 - w, 22) * 0.9 + p.veins * Math.pow(1 - w, 6) * 0.12; }
-    if (p.bands) t += p.bands * 0.5 * Math.sin((u * 3 + v * 1.7 + f4(u, v) * 3.4) * Math.PI * 2);
+  if (p.grain) for (let k = S * y0; k > 0; k--) if (r() < 0.18) r();
+  const im = { data: imd }, bm = { data: bmd };
+  // (S24) the noise on the pixel grid, and f2, f3 and f4 only where they count; the values are the same as f(u, v)
+  const g1 = f1.grid(S, SY), g2 = p.streak ? f2.grid(S, SY) : null, g3 = p.pits ? f3.grid(S, SY) : null, g4 = p.veins || p.bands ? f4.grid(S, SY) : null;
+  for (let y = y0; y < y1; y++) { g1.row(y); if (g2) g2.row(y); if (g3) g3.row(y); if (g4) g4.row(y); for (let x = 0; x < S; x++) {
+    const u = x / S, v = y / SY, n = g1(x), q3 = g3 ? g3(x) : 0, n4 = g4 ? g4(x) : 0;
+    let t = 1 + p.vary * (n - 0.5) * 2 + (g2 ? p.streak * (g2(x) - 0.5) * 2 : 0), joint = 0, bid = 0, dome = 0;
+    if (p.pits) { const q = q3; if (q > 0.7) t -= (q - 0.7) * p.pits * 1.6; }
+    if (p.veins) { const w = Math.abs(Math.sin((u * 2 + v * 1.3 + n4 * 2.6) * Math.PI * 2)); t -= p.veins * Math.pow(1 - w, 22) * 0.9 + p.veins * Math.pow(1 - w, 6) * 0.12; }
+    if (p.bands) t += p.bands * 0.5 * Math.sin((u * 3 + v * 1.7 + n4 * 3.4) * Math.PI * 2);
     if (mode === 'ashlar') {
       const ch = px * 1.618, bl = px * 3.236, row = Math.floor(y / ch), off = (row % 2) * bl / 2, xx = (x + off) % S;
       joint = (y % ch < jw || xx % bl < jw) ? 1 : 0; bid = hash(row, Math.floor(xx / bl));
@@ -796,12 +864,17 @@ function makeStone(p, mode, tile, S = 1024, SY = S) {
     t *= 1 + ((p.blockVar || 0.05) * (bid - 0.5) * 2);
     if (p.grain && r() < 0.18) t += (r() - 0.55) * p.grain;
     if (joint) t *= 0.62;
-    const i = (y * S + x) * 4;
+    const i = ((y - y0) * S + x) * 4;
     im.data[i] = Math.min(255, p.base[0] * t * 255); im.data[i + 1] = Math.min(255, p.base[1] * t * 255); im.data[i + 2] = Math.min(255, p.base[2] * t * 255); im.data[i + 3] = 255;
-    const h = joint ? 40 : 150 + (n - 0.5) * 90 + (p.pits && f3(u, v) > 0.72 ? -60 : 0) - (mode === 'incertum' ? 30 * (1 - dome) : 0);
+    const h = joint ? 40 : 150 + (n - 0.5) * 90 + (p.pits && q3 > 0.72 ? -60 : 0) - (mode === 'incertum' ? 30 * (1 - dome) : 0);
     bm.data[i] = bm.data[i + 1] = bm.data[i + 2] = h; bm.data[i + 3] = 255;
-  }
-  cx.putImageData(im, 0, 0); bx.putImageData(bm, 0, 0);
+  } }
+  return { c: imd, b: bmd };
+}
+// the two canvases from the pixels, the Fibonacci spiral drawn over them, and the textures
+function stoneTex(p, mode, tile, S, SY, pix) {
+  const c = cnv(S, SY), b = cnv(S, SY), cx = c.getContext('2d'), bx = b.getContext('2d'), px = S / tile;
+  cx.putImageData(new ImageData(pix.c, S, SY), 0, 0); bx.putImageData(new ImageData(pix.b, S, SY), 0, 0);
   if (mode === 'fibo') {   // the golden spiral, a metal line set in a shallow groove: quarter arcs through the six squares
     const arcs = [[8, 8, 8, 180, 270], [8, 5, 5, 270, 360], [10, 5, 3, 0, 90], [10, 6, 2, 90, 180], [9, 6, 1, 180, 270], [9, 6, 1, 270, 360]];
     for (const [ctx, col, w] of [[cx, 'rgba(20,16,10,.55)', 0.24], [cx, p.ink || '#d2a650', 0.14], [bx, '#5a5a5a', 0.14]]) {
@@ -810,6 +883,68 @@ function makeStone(p, mode, tile, S = 1024, SY = S) {
     }
   }
   return { map: texOf(c, tile, true, tile * SY / S), bump: texOf(b, tile, false, tile * SY / S) };
+}
+const makeStone = (p, mode, tile, S = 1024, SY = S) => stoneTex(p, mode, tile, S, SY, stonePix(p, mode, tile, S, SY));
+// Texture workers (S24): the big stone maps are drawn off the main thread, split in row bands over up to four workers, and kept by key,
+// so a stone, pattern or facing that was shown once comes back at once. Without workers (or if one fails) they are drawn here as before.
+const TEXW = { pool: null, jobs: new Map(), next: 1, q: [] };   // q: jobs waiting for a free worker, so the long ones (grass) and the bands share the pool evenly
+function texPool() {
+  if (TEXW.pool !== null) return TEXW.pool;
+  TEXW.pool = [];
+  if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return TEXW.pool;
+  try {
+    const src = [rng, noise2, fbm, stonePix, drawGrass].map(f => f.toString()).join('\n') + `\nconst hash = ${hash.toString()}, PHI = ${PHI}, FIBO_SQ = ${JSON.stringify(FIBO_SQ)};\n` +
+      'onmessage = e => { const { id, a, kind } = e.data; try {\n' +
+      '  if (kind === "grass") { const b = drawGrass(new OffscreenCanvas(1024, 1024)).transferToImageBitmap(); postMessage({ id, r: b }, [b]); return; }\n' +
+      '  const r = stonePix(...a); postMessage({ id, r }, [r.c.buffer, r.b.buffer]); } catch (err) { postMessage({ id, err: String(err) }); } };';
+    const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+    const n = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - (small ? 1 : 0)));
+    for (let i = 0; i < n; i++) {
+      const w = new Worker(url);
+      w.onmessage = e => { const j = TEXW.jobs.get(e.data.id); w.job = 0; if (j) { TEXW.jobs.delete(e.data.id); e.data.err ? j.no(new Error(e.data.err)) : j.ok(e.data.r); } texPump(); };
+      w.onerror = e => {   // a worker that fails is dropped and its job is drawn here instead (the callers fall back); with none left, so is everything still waiting
+        e.preventDefault(); TEXW.pool = TEXW.pool.filter(x => x !== w);
+        const j = TEXW.jobs.get(w.job); if (j) { TEXW.jobs.delete(w.job); j.no(new Error('texture worker failed')); }
+        if (!TEXW.pool.length) while (TEXW.q.length) TEXW.q.shift().no(new Error('no texture workers')); else texPump();
+      };
+      TEXW.pool.push(w);
+    }
+  } catch (e) { TEXW.pool = []; }
+  return TEXW.pool;
+}
+function texPump() {
+  for (const w of TEXW.pool) {
+    if (!TEXW.q.length) return;
+    if (w.job) continue;
+    const j = TEXW.q.shift(); w.job = j.msg.id; TEXW.jobs.set(j.msg.id, j); w.postMessage(j.msg);
+  }
+}
+const texRun = msg => new Promise((ok, no) => { msg.id = TEXW.next++; TEXW.q.push({ msg, ok, no }); texPump(); });
+async function stonePixAsync(p, mode, tile, S, SY) {
+  const pool = texPool(); if (!pool.length) return stonePix(p, mode, tile, S, SY);
+  const k = pool.length, rows = Math.ceil(SY / k), parts = [];
+  for (let i = 0; i < k; i++) {
+    const y0 = i * rows, y1 = Math.min(SY, y0 + rows); if (y0 >= y1) break;
+    parts.push(texRun({ a: [p, mode, tile, S, SY, y0, y1] }));
+  }
+  const res = await Promise.all(parts), c = new Uint8ClampedArray(S * SY * 4), b = new Uint8ClampedArray(S * SY * 4);
+  let o = 0; for (const r of res) { c.set(r.c, o); b.set(r.b, o); o += r.c.length; }
+  return { c, b };
+}
+const TEXC = new Map(), TEXC_MAX = 10;   // key → promise of { map, bump }; the least recently used go first, never one that is on a material
+const texInUse = t => Object.values(M).some(m => m && (m.map === t || m.bumpMap === t));
+function stoneAsync(p, mode, tile, S = 1024, SY = S) {
+  const key = JSON.stringify([p, mode, tile, S, SY]);
+  let v = TEXC.get(key);
+  if (v) { TEXC.delete(key); TEXC.set(key, v); return v; }
+  v = stonePixAsync(p, mode, tile, S, SY).catch(() => stonePix(p, mode, tile, S, SY)).then(pix => stoneTex(p, mode, tile, S, SY, pix));
+  TEXC.set(key, v);
+  for (const [k, q] of TEXC) {
+    if (TEXC.size <= TEXC_MAX) break;
+    if (k === key) continue;
+    q.then(t => { if (!texInUse(t.map) && !texInUse(t.bump) && !TEXC.has(k)) { t.map.dispose(); t.bump.dispose(); } }); TEXC.delete(k);
+  }
+  return v;
 }
 // coffers for the inside of a stone dome: three stepped frames around a sunk panel
 function makeCoffer(p) {
@@ -820,10 +955,10 @@ function makeCoffer(p) {
   for (const t of [m, bb]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = ANISO; }
   return { map: m, bump: bb };
 }
-function makeGrass() {
-  const S = 1024, r = rng(77), c = cnv(S), x = c.getContext('2d'), im = x.createImageData(S, S), f = fbm(r, 3, 5), g = fbm(r, 12, 3);
-  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
-    const n = f(i / S, j / S), m = g(i / S, j / S), k = (j * S + i) * 4;
+function drawGrass(c) {   // c: a 1024 canvas, here or an OffscreenCanvas in a texture worker (S24)
+  const S = 1024, r = rng(77), x = c.getContext('2d'), im = x.createImageData(S, S), f = fbm(r, 3, 5), g = fbm(r, 12, 3), gf = f.grid(S, S), gg = g.grid(S, S);
+  for (let j = 0; j < S; j++) for (let i = 0, k0 = (gf.row(j), gg.row(j), j * S * 4); i < S; i++) {   // the noise on the pixel grid, the same values as f(i / S, j / S)
+    const n = gf(i), m = gg(i), k = k0 + i * 4;
     im.data[k] = 58 + n * 46 + m * 16; im.data[k + 1] = 86 + n * 52 + m * 12; im.data[k + 2] = 34 + n * 20; im.data[k + 3] = 255;
   }
   x.putImageData(im, 0, 0);
@@ -837,7 +972,15 @@ function makeGrass() {
     }
   }
   x.globalAlpha = 1;
-  return texOf(c, 18);
+  return c;
+}
+const makeGrass = () => texOf(drawGrass(cnv(1024)), 18);
+async function grassAsync() {
+  const pool = texPool(); if (!pool.length) return makeGrass();
+  try {
+    const bmp = await texRun({ kind: 'grass' });
+    const c = cnv(1024); c.getContext('2d').drawImage(bmp, 0, 0); bmp.close(); return texOf(c, 18);
+  } catch (e) { return makeGrass(); }
 }
 function makeMacro() {
   const S = 256, r = rng(91), c = cnv(S), x = c.getContext('2d'), im = x.createImageData(S, S), f = fbm(r, 3, 4);
@@ -1199,29 +1342,38 @@ const M = {
 };
 let METAL_VAR;
 // Stone and coursing pattern: the wall and floor textures. The metal's ink colours the spiral line in the spiral paving.
-function applyStone() {
-  const S = STONES[$('#stone').value], pat = PATTERNS[$('#pattern').value], ink = METALS[$('#metal').value].ink;
+// S24: the maps come from stoneAsync() (workers and a cache by key), so this returns a promise; a newer call wins over one still drawing.
+// The material keeps its shader when only the map changes (needsUpdate only when a map is added or taken away).
+const TEXSET = new Set();
+function swapMaps(m, t) {
+  const old = [m.map, m.bumpMap], had = !!m.map;
+  m.map = t ? t.map : null; m.bumpMap = t ? t.bump : null; if (had !== !!t) m.needsUpdate = true;
+  for (const o of old) if (o && !TEXSET.has(o) && !texInUse(o)) o.dispose();
+}
+const cacheTex = t => { TEXSET.add(t.map); TEXSET.add(t.bump); return t; };
+let STONE_GEN = 0;
+async function applyStone() {
+  const gen = ++STONE_GEN, S = STONES[$('#stone').value], pat = PATTERNS[$('#pattern').value], ink = METALS[$('#metal').value].ink;
   const wallMode = S.stone.board && pat.wall === 'ashlar' ? 'board' : pat.wall, fibo = pat.floor === 'fibo';
-  for (const [k, par, mode, tile, w, h] of [['stone', S.stone, wallMode, pat.wt[0], 1024, 1024], ['walk', { ...S.walk, ink }, pat.floor, pat.ft[0], fibo ? 1040 : 1024, fibo ? 640 : 1024]]) {
-    const t = makeStone(par, mode, tile, w, h), m = M[k];
-    if (m.map) { m.map.dispose(); m.bumpMap.dispose(); }
-    m.map = t.map; m.bumpMap = t.bump; m.roughness = S.rough; m.needsUpdate = true;
-  }
-  M.domeStone.map = M.stone.map; M.domeStone.bumpMap = M.stone.bumpMap; M.domeStone.roughness = S.rough; M.domeStone.needsUpdate = true;
-  const cf = makeCoffer(S.stone); if (M.coffer.map) { M.coffer.map.dispose(); M.coffer.bumpMap.dispose(); }
-  M.coffer.map = cf.map; M.coffer.bumpMap = cf.bump; M.coffer.roughness = Math.min(0.95, S.rough + 0.04); M.coffer.needsUpdate = true;
   $('#patNote').textContent = pat.note + (S.stone.board && pat.wall === 'ashlar' ? ' Concrete keeps its board-formed walls.' : '');
+  const jobs = [['stone', S.stone, wallMode, pat.wt[0], 1024, 1024], ['walk', fibo ? { ...S.walk, ink } : S.walk, pat.floor, pat.ft[0], fibo ? 1040 : 1024, fibo ? 640 : 1024]];
+  const ts = await Promise.all(jobs.map(([, par, mode, tile, w, h]) => stoneAsync(par, mode, tile, w, h).then(cacheTex)));
+  if (gen !== STONE_GEN) return;
+  jobs.forEach(([k], i) => { swapMaps(M[k], ts[i]); M[k].roughness = S.rough; });
+  swapMaps(M.domeStone, ts[0]); M.domeStone.roughness = S.rough;
+  const cf = makeCoffer(S.stone), oc = [M.coffer.map, M.coffer.bumpMap];
+  M.coffer.map = cf.map; M.coffer.bumpMap = cf.bump; M.coffer.roughness = Math.min(0.95, S.rough + 0.04); if (!oc[0]) M.coffer.needsUpdate = true; oc.forEach(t => t && t.dispose());
   renderer.shadowMap.needsUpdate = true; invalidate();
 }
 function applyMetal() {
   const P = METALS[$('#metal').value];
   for (const k of ['metal', 'accent', 'screen', 'chime']) {
     const src = k === 'screen' || k === 'chime' ? P.metal : P[k], m = M[k];
-    m.color.set(src.color); m.metalness = src.metalness; m.roughness = src.roughness; m.map = METAL_VAR; m.roughnessMap = METAL_VAR; m.needsUpdate = true;
+    const first = !m.map; m.color.set(src.color); m.metalness = src.metalness; m.roughness = src.roughness; m.map = METAL_VAR; m.roughnessMap = METAL_VAR; if (first) m.needsUpdate = true;   // S24: the shader stays when only the colour changes
   }
   renderer.shadowMap.needsUpdate = true; invalidate();
 }
-const applyMaterials = () => { applyStone(); applyMetal(); };
+const applyMaterials = () => { applyMetal(); return applyStone(); };
 
 // ---------- wind ----------
 // Banners and chimes bend in the vertex shader, driven by one shared set of uniforms; the kinetic sculpture turns in windTick().
@@ -1696,7 +1848,7 @@ function buildCenter(grp0, d) {
     annFull(S, 2.9, 3.55, 0, 360, y0, y0 + PHI, { ends: false }); annFull(S, 2.8, 3.7, 0, 360, y0 + PHI, y0 + PHI + 0.22, { ends: false, bottom: true });
     const wd = new THREE.Mesh(new THREE.CircleGeometry(2.9, 64).rotateX(-Math.PI / 2), M.water); wd.position.y = y0 + 1.25; grp.add(wd);
     cyl(S, 0.42, 0.7, 3.6, y0); const bowl = new THREE.Mesh(new THREE.LatheGeometry([new V2(0.3, 0), new V2(0.9, 0.18), new V2(1.25, 0.5), new V2(1.3, 0.56)], 48), M.accent); bowl.position.y = y0 + 3.6; bowl.castShadow = true; grp.add(bowl);
-    const n = 900, pos = new Float32Array(n * 3), vel = new Float32Array(n * 3), r = rng(4), wl = y0 + 1.25, g = 14;
+    const n = Math.round(900 * GFX.part), pos = new Float32Array(n * 3), vel = new Float32Array(n * 3), r = rng(4), wl = y0 + 1.25, g = 14;
     const spawn = i => { const j = i * 3; if (i % 6 === 0) { const a = (i / 6 % 8) * Math.PI / 4; pos[j] = 2.85 * Math.cos(a); pos[j + 1] = y0 + PHI + 0.25; pos[j + 2] = 2.85 * Math.sin(a); vel[j] = -Math.cos(a) * (1.25 + r() * 0.2); vel[j + 1] = 4.2 + r() * 0.5; vel[j + 2] = -Math.sin(a) * (1.25 + r() * 0.2); } else { const a = r() * Math.PI * 2, s = 0.9 + r() * 0.5; pos[j] = 0; pos[j + 1] = y0 + 4.3; pos[j + 2] = 0; vel[j] = Math.cos(a) * s; vel[j + 1] = 9.5 + r() * 1.6; vel[j + 2] = Math.sin(a) * s; } };
     const step = (i, dt) => { const j = i * 3; vel[j + 1] -= g * dt; pos[j] += vel[j] * dt; pos[j + 1] += vel[j + 1] * dt; pos[j + 2] += vel[j + 2] * dt; if (pos[j + 1] < wl || (vel[j + 1] < 0 && Math.hypot(pos[j], pos[j + 2]) < 1.3 && pos[j + 1] < y0 + 4.2)) spawn(i); };
     for (let i = 0; i < n; i++) { spawn(i); const t = r() * 1.8; for (let s = 0; s < t / 0.05; s++) step(i, 0.05); }
@@ -1893,7 +2045,7 @@ function waterSpouts(grp) {
     spots.push([xf + dir * 0.4, y - 0.06, z, dir]);   // 0.4 out: over the wall-foot slot drain
   }
   addMesh(grp, A, M.accent);
-  const per = 40, N = spots.length * per, pos = new Float32Array(N * 3), ph = new Float32Array(N), jz = new Float32Array(N), r = rng(12);
+  const per = Math.round(40 * GFX.part), N = spots.length * per, pos = new Float32Array(N * 3), ph = new Float32Array(N), jz = new Float32Array(N), r = rng(12);
   for (let i = 0; i < N; i++) { ph[i] = r(); jz[i] = (r() - 0.5) * 0.07; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const upd = t => { spots.forEach(([x, y, z, dir], s) => { const tf = Math.sqrt(2 * (y - WY - 0.04) / 32.2); for (let k = 0; k < per; k++) { const i = s * per + k, tau = ((t * 1.7 + ph[i]) % 1) * tf; pos[i * 3] = x + dir * 0.12 * tau / tf; pos[i * 3 + 1] = y - 16.1 * tau * tau; pos[i * 3 + 2] = z + jz[i]; } }); g.attributes.position.needsUpdate = true; };
@@ -1912,7 +2064,7 @@ function waterCascade(grp) {
   addMesh(grp, Sc, M.accent);
   if (!F.length) return;
   const sheet = new THREE.Mesh(mergeGeometries(F, false), M.fall); sheet.renderOrder = 3; sheet.userData.noAO = true; F.forEach(g => g.dispose()); grp.add(sheet);
-  const per = 14, N = spots.length * per, pos = new Float32Array(N * 3), ph = new Float32Array(N), lat = new Float32Array(N), r = rng(19);
+  const per = Math.max(2, Math.round(14 * GFX.part)), N = spots.length * per, pos = new Float32Array(N * 3), ph = new Float32Array(N), lat = new Float32Array(N), r = rng(19);
   for (let i = 0; i < N; i++) { ph[i] = r(); lat[i] = (r() - 0.5) * PHI; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const upd = t => { spots.forEach(([c, s], q) => { for (let k = 0; k < per; k++) { const i = q * per + k, u = (t * 1.3 + ph[i]) % 1, rr = rs + 0.15 + 0.5 * u; pos[i * 3] = rr * c - s * lat[i]; pos[i * 3 + 1] = WY + 0.05 + 4.4 * u * (1 - u); pos[i * 3 + 2] = rr * s + c * lat[i]; } }); g.attributes.position.needsUpdate = true; };
@@ -1960,7 +2112,7 @@ function updateRainHud(d, dome) {
 function buildRain(d, dome) {
   dropGroup(REF.rain); dropAnims('rain');
   const g = new THREE.Group(); monument.add(g); REF.rain = g; updateRainHud(d, dome);
-  const rate = +$('#rainRate').value, mult = RAIN_MULT[rate] || 1, r = rng(5), top = Math.max(dome ? dome.apex : 0, WY + Math.max(...H)) + 12;
+  const rate = +$('#rainRate').value, mult = (RAIN_MULT[rate] || 1) * GFX.part, r = rng(5), top = Math.max(dome ? dome.apex : 0, WY + Math.max(...H)) + 12;
   const wallTop = rad => { for (let k = 0; k < 4; k++) if (rad >= RI[k] && rad <= RO[k]) return WY + H[k]; return rad > R0 + 1 ? 0.14 : WY; };
   const floorAt = rad => dome && rad < dome.a ? (dome.grand && rad < dome.ro ? WY : dome.hAt(rad)) : wallTop(rad);
   const Dr = [], spawn = (n, r0, r1, ceil, flat) => { for (let i = 0; i < n; i++) { const rad = Math.sqrt(r0 * r0 + (r1 * r1 - r0 * r0) * r()), a = r() * 6.2832; Dr.push([rad * Math.cos(a), rad * Math.sin(a), flat === undefined ? floorAt(rad) : flat, ceil, 28 + r() * 12]); } };
@@ -2220,6 +2372,18 @@ function buildFloorLights(grp, rings, bearK) {
   const pm = new THREE.Mesh(mergeGeometries(pools), M.pool), wm = new THREE.Mesh(mergeGeometries(washes), M.wash);
   pm.renderOrder = wm.renderOrder = 4; pm.userData.noAO = wm.userData.noAO = true; grp.add(pm, wm);
 }
+const plantOn = () => ({ ivy: $('#tIvy').checked, vines: $('#tVines').checked, shrub: $('#infill').value === 'shrub', planters: $('#tPlanters').checked });
+const plantKit = () => ({ plane: new THREE.PlaneGeometry(1, 1), ball: new THREE.IcosahedronGeometry(1, 1), stem: new THREE.CylinderGeometry(1, 1, 1, 5, 1, true) });
+function plantsMissing() { const po = plantOn(), have = REF.plantOn; return !!have && Object.keys(po).some(k => po[k] && !have[k]); }
+function buildPlants() {   // a planting part turned on after the design was built: build just that part into its group now
+  const po = plantOn(), have = REF.plantOn, R = REF, rings = R.rings2, bearK = R.bearK, S = R.seasonal, add = k => po[k] && !have[k];
+  const gm = add('vines') || add('shrub') || add('planters') ? plantKit() : null;
+  if (add('ivy')) buildIvy(R.ivy, rings, bearK);
+  if (add('vines')) R.nVines = buildVines(R.vines, S, rings, gm);
+  if (add('shrub')) { const sh = buildShrubs(R.shrubs, S, rings, bearK, gm); R.shrubRings = sh.rings; R.shrubSpokes = sh.spokes; }
+  if (add('planters')) { const pn = buildPlanters(R.planterGrp, S, rings, bearK, gm); R.planters = pn.list; R.nPlanters = pn.n; }
+  R.plantOn = { ivy: have.ivy || po.ivy, vines: have.vines || po.vines, shrub: have.shrub || po.shrub, planters: have.planters || po.planters };
+}
 function buildMonument() {
   const d = D();
   if (monument) { world.remove(monument); disposeTree(monument); }
@@ -2234,11 +2398,12 @@ function buildMonument() {
     addMesh(st, Gs, M.stone); addMesh(hd, Gh, M.hedge); addMesh(co, Gc, M.stone); monument.add(st, hd, co); ringsRef.push({ stone: st, hedge: hd, colo: co, bears: k === bearK });
   }
   const Gs = [], Gh = [], Gc = [], radS = new THREE.Group(), radH = new THREE.Group(), radC = new THREE.Group(); spokeWalls(Gs, Gh); spokeColonnade(Gc); addMesh(radS, Gs, M.stone); addMesh(radH, Gh, M.hedge); addMesh(radC, Gc, M.stone); monument.add(radS, radH, radC);
-  const ivy = new THREE.Group(); monument.add(ivy); buildIvy(ivy, rings, bearK);
-  const S = [], gm = { plane: new THREE.PlaneGeometry(1, 1), ball: new THREE.IcosahedronGeometry(1, 1), stem: new THREE.CylinderGeometry(1, 1, 1, 5, 1, true) };
-  const vines = new THREE.Group(); monument.add(vines); const nVines = buildVines(vines, S, rings, gm);
-  const shrubs = new THREE.Group(); monument.add(shrubs); const sh = buildShrubs(shrubs, S, rings, bearK, gm);
-  const planters = new THREE.Group(); monument.add(planters); const pn = buildPlanters(planters, S, rings, bearK, gm);
+  // S24: only the planting that shows is built (it was a quarter of every rebuild); setInfill() builds a part the first time it turns on
+  const po = plantOn(), S = [], gm = po.vines || po.shrub || po.planters ? plantKit() : null;
+  const ivy = new THREE.Group(); monument.add(ivy); if (po.ivy) buildIvy(ivy, rings, bearK);
+  const vines = new THREE.Group(); monument.add(vines); const nVines = po.vines ? buildVines(vines, S, rings, gm) : 0;
+  const shrubs = new THREE.Group(); monument.add(shrubs); const sh = po.shrub ? buildShrubs(shrubs, S, rings, bearK, gm) : { rings: [], spokes: new THREE.Group() };
+  const planters = new THREE.Group(); monument.add(planters); const pn = po.planters ? buildPlanters(planters, S, rings, bearK, gm) : { list: [], n: 0 };
   const plaque = new THREE.Group(); monument.add(plaque); buildPlaque(plaque);
   const banners = new THREE.Group(); monument.add(banners); const nBanners = buildBanners(banners, rings[0]);
   const chimes = new THREE.Group(); monument.add(chimes); const nChimes = buildChimes(chimes, rings, $('#tGlobes').checked ? 0.3 + PHI + 0.2 : 0);
@@ -2254,7 +2419,7 @@ function buildMonument() {
   const ups = [], G = [];
   for (let i = 0; i < 8; i++) { const a = 22.5 + i * 45; if (a > 240 && a < 300) continue; const r = CIRC[2] - Math.min(3.4, P * 0.34), x = r * Math.cos(a * DEG), z = -r * Math.sin(a * DEG); boxW(G, x - 0.6, x + 0.6, WY - 0.01, WY + 0.05, z - 0.6, z + 0.6); const s = new THREE.SpotLight('#ffd7a1', 0, 90, 0.5, 0.7, 1.3); s.position.set(x, WY + 0.3, z); s.target.position.set(x * 0.45, WY + Math.max(...H) + 3, z * 0.45); s.visible = false; monument.add(s, s.target); ups.push(s); }
   addMesh(monument, G, M.glass, false);
-  REF = { plasma: pl, plaque, banners: nBanners ? banners : null, chimes: nChimes ? chimes : null, nBanners, nChimes, rotors: cp.rotors, vane: cp.vane, rings: ringsRef, radS, radH, radC, ivy, vines, nVines, shrubRings: sh.rings, shrubSpokes: sh.spokes, planters: pn.list, nPlanters: pn.n, seasonal: S, floorL, screen, solid, roof, center, niches, nNiches: nc, torches, drains, torchLights: tl, centerLight: cp.light, ups, dome, top: cp.top, rings2: rings };
+  REF = { plasma: pl, plaque, banners: nBanners ? banners : null, chimes: nChimes ? chimes : null, nBanners, nChimes, rotors: cp.rotors, vane: cp.vane, rings: ringsRef, radS, radH, radC, ivy, vines, nVines, shrubRings: sh.rings, shrubSpokes: sh.spokes, planters: pn.list, nPlanters: pn.n, seasonal: S, floorL, screen, solid, roof, center, niches, nNiches: nc, torches, drains, torchLights: tl, centerLight: cp.light, ups, dome, top: cp.top, rings2: rings, bearK, plantOn: po, shrubs, planterGrp: planters };
   buildWater(); if (rainOn) buildRain(d, dome);
   buildLabels(d, dome, cp);
   setSeasonal(); setInfill(); updateSpecs(d, dome); drawPlan(d, dome);
@@ -2406,7 +2571,7 @@ function setupSky() {
   const eg = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#8b8a74' })); eg.position.y = -2; envScene.add(eg);
   for (const s of [sky, envSky]) { const u = s.material.uniforms; u.turbidity.value = 4.5; u.rayleigh.value = 1.4; u.mieCoefficient.value = 0.004; u.mieDirectionalG.value = 0.82; }
   sunLight = new THREE.DirectionalLight('#fff4e5', 3);
-  sunLight.castShadow = true; const S = small ? 2048 : 4096; sunLight.shadow.mapSize.set(S, S);
+  sunLight.castShadow = true; const S = Math.min(GFX.shadow, renderer.capabilities.maxTextureSize); sunLight.shadow.mapSize.set(S, S);
   const sc = sunLight.shadow.camera; sc.left = -125; sc.right = 125; sc.top = 125; sc.bottom = -125; sc.near = 20; sc.far = 1400;
   sunLight.shadow.bias = -0.0002; sunLight.shadow.normalBias = 0.06; scene.add(sunLight, sunLight.target);
   hemi = new THREE.HemisphereLight('#c9d8ec', '#5d6040', 0.2); scene.add(hemi);
@@ -2451,11 +2616,10 @@ function refreshEnv() {
   if (envRT) envRT.dispose();
   envRT = pmrem.fromScene(envScene, 0, 1, 2000); scene.environment = envRT.texture; envDirty = false; lastEnv = performance.now();
   for (const m of [M.metal, M.accent, M.screen, M.water, M.rill, M.domeGlass, M.copper]) { const first = !m.envMap; m.envMap = envRT.texture; m.envMapIntensity = metalEnv; if (first) m.needsUpdate = true; }
-  renderer.shadowMap.needsUpdate = true;
 }
 
 // ---------- post-processing ----------
-const rt = new THREE.WebGLRenderTarget(innerWidth * DPR, innerHeight * DPR, { type: THREE.HalfFloatType, samples: 4 });
+const rt = new THREE.WebGLRenderTarget(innerWidth * DPR, innerHeight * DPR, { type: THREE.HalfFloatType, samples: GFX.samples });
 const composer = new EffectComposer(renderer, rt);
 composer.setPixelRatio(DPR); composer.setSize(innerWidth, innerHeight);
 composer.addPass(new RenderPass(scene, camera));
@@ -2718,8 +2882,8 @@ function syncRoofOptions() {
 function setInlay() {
   if ($('#inlay').value === 'image' && !IMG) $('#inlay').value = 'sun34';
   const mode = $('#inlay').value, inl = makeInlay(mode, METALS[$('#metal').value].ink);
-  if (M.inlay.map) { M.inlay.map.dispose(); M.inlay.metalnessMap.dispose(); }
-  M.inlay.map = inl.map; M.inlay.metalnessMap = inl.metal; if (mode === 'image') { unmirror(inl.map); unmirror(inl.metal); } M.inlay.metalness = 1; M.inlay.roughness = mode === 'image' ? 0.55 : 0.22; M.inlay.needsUpdate = true; syncImgUi(); setArt();
+  const first = !M.inlay.map; if (M.inlay.map) { M.inlay.map.dispose(); M.inlay.metalnessMap.dispose(); }
+  M.inlay.map = inl.map; M.inlay.metalnessMap = inl.metal; if (mode === 'image') { unmirror(inl.map); unmirror(inl.metal); } M.inlay.metalness = 1; M.inlay.roughness = mode === 'image' ? 0.55 : 0.22; if (first) M.inlay.needsUpdate = true; syncImgUi(); setArt();
 }
 // the plaque and the banners take the metal's ink, the picture and the inscription
 // the Mirror setting flips the whole world, which would print text and pictures backwards: turn them back
@@ -2771,6 +2935,7 @@ function storeImage() { try { if (IMG_SRC) localStorage.setItem(IMGKEY, IMG_SRC.
 function setInfill() {
   const v = $('#infill').value, hedge = v === 'hedge', shrub = v === 'shrub', low = hedge || shrub;
   if (!REF.rings) return;
+  if (plantsMissing()) { buildPlants(); setSeasonal(); }
   const colo = v === 'colonnade';
   REF.rings.forEach((r, k) => { r.stone.visible = (!low && !colo) || r.bears; r.hedge.visible = hedge && !r.bears; r.colo.visible = colo && !r.bears; if (REF.shrubRings[k]) REF.shrubRings[k].visible = shrub; });
   REF.radS.visible = !low && !colo; REF.niches.visible = !low && !colo; REF.radH.visible = hedge; REF.radC.visible = colo; REF.shrubSpokes.visible = shrub; REF.screen.visible = v === 'screen'; REF.solid.visible = v === 'solid';
@@ -2871,7 +3036,7 @@ function applyConfig(c) {
   if (c.dia !== undefined) $('#dia').value = c.dia;
   if (c.ratio !== undefined) $('#ratio').value = c.ratio;
   setLayout(+$('#dia').value, +$('#ratio').value); layoutRoute(); buildBase(); buildPeople();
-  syncRoofOptions(); const noImg = $('#inlay').value === 'image' && !IMG; setInlay(); applyMaterials();
+  syncRoofOptions(); const noImg = $('#inlay').value === 'image' && !IMG; setInlay(); MATS = applyMaterials();
   buildMonument(); setBearing(); updateSun();
   if (walk) stopWalk(); else goView(current);
   save();
@@ -2925,7 +3090,7 @@ function initPresets() {
     const v = e.target.value; if (!v) { syncPreset(); return; }
     const p = v.startsWith('n:') ? PRESETS[v.slice(2)] : myPresets().find(m => 'u:' + m.name === v);
     if (!p) { syncPreset(); return; }
-    const extra = applyConfig(p.cfg); toast((p.label || p.name) + ' applied.' + extra);
+    busy(async () => { if (figureIn(p.cfg.centerPiece ?? $('#centerPiece').value, p.cfg.niche ?? $('#niche').value)) await ensureStatues(); const extra = applyConfig(p.cfg); await MATS; toast((p.label || p.name) + ' applied.' + extra); });
   });
   const savePreset = () => {
     const name = $('#presetName').value.replace(/\s+/g, ' ').trim().slice(0, 40);
@@ -2960,41 +3125,102 @@ function initPresets() {
     let raw; try { raw = JSON.parse(t); } catch (e) { toast('That is not valid JSON.'); return; }
     const { cfg, ignored, other } = cleanConfig(raw);
     if (!cfg) { toast(other ? 'That design is from “' + other + '”, not this site.' : 'No design settings found in that JSON.'); return; }
-    const extra = applyConfig(cfg); showBox(false);
-    toast('Design applied.' + (ignored.length ? ' Left out: ' + ignored.join(', ') + '.' : '') + extra);
+    busy(async () => {
+      if (figureIn(cfg.centerPiece ?? $('#centerPiece').value, cfg.niche ?? $('#niche').value)) await ensureStatues();
+      const extra = applyConfig(cfg); showBox(false); await MATS;
+      toast('Design applied.' + (ignored.length ? ' Left out: ' + ignored.join(', ') + '.' : '') + extra);
+    });
   });
   $('#pngBtn').addEventListener('click', exportPNG);
+}
+// ---------- speed (S24; the square's S25, same names) ----------
+// busy(fn): show the Building… chip, let the click and the chip paint, then run fn (which may wait on the texture workers or the statues).
+// The chip fades in only after 0.12 s, so quick changes don't flash it. __lab.busy() resolves when every queued change is done.
+let BUSY = Promise.resolve(), busyN = 0, MATS = Promise.resolve();
+const painted = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+function busy(fn) {
+  busyN++; $('#busy').hidden = false;
+  const run = BUSY.then(painted).then(fn).catch(e => console.error(e)).finally(() => { if (--busyN === 0) $('#busy').hidden = true; });
+  BUSY = run; return run;
+}
+// The three figure files load at start only when the design shows one; otherwise after the first frame, when the browser is idle.
+let STATP = null;
+const ensureStatues = () => STATP || (STATP = loadStatues());
+const figureIn = (center, niche) => FIGURES.includes(center) || niche === 'cycle' || FIGURES.includes(niche);
+const needStatues = () => figureIn($('#centerPiece').value, $('#niche').value);
+const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 1200));
+// Timings for the S24 table: the last run of each heavy step, in ms (__lab.perf).
+const PERF = {};
+const timed = (k, f) => function (...a) { const t = performance.now(), r = f.apply(this, a); const end = () => { PERF[k] = Math.round(performance.now() - t); }; r && r.then ? r.then(end) : end(); return r; };
+// Shader warm-up: one hidden copy of every material, plain and instanced, compiled with the scene's lights once the first frame is up,
+// so the first change of a select doesn't stall on a shader.
+async function warmShaders() {
+  if (!renderer.compileAsync) return;
+  const w = new THREE.Scene(), g = new THREE.BoxGeometry(0.01, 0.01, 0.01);
+  for (const m of Object.values(M)) {
+    if (!m || !m.isMaterial) continue;
+    if (m.isPointsMaterial) { w.add(new THREE.Points(g, m)); continue; }
+    if (m.isLineBasicMaterial) { w.add(new THREE.LineSegments(g, m)); continue; }
+    const a = new THREE.Mesh(g, m), b = new THREE.InstancedMesh(g, m, 1); a.receiveShadow = b.receiveShadow = true; a.castShadow = b.castShadow = true; w.add(a, b);
+  }
+  try { await renderer.compileAsync(w, camera, scene); } catch (e) {}
+  g.dispose();
+}
+// Graphics (S24, Show): pixel ratio, shadow map and filter, MSAA, soft shadows and the particle counts
+function setGfx(k, first) {
+  if (!GFX_LEVELS[k]) k = 'balanced';
+  const part0 = GFX.part;
+  GFX_KEY = k; GFX = GFX_LEVELS[k]; $('#gfx').value = k; try { localStorage.setItem('phiCircle2.gfx', k); } catch (e) {}
+  const ao = $('#tAO'); ao.disabled = GFX.ao === 'off'; if (GFX.ao === 'off') ao.checked = false; else if (GFX.ao === 'on' && !first) ao.checked = true;
+  gtao.enabled = ao.checked;
+  if (first) return;
+  DPR = Math.min(devicePixelRatio || 1, GFX.dpr); renderer.setPixelRatio(DPR); composer.setPixelRatio(DPR);
+  for (const t of [composer.renderTarget1, composer.renderTarget2]) { t.samples = GFX.samples; t.dispose(); }
+  composer.setSize(innerWidth, innerHeight);
+  const S = Math.min(GFX.shadow, renderer.capabilities.maxTextureSize), sh = sunLight.shadow;
+  if (sh.mapSize.x !== S) { sh.mapSize.set(S, S); if (sh.map) { sh.map.dispose(); sh.map = null; } }
+  const type = GFX.soft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+  if (renderer.shadowMap.type !== type) { renderer.shadowMap.type = type; scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); }
+  if (GFX.part !== part0) buildMonument();   // the spray, spouts and rain counts are built in
+  renderer.shadowMap.needsUpdate = true; invalidate(); save();
 }
 function bindUI() {
   document.querySelectorAll('#views button').forEach(b => b.addEventListener('click', () => goView(b.dataset.v)));
   $('#time').addEventListener('input', () => { updateSun(); save(); });
   $('#season').addEventListener('change', () => { updateSun(); setSeasonal(); updateSpecs(D(), REF.dome); save(); });
   $('#lat').addEventListener('change', () => { updateSun(); save(); });
-  $('#stone').addEventListener('change', () => { applyStone(); save(); });
-  $('#pattern').addEventListener('change', () => { applyStone(); updateSpecs(D(), REF.dome); save(); });
-  $('#metal').addEventListener('change', () => { applyMetal(); if ($('#pattern').value === 'spiral') applyStone(); setInlay(); save(); });
+  $('#stone').addEventListener('change', () => busy(async () => { await applyStone(); save(); }));
+  $('#pattern').addEventListener('change', () => busy(async () => { await applyStone(); updateSpecs(D(), REF.dome); save(); }));
+  $('#metal').addEventListener('change', () => busy(async () => { applyMetal(); setInlay(); save(); if ($('#pattern').value === 'spiral') await applyStone(); }));
+  $('#gfx').addEventListener('change', e => busy(() => setGfx(e.target.value)));
   $('#imgBtn').addEventListener('click', () => $('#imgFile').click());
   $('#imgFile').addEventListener('change', e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     readImageFile(f).then(c => {
-      setImage(c); const kept = storeImage(); $('#inlay').value = 'image'; setInlay(); rebuild();
+      setImage(c); const kept = storeImage(); $('#inlay').value = 'image'; setInlay(); busy(rebuild);
       toast(kept ? 'Image set. It stays in this browser.' : 'Image set for this visit. This browser would not keep it.');
     }, err => toast(err.message));
   });
-  $('#imgClear').addEventListener('click', () => { setImage(null); storeImage(); if ($('#inlay').value === 'image') $('#inlay').value = 'sun34'; setInlay(); rebuild(); toast('Image removed.'); });
+  $('#imgClear').addEventListener('click', () => { setImage(null); storeImage(); if ($('#inlay').value === 'image') $('#inlay').value = 'sun34'; setInlay(); busy(rebuild); toast('Image removed.'); });
   $('#infill').addEventListener('change', () => { setInfill(); save(); });
   const rebuild = () => { syncRoofOptions(); buildMonument(); markView(current); updateSun(); save(); };
-  for (const id of ['roof', 'finish', 'centerPiece', 'niche', 'tOculus']) $('#' + id).addEventListener('change', rebuild);
-  $('#profile').addEventListener('change', e => { if (e.target.value !== 'custom') H = PROFILES[e.target.value].slice(); rebuild(); });
-  for (let k = 0; k < 4; k++) $('#h' + k).addEventListener('input', e => { H[k] = FIBH[+e.target.value]; rebuild(); });
+  for (const id of ['roof', 'finish', 'centerPiece', 'niche', 'tOculus']) $('#' + id).addEventListener('change', () => busy(async () => { if (needStatues()) await ensureStatues(); rebuild(); }));
+  $('#profile').addEventListener('change', e => busy(() => { if (e.target.value !== 'custom') H = PROFILES[e.target.value].slice(); rebuild(); }));
+  // the ring sliders preview their height while dragged and build on release (S24)
+  for (let k = 0; k < 4; k++) {
+    $('#h' + k).addEventListener('input', e => { $('#h' + k + 'v').textContent = ftr(FIBH[+e.target.value]); });
+    $('#h' + k).addEventListener('change', e => busy(() => { H[k] = FIBH[+e.target.value]; rebuild(); }));
+  }
   let relayT = 0;
-  const relayout = () => { cancelAnimationFrame(relayT); relayT = requestAnimationFrame(() => {
+  const relayout = () => { cancelAnimationFrame(relayT); relayT = requestAnimationFrame(() => busy(() => {
     setLayout(+$('#dia').value, +$('#ratio').value); layoutRoute(); buildBase(); buildPeople(); rebuild();
-    if (walk) stopWalk(); else goView(current); }); };
-  $('#ratio').addEventListener('input', relayout);
+    if (walk) stopWalk(); else goView(current); })); };
+  // Wall : path previews its ratio while dragged and builds on release (S24)
+  $('#ratio').addEventListener('input', () => { const k = RATIOS[+$('#ratio').value]; $('#ratioV').textContent = '1 : ' + (Number.isInteger(k[0]) ? k[0] : k[0].toFixed(2)) + (k[1] ? ' · ' + k[1] : ''); });
+  $('#ratio').addEventListener('change', relayout);
   $('#dia').addEventListener('input', () => { $('#diaV').textContent = $('#dia').value + '′'; });
   $('#dia').addEventListener('change', relayout);
-  $('#inlay').addEventListener('change', () => { setInlay(); rebuild(); });
+  $('#inlay').addEventListener('change', () => busy(() => { setInlay(); rebuild(); }));
   $('#tIvy').addEventListener('change', () => { setInfill(); save(); });
   for (const id of ['tVines', 'tPlanters']) $('#' + id).addEventListener('change', () => { setInfill(); updateSpecs(D(), REF.dome); save(); });
   $('#tFloor').addEventListener('change', e => { REF.floorL.visible = e.target.checked; invalidate(); save(); });
@@ -3003,7 +3229,7 @@ function bindUI() {
   for (const id of ['flameColor', 'tSeq']) $('#' + id).addEventListener('change', () => { updateSun(); updateSpecs(D(), REF.dome); save(); });
   $('#glow').addEventListener('input', () => { updateSun(); save(); });
   for (const id of ['windDir', 'windStr']) $('#' + id).addEventListener('change', () => { setWind(); updateSpecs(D(), REF.dome); save(); });
-  for (const id of ['tGlobes', 'arcColor']) $('#' + id).addEventListener('change', rebuild);
+  for (const id of ['tGlobes', 'arcColor']) $('#' + id).addEventListener('change', () => busy(rebuild));
   $('#arcRate').addEventListener('change', () => { invalidate(); updateSpecs(D(), REF.dome); save(); });
   for (const id of ['tPlaque', 'tBannerImg']) $('#' + id).addEventListener('change', () => { setArt(); setInfill(); updateSpecs(D(), REF.dome); save(); });
   $('#plaqueText').addEventListener('input', () => { setArt(); save(); });
@@ -3081,12 +3307,22 @@ function loop() {
 }
 
 // ---------- boot ----------
+// S24: the loader follows the real stages (modules, textures, monument, scene, stone maps, shaders, first frame) and STAGES keeps their times (ms) for __lab.stages.
+// The big stone maps are drawn in the texture workers while the monument is built here; the statues load only if the design shows one.
+const STAGES = []; let stageT = 0;
+const stage = (name, pct, msg) => { const t = performance.now(); STAGES.push([name, Math.round(t - stageT)]); stageT = t; if (pct !== undefined) setLoad(pct, msg); };
+buildMonument = timed('buildMonument', buildMonument); applyStone = timed('applyStone', applyStone); applyMetal = timed('applyMetal', applyMetal);
+rebuildTorches = timed('rebuildTorches', rebuildTorches); setInfill = timed('setInfill', setInfill); syncForm = timed('syncForm', syncForm); setLayout = timed('setLayout', setLayout); applyConfig = timed('applyConfig', applyConfig);
 async function boot() {
+  stage('modules', 15, 'Quarrying travertine in golden courses…');
   if (!renderer.getContext()) throw new Error('WebGL unavailable');
-  setLoad(10, 'Quarrying travertine in golden courses…'); await frame();
-  METAL_VAR = makeMetal();
-  M.plaza.map = makeStone({ base: [.74, .72, .68], vary: .06, grain: .35, blockVar: .07, seed: 61 }, 'bond', 16).map;
-  M.grass = new THREE.MeshStandardMaterial({ map: makeGrass(), roughness: 0.96, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
+  // the grass and the stone maps start first (the grass is the longest job), so the workers draw them while this thread builds everything else
+  const grass = grassAsync();
+  METAL_VAR = makeMetal(); restore(); setGfx(GFX_KEY, true);
+  const plaza = stoneAsync({ base: [.74, .72, .68], vary: .06, grain: .35, blockVar: .07, seed: 61 }, 'bond', 16).then(t => { M.plaza.map = t.map; M.plaza.needsUpdate = true; });
+  const mats = applyMaterials();
+  await frame();
+  M.grass = new THREE.MeshStandardMaterial({ map: null, roughness: 0.96, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
   const macro = makeMacro();
   M.grass.onBeforeCompile = sh => {
     sh.uniforms.macroMap = { value: macro };
@@ -3096,25 +3332,32 @@ async function boot() {
   M.screen.alphaMap = makeLattice(); M.drain.map = makeGrate(); M.copper.map = makeCoil(); M.flowDot.map = makeGlow('rgba(56,189,248,1)'); M.rill.bumpMap = makeRipple(); M.fall.alphaMap = makeStreak();
   M.ivy.map = makeIvyLeaf(); M.flower.map = makeFlower(); M.pool.map = makeGlow('rgba(255,200,140,.55)'); M.wash.map = makeWash();
   setImage(await loadStoredImage());
-  await loadStatues();
-  restore(); setLayout(+$('#dia').value, +$('#ratio').value); layoutRoute(); syncRoofOptions(); setInlay();
-  applyMaterials();
-  setLoad(35, 'Turning the arcades…'); await frame();
-  setupSky(); buildBase(); buildSite(); buildMonument();
-  setLoad(60, 'Planting the plaza…'); await frame();
+  setLayout(+$('#dia').value, +$('#ratio').value); layoutRoute(); syncRoofOptions(); setInlay();
+  const figs = needStatues();
+  stage('textures', 35, 'Turning the arcades…'); await frame();
+  setupSky(); buildBase(); buildSite();
+  if (figs) { setLoad(40, 'Casting the statues…'); await ensureStatues(); stage('statues'); }
+  buildMonument();
+  stage('monument', 60, 'Planting the plaza…'); await frame();
   buildTrees(); buildPeople();
-  setLoad(85, 'Lighting the sky…'); await frame();
   bindUI(); initPresets(); initSections(); setMirror(); world.rotation.y = Math.PI - (+$('#bearing').value) * DEG; world.updateMatrixWorld(); drawPlan(D(), REF.dome);
   peopleGroup.visible = $('#tPeople').checked; plazaTrees.visible = $('#tTrees').checked; gtao.enabled = $('#tAO').checked;
   if (innerWidth < 1100) setSheet(false); else sheetOffset();
   offCur = offTarget; applyOffset(); camera.updateProjectionMatrix();
-  window.__lab = { setRain, buildWater, get rainOn() { return rainOn; }, M, makeInlay, renderer, scene, camera, controls, goView, sunLight, REF: () => REF, walkCurves, get ROUTE() { return ROUTE; }, get INSIDE() { return INSIDE; }, get RO() { return RO; }, get RI() { return RI; }, get RC() { return RC; }, get CIRC() { return CIRC; }, get Q() { return Q; }, get H() { return H; }, domeFit };
+  window.__lab = { setRain, buildWater, get rainOn() { return rainOn; }, M, makeInlay, renderer, scene, camera, controls, goView, sunLight, REF: () => REF, walkCurves, get ROUTE() { return ROUTE; }, get INSIDE() { return INSIDE; }, get RO() { return RO; }, get RI() { return RI; }, get RC() { return RC; }, get CIRC() { return CIRC; }, get Q() { return Q; }, get H() { return H; }, domeFit, perf: PERF, stages: STAGES, busy: () => BUSY, statues: () => STATP, getConfig, applyConfig, presetCfg: k => ({ ...PRESETS[k].cfg }) };
+  stage('scene', 75, 'Setting the stone…');
+  await Promise.all([mats, plaza, grass.then(t => { M.grass.map = t; M.grass.needsUpdate = true; })]);
+  stage('stone maps', 85, 'Lighting the sky…'); await frame();
   updateSun(); refreshEnv();
   const h = location.hash.slice(1); goView(VIEWS[h] || h === 'walk' ? h : 'aerial', true);
+  if (renderer.compileAsync) { try { await renderer.compileAsync(scene, camera); } catch (e) {} }
+  stage('shaders');
   renderer.shadowMap.needsUpdate = true;
   loop();
-  setLoad(100, 'Ready'); window.__labReady = true;
+  await frame(); stage('first frame', 100, 'Ready'); window.__labReady = true;
   setTimeout(() => $('#loader').classList.add('done'), 250);
+  // after the first frame: the other shaders, then the statues if this design did not need them
+  idle(async () => { const t = performance.now(); await warmShaders(); STAGES.push(['warm-up (idle)', Math.round(performance.now() - t)]); if (!STATP) idle(() => { const t2 = performance.now(); ensureStatues().then(() => STAGES.push(['statues (idle)', Math.round(performance.now() - t2)])); }); });
 }
 boot().catch(err => { console.error(err); $('#loadMsg').textContent = 'The 3D viewer could not start: ' + err.message; });
 }
