@@ -2568,6 +2568,12 @@ let envRT = null, envDirty = true, lastEnv = 0, night = 0, metalEnv = 1.3;
 const MOON = new V3(0.45, 0.62, 0.64).normalize();
 function setupSky() {
   sky = new Sky(); sky.scale.setScalar(8000); sky.userData.noAO = true; scene.add(sky);
+  // Black blocks in the sky (11 Dec): Sky.js draws a big box with every vertex on the far plane (z = w). The side faces straddle the camera plane, so the clipper
+  // makes vertices at w = 0 and, on some GPUs, whole stretches of the sky drop out and show the clear colour (black, with a dashed pattern of survivors) as the camera moves.
+  // A sphere has only small triangles across that plane (outside the view), the depth sits a hair inside the far plane, and the clear colour is the horizon haze (see updateSun).
+  sky.geometry.dispose(); sky.geometry = new THREE.SphereGeometry(0.5, 64, 32);
+  sky.material.vertexShader = sky.material.vertexShader.replace('gl_Position.z = gl_Position.w;', 'gl_Position.z = gl_Position.w * 0.99999;');
+  sky.material.needsUpdate = true;
   envScene = new THREE.Scene(); envSky = new Sky(); envSky.scale.setScalar(400); envScene.add(envSky);
   envSky.material = envSky.material.clone(); envSky.material.fragmentShader = envSky.material.fragmentShader.replace('19000.0', '0.0');
   const eg = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#8b8a74' })); eg.position.y = -2; envScene.add(eg);
@@ -2597,6 +2603,7 @@ function updateSun() {
   scene.environmentIntensity = 0.5 * Math.max(day, 0.2) + 0.05;
   renderer.toneMappingExposure = 0.66 + 0.28 * night;
   scene.fog.color.copy(fogDay).lerp(fogDusk, warm * day * 0.7).lerp(fogNight, night);
+  renderer.setClearColor(scene.fog.color, 1);   // never black: anything the sky misses shows the haze
   starField.material.opacity = smooth(0.5, 1, night);
   const lit = night > 0.35;
   (REF.ups || []).forEach(l => { l.visible = lit; l.intensity = 650 * night; });
