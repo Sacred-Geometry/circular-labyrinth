@@ -42,5 +42,10 @@ Mirrors the public steps in the owner's ledger. One step is one session and one 
 - [ ] S26 Lifelike people and rendering (port) (Sonnet · medium; milestone: run the outside audits after)
 - [ ] S27 README and SEO pass for v1.1 (Haiku · low)
 - [ ] S28 Release v1.1 on GitHub Pages (owner)
+- [x] 11 Dec owner notes: top-right blink fix (outside the numbered steps)
 
-Note: the square's S24 leads S23; S24 to S26 here copy the square's S25 to S27.
+## 11 Dec round · Roofs and backgrounds
+- [ ] S29 Ivy canvas roof on wooden trusses, fully grown in summer (port of the square's S29; Sonnet · high)
+- [ ] S30 Background picker: beach, city park, mountains, forest, desert, lake with gondolas, museum (Sonnet · high; built here first, the square ports it)
+
+Note: the square's S24 leads S23; S24 to S26 here copy the square's S25 to S27. The square builds the stairs (its S26) first; this S25 ports them to the rings.
