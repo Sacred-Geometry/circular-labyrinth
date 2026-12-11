@@ -15,9 +15,12 @@ Time until shown, ms, base → S24, headless Chromium, software GL (render stubb
 | Pattern herring · spiral | 1197 → 230 · 997 → 196 | Metal gold | 1113 → 130 · 5430 → 513 |
 | Rebuilds (roof, center, slider) | 130–180 → 110–150 · 360–730 → 360–600 | Map used before | about 80 |
 The five slowest controls (Pattern incertum, Statue court, Pantheon, Stone onyx, Night fire) are 2.6–6× faster at 1× and 4.8–17× at 4×. First load is 2.1× faster at 4× but only 1.2× at 1×: the first frame (software GL, the same in both builds) and the 4-core texture workers (the grass alone takes 1.2 s) dominate there. Statue court ran after Pantheon had warmed the marble map, so it is partly a cache hit.
+## 11 Dec owner notes
+Top-right blink: the big sheet lost its backdrop blur (it is nearly opaque), a closed sheet is `visibility:hidden`, the canvas has its own layer and `.glass` has `will-change`; ported with the square. Not reproducible on software GL, so it needs a look on a real GPU. New steps S29 (ivy canvas roof on wooden trusses, port) and S30 (background picker, built here first) are in `BUILD-PLAN.md`.
+
 ## Known problems
 - fps can't be checked here (software GL); 60 fps in Walk and Rain at Balanced needs a check on a real GPU. `KHR_parallel_shader_compile` is not supported by SwiftShader (one console warning here, not an error).
 - Floor inlay still rebuilds the monument (the 34 drains follow the inlay), so it is not faster than before.
 - Carried over: the roof note's ⓘ never turns red for a roof that does not fit; Eye level stands at one fixed spot; S20 items (banner stretch on low walls, few niche statues at the default, silent chimes, six torch point lights, social image shows the plan).
 ## Next
-S25 stairs, upper walkways and Walk up on the rings (Opus · high). S26 is the milestone (outside audits after it).
+S25 stairs, upper walkways and Walk up on the rings (Opus · high), after the square's S26 builds the stairs. S26 is the milestone (outside audits after it).
