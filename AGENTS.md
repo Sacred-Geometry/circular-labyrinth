@@ -29,6 +29,7 @@ Sister site: [Sacred-Geometry/square-labyrinth](https://github.com/Sacred-Geomet
 - Units are feet. World axes: x east, y up, z south. Plan angles are degrees counterclockwise from east. Everything sits in the `world` group, which rotates for the Entrance faces setting; the sun does not.
 - Layout constants (top of the script): outer radius 44.5, wall Φ, path 10, spoke corridor 10/Φ, four rings `RO`/`RI`/`RM`, ring ends `RING_END`, spoke walls `RADIAL`. Height profiles are in `PROFILES`; even steps are `APEX / 5`.
 - The golden ratio leads. New measures should be Fibonacci numbers or powers of Φ where reasonable, and the specs list should say so.
+- The sky is a sphere with its depth at `w * 0.99999` and the clear colour follows the fog (`setupSky()`, `updateSun()`). Do not go back to Sky.js's box on the far plane: on some GPUs it drops out in black blocks. Never leave the clear colour black.
 - Design changes rebuild the `monument` group in `buildMonument()`; palette and visibility changes don't.
 - Keep it fast on phones: merge geometry, instance repeats, and render only when something changes or animates.
 - No study-model STLs or other print files in this repo.
