@@ -28,7 +28,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: formal, calm, monumental: an architect's competition board, not a web app
-   IDEA: the sister sheet to the Phi Pyramidal Square Labyrinth: same title block, dock and plan sheet, so features port between the two
+   IDEA: the sibling sheet to the Phi Pyramidal Square Labyrinth: same title block, dock and plan sheet, so features port between the two
    PICTURE: the full-bleed WebGL rendering of the 89 ft circular labyrinth in its round plaza, under a real sun
    COLOUR and TYPE: travertine-white frosted panels, ink #1d1a16, statuary bronze accent; Cinzel inscription capitals + Figtree
    LAYOUT: title block top left, views and sun dock along the bottom, Design + Plan sheet on the right; stacks below 600px */
@@ -198,7 +198,7 @@ a{color:var(--bronze)}
 <header id="title" class="glass">
   <button id="titleMin" class="x" aria-label="Minimize title">×</button>
   <h1>Circular Labyrinth</h1>
-  <p class="kick">Concept rendering for a public park monument</p>
+  <p class="kick">Concept rendering for a public park monument · sibling site: <a href="https://sacred-geometry.github.io/square-labyrinth/">Square Labyrinth</a></p>
   <p class="sub"><b id="sizeLine">89′ × 89′ × 34′</b> · <span id="subLine">wall to path 1 : 6.18</span></p>
 </header>
 
@@ -274,7 +274,18 @@ a{color:var(--bronze)}
         <option value="off" selected>Off · the ground path only</option>
         <option value="walls">On the wall tops · decks on the cornices</option>
         <option value="paths">Over the paths · a terrace on each circuit</option>
+        <option value="inner">Inside the labyrinth · stairs from the path, inward</option>
         <option value="prom">Outer promenade · round the outer ring</option>
+      </select></label>
+    <label class="field"><span>Stair style</span>
+      <select id="stairs" aria-describedby="upperNote">
+        <option value="curved" selected>Curved · with the rings</option>
+        <option value="spiral">Spiral · where one fits</option>
+      </select></label>
+    <label class="field"><span>Center top</span>
+      <select id="upTop" aria-describedby="upperNote">
+        <option value="open" selected>Open · the center stays open</option>
+        <option value="deck">Flat top · a platform over the center</option>
       </select></label>
     <label class="field"><span>Rails</span>
       <select id="rails" aria-describedby="upperNote">
@@ -584,7 +595,7 @@ a{color:var(--bronze)}
       <h3>About the design</h3>
       <p>A labyrinth is not a maze: there is one path and no wrong turns. From the south doorway a straight spoke corridor runs to the innermost circuit. Walk it counterclockwise, step out and walk the middle circuit clockwise, then step out again and walk the outer circuit counterclockwise. A second spoke beside the first then delivers you to the center. The plan follows the 4-ring study model, with paths widened to golden proportions.</p>
       <h3>Credits</h3>
-      <p>Concept: <a href="https://bronzesquare.wixsite.com/labyrinth/other-labyrinths">Bronze Square Labyrinth, other labyrinths</a> by Giacomo Aureo. Sister project: <a href="https://sacred-geometry.github.io/square-labyrinth/">Phi Pyramidal Square Labyrinth</a>. Source code: <a href="https://github.com/Sacred-Geometry/circular-labyrinth">Sacred-Geometry/circular-labyrinth</a>. Rendered with three.js.</p>
+      <p>Concept: <a href="https://bronzesquare.wixsite.com/labyrinth/other-labyrinths">Bronze Square Labyrinth, other labyrinths</a> by Giacomo Aureo. Sibling project: <a href="https://sacred-geometry.github.io/square-labyrinth/">Phi Pyramidal Square Labyrinth</a>. Source code: <a href="https://github.com/Sacred-Geometry/circular-labyrinth">Sacred-Geometry/circular-labyrinth</a>. Rendered with three.js.</p>
     </div>
   </details>
     <p class="fine" id="fineSun">Concept visualization for discussion. Not for construction.</p>
@@ -1939,6 +1950,9 @@ function buildCenter(grp0, d) {
     const st = statueUnit(d.center), g = new THREE.Group(); g.position.y = y0; g.scale.setScalar(STATUE_F); grp.add(g); statueMeshes(g, st); top = y0 + STATUE_F * st.top;
   }
   addMesh(grp, S, M.stone); addMesh(grp, A, M.accent); addMesh(grp, K, M.dark);
+  // under a flat top (12 Dec) the piece is scaled down to stand a foot under the platform
+  const flat = UPPER && UPPER.ok && UPPER.decks.find(v => v.top), lim = flat ? flat.h - DECK_T - 1 : Infinity;
+  if (WY + (top - WY) * cs > lim) { const k = (lim - WY) / ((top - WY) * cs); grp.scale.setScalar(cs * k); grp.position.y = WY * (1 - cs * k); return { top: lim, light, rotors, vane }; }
   return { top: WY + (top - WY) * cs, light, rotors, vane };
 }
 const TORCH_COUNTS = { lite: [13, 8, 5, 3], std: [21, 13, 8, 5], full: [34, 21, 13, 8] };
@@ -2416,7 +2430,18 @@ function buildPlants() {   // a planting part turned on after the design was bui
 // of rise, decks at least 36″ clear, 8′ clear under every deck, and Φ⁴ ft of headroom under a dome; nothing passes through a dome or its ribs.
 const DECK_T = 1 / PHI ** 2, RISER = 7 / 12, TREAD = 11 / 12, FLIGHT_RISE = 12, STAIR_W = [44 / 12, 3], DECK_MIN = 3, HEAD = PHI ** 4, PROM_W = PHI ** 3, EYE_UP = 5.25, BEAM_CLEAR = 8;
 const RAILS = { wire: { h: 3, cables: 0, top: 0.05 }, guard: { h: 3.5, cables: 11, top: 0.13 } }, RAIL_SP = PHI ** 3, CABLE_SP = 3.5 / 12;
-const UPPER_NAMES = { walls: 'on the wall tops', paths: 'over the paths', prom: 'outer promenade' };
+const UPPER_NAMES = { walls: 'on the wall tops', paths: 'over the paths', inner: 'inside the labyrinth', prom: 'outer promenade' };
+// 12 Dec owner notes. Spiral stairs (Stair style): Ø 8′ (Fibonacci) or 4Φ ft (6′-5⅝″) round a 2/Φ ft core, so the walk line, 12″ out from the core,
+// falls at Φ ft; 18 treads a turn (6¾″ at the walk line), a quarter-turn landing at most every 12′ of rise and Φ⁴ ft clear under every turn.
+// Inside the labyrinth: terraces as over the paths, but the first stair rises from the path in the outer circuit through a well in its terrace.
+// The terraces and cornice decks now run on over the gaps by the spokes (carried by the spoke walls), and a flat top can close over the center.
+// The promenade's stairs meet the deck at the golden-angle points, 137.5° from the entrance each way round.
+const SPIRAL_D = [8, 4 * PHI], SP_CORE = 1 / PHI, SP_N = 18, SP_TT = 360 / SP_N, SP_LAND = 90, SP_TOP = 90, PROM_A = 270 - GOLDEN;
+const stairStyle = () => $('#stairs').value === 'spiral' ? 'spiral' : 'curved';
+const topDeck = () => $('#upTop').value === 'deck';
+const angDiff = (a, b) => ((a - b) % 360 + 540) % 360 - 180;
+// the angles two decks share, less a margin m at each end (two whole rings share the whole turn, wherever each starts)
+const jointSpan = (a, b, m = 0) => fullP(a) && fullP(b) ? [0, 360] : [Math.max(a.a0, b.a0) + m, Math.min(a.a1, b.a1) - m];
 const PLAZA_Y = 0.14, PLAZA_MAX = 59.4, ENTRY_A = 250, NORTH_A = 92;   // the plaza's top; a plaza stair keeps inside the benches, west of the entrance and off the north axis
 const upperMode = () => $('#upper').value;
 const railMode = () => RAILS[$('#rails').value] ? $('#rails').value : 'wire';
@@ -2461,11 +2486,16 @@ const deckIn = k => Math.max(0.3 * SC, 0.27);   // a terrace or promenade keeps 
 // One deck at ring k's top + DECK_T: the cornice (wall tops), the circuit outside ring k + 1 (paths) or a band outside ring 1 (promenade)
 function deckOf(mode, k) {
   const h = WY + H[k] + DECK_T; let r0, r1, a0, a1;
-  if (mode === 'walls') { r0 = RI[k] - 0.25 * SC; r1 = RO[k] + 0.25 * SC; [a0, a1] = spanOf(k, [r0, r1]); }
-  else if (mode === 'paths') { r0 = RO[k + 1] + deckIn(); r1 = RO[k] + deckIn(); const A = spanOf(k, [RI[k], RO[k]]), B = spanOf(k + 1, [RO[k + 1]]); a0 = Math.max(A[0], B[0]); a1 = Math.min(A[1], B[1]); }   // a terrace runs over the cornice to where the one outside it begins, so level terraces meet
+  const top = k === 3 && topDeck();   // the flat top (12 Dec): a disc over the center chamber and ring 4
+  if (mode === 'walls') { r0 = top ? 0 : RI[k] - 0.25 * SC; r1 = RO[k] + 0.25 * SC; [a0, a1] = spanOf(k, [RI[k] - 0.25 * SC, r1]); }
+  else if (mode === 'paths' || mode === 'inner') {
+    if (top) { r0 = 0; r1 = RO[3] + deckIn(); [a0, a1] = spanOf(3, [RI[3], RO[3]]); }
+    else { r0 = RO[k + 1] + deckIn(); r1 = RO[k] + deckIn(); const A = spanOf(k, [RI[k], RO[k]]), B = spanOf(k + 1, [RO[k + 1]]); a0 = Math.max(A[0], B[0]); a1 = Math.min(A[1], B[1]); }
+  }
   else { r0 = RO[0] + deckIn(); r1 = r0 + PROM_W; a0 = 0; a1 = 360; }
-  const pads = [{ ...sec(r0, r1, a0, a1, h, 'deck'), full: mode === 'prom' }];
-  return { k, h, r0, r1, a0, a1, rm: (r0 + r1) / 2, w: r1 - r0, pads };
+  a1 = a0 + 360;   // closed (12 Dec): every deck runs on over the gap by the spokes, carried by the spoke walls (as high as the deck there), so it is a whole ring
+  const pads = [{ ...sec(r0, r1, a0, a1, h, 'deck'), full: true }];
+  return { k, h, r0, r1, a0, a1, rm: top ? r1 / 2 : (r0 + r1) / 2, w: r1 - r0, pads, top };
 }
 // the decks this layout leaves room for, from the outer ring in (the dome is checked later), and why the others are left out
 function upperDecks(mode) {
@@ -2477,13 +2507,16 @@ function upperDecks(mode) {
   }
   if (H[0] > H[3] + 1e-3) { why.push('the rings fall to the center, so there is nothing to climb (the outer promenade suits this form)'); return { out, why }; }
   if (mode === 'walls' && W + 0.5 * SC - 0.2 < DECK_MIN) { why.push('the walls are ' + ftin(W) + ' thick (' + ftin(W + 0.5 * SC) + ' over the cornice); a deck on them needs 36″ clear between its rails'); return { out, why }; }
-  if (mode === 'paths' && P < DECK_MIN) { why.push('the paths are ' + ftin(P) + ', under 36″'); return { out, why }; }
-  const K = mode === 'paths' ? 3 : 4;
+  const terr = mode === 'paths' || mode === 'inner';
+  if (terr && P < DECK_MIN) { why.push('the paths are ' + ftin(P) + ', under 36″'); return { out, why }; }
+  if (mode === 'inner' && P < STAIR_W[1] + DECK_MIN + 0.15) { why.push('the circuits are ' + ftin(P) + ' wide; a stair from the path needs 36″ beside 36″ of path'); return { out, why }; }
+  const K = terr ? 3 + (topDeck() ? 1 : 0) : 4;
   for (let k = 0; k < K; k++) {
     let bad = '';
     if (H[k] < BEAM_CLEAR) bad = 'ring ' + (k + 1) + ' is ' + ftr(H[k]) + ' high, under the 8′ a path keeps below a deck';
-    else if (mode === 'paths' && H[k + 1] < H[k] - 1e-3) bad = 'ring ' + (k + 2) + ' is lower than ring ' + (k + 1) + ', so the terrace has nothing to stand against';
-    else if (mode === 'paths' && RO[k] - RO[k + 1] - deckIn() < DECK_MIN + STAIR_W[1] + 0.3) bad = 'the terraces are too narrow for a stair beside 36″ of deck';
+    else if (terr && k === 3) { if (!out.length) bad = 'the flat top is reached from the terraces, and there is none here'; else if (H[3] < H[2] - 1e-3) bad = 'ring 4 is lower than ring 3, so the flat top would sit below the terrace it is reached from'; }
+    else if (terr && H[k + 1] < H[k] - 1e-3) bad = 'ring ' + (k + 2) + ' is lower than ring ' + (k + 1) + ', so the terrace has nothing to stand against';
+    else if (terr && RO[k] - RO[k + 1] - deckIn() < DECK_MIN + STAIR_W[1] + 0.3) bad = 'the terraces are too narrow for a stair beside 36″ of deck';
     if (bad) { if (out.length) break; why.push(bad); continue; }   // the climb starts at the first deck there is room for and stops at the next gap
     out.push(deckOf(mode, k));
   }
@@ -2501,7 +2534,8 @@ const capAt = r => !CAP || r >= CAP.a ? Infinity : CAP.f(r);
 // headroom: Φ⁴ ft over the walking surface, and the rails clear of the dome where it comes down toward its rim
 function headOK(it) {
   const pts = [];
-  if (it.u0 === undefined) {
+  if (it.w) for (const w of it.w) { const a = (it.s + it.d * (w.p0 + w.p1) / 2) * DEG; for (const rr of [SP_CORE, it.R]) pts.push([Math.hypot(it.cx + rr * Math.cos(a), it.cy + rr * Math.sin(a)), w.h]); }   // a spiral (12 Dec)
+  else if (it.u0 === undefined) {
     const nr = Math.max(1, Math.ceil((it.r1 - it.r0) / 1.5));   // the domes are round, so the radius decides
     for (let i = 0; i <= nr; i++) pts.push([it.r0 + (it.r1 - it.r0) * i / nr, it.h]);
   } else { const n = Math.max(1, Math.ceil(Math.abs(it.u1 - it.u0) / 2)); for (let i = 0; i <= n; i++) for (const c of [it.b0, it.b1]) pts.push([c, it.h0 + (it.h1 - it.h0) * i / n]); }
@@ -2509,36 +2543,152 @@ function headOK(it) {
 }
 // where the plaza stair may stand: beyond the reflecting ring, then further out (a longer bridge) where the circle is small, inside the benches
 function plazaRadii(w) { const out = []; for (let r = R0 + 2 * PHI2 + 0.3; r + w <= PLAZA_MAX + 1e-6; r += PHI2) out.push(r); return out; }
-// The climb (wall tops, paths): stair 0 from the plaza to deck 0, then stair i from deck i − 1 to deck i, each the other way round.
-// A is the angle of stair 0's first riser, d0 its direction, rA its inner radius.
+// ---- spiral stairs (12 Dec) ----
+// A spiral is a list of wedges round its center (cx, cy), in progress degrees p from its first riser (the plan angle is s + d·p): treads SP_TT wide,
+// landings SP_LAND wide every 12′ of rise at most, and the top landing (SP_TOP) centered on the way off, toward the labyrinth's center. prof is the
+// nosing line (for the rails and the walk). block lists plan directions (and half-widths) the way in must not face: a wall, a channel or a rail.
+function spiralAt(rS, A, R, h0, h1, block, lv) {
+  const [cx, cy] = plP(rS, A), tin = A + 180, Hh = h1 - h0, n0 = Math.ceil(Hh / RISER - 1e-6);
+  if (n0 < 2) return null;
+  for (const e of [0, 1, 2]) for (const LT of [SP_TOP, SP_TOP + SP_TT]) for (const d of [1, -1]) {
+    const n = n0 + e, r = Hh / n; if (r < 0.5) continue;   // risers of 6″ at least
+    let f = Math.ceil(Hh / FLIGHT_RISE - 1e-6), fl;
+    for (;; f++) { const b = Math.floor(n / f), x = n % f; fl = Array.from({ length: f }, (_, i) => b + (i < x ? 1 : 0)); if (fl[0] * r <= FLIGHT_RISE + 1e-6) break; }
+    const w = [], prof = []; let p = 0, h = h0;
+    fl.forEach((m, j) => {
+      if (j) { w.push({ p0: p, p1: p + SP_LAND, h, land: true }); prof.push([p, p + SP_LAND, h, h]); p += SP_LAND; }
+      for (let i = 1; i < m; i++) w.push({ p0: p + (i - 1) * SP_TT, p1: p + i * SP_TT, h: h + i * r });
+      prof.push([p, p + (m - 1) * SP_TT, h + r, h + m * r]); p += (m - 1) * SP_TT; h += m * r;
+    });
+    const T = p; w.push({ p0: T, p1: T + LT, h: h1, land: true, top: true }); prof.push([T, T + LT, h1, h1]);
+    const surf = q => { for (let i = w.length - 1; i >= 0; i--) if (q >= w[i].p0 - 1e-6 && q < w[i].p1 - 1e-6) return w[i].h; return Infinity; };
+    let ok = true;   // whatever stands a turn above must clear Φ⁴ ft and the slab
+    for (const x of w) for (let q = x.p0 + 1; q < x.p1 && ok; q += 4) if (surf(q + 360) - x.h < HEAD + 0.25) ok = false;
+    if (!ok) continue;
+    let back = 0; while (back < 120 && surf(360 - back - 4) - h0 >= HEAD + 0.25) back += 4;   // the floor before the first riser, as far back as a turn clears it
+    if (back < 24) continue;
+    // the way in: the direction in that floor arc farthest from every blocked one
+    const s = tin - d * (T + LT / 2), clear = a => Math.min(...block.map(([dir, hw]) => Math.abs(angDiff(a, dir)) - hw));
+    let mo = null, best = 0; for (let q = 12; q <= Math.min(back, 110); q += 4) { const a = s - d * q, c = clear(a); if (c > best) { best = c; mo = q; } }
+    if (mo === null) continue;
+    return { cx, cy, rS, A, R, d, s, h0, h1, n, r, fl, w, prof, T, LT, back, mouth: s - d * mo, mq: mo, lv };
+  }
+  return null;
+}
+const mirSp = sp => ({ ...sp, cx: -sp.cx, A: 180 - sp.A, s: 180 - sp.s, d: -sp.d, mouth: 180 - sp.mouth });   // mq (progress back to the way in) is unchanged
+// the nosing line (rails) or the walking surface (the walk) at progress q
+function spH(sp, q, nose) { for (const [a, b, ha, hb] of sp.prof) if (q <= b + 1e-6) { const t = b > a ? Math.max(0, Math.min(1, (q - a) / (b - a))) : 0, h = ha + (hb - ha) * t; return nose || ha === hb ? h : h - sp.r / 2; } return sp.h1; }
+// is a plan point on a spiral's wedge at this level (any level when h is null)?
+function inSp(sp, x, y, h, e = 0.02) {
+  const dx = x - sp.cx, dy = y - sp.cy, rr = Math.hypot(dx, dy); if (rr > sp.R + e || (h !== null && rr < SP_CORE)) return false;
+  if (h === null) return true;
+  const a = Math.atan2(dy, dx) / DEG;
+  return sp.w.some(w => { if (Math.abs(w.h - h) > 0.05) return false; const [lo, hi] = sortR(sp.s + sp.d * w.p0, sp.s + sp.d * w.p1), t = nrm(a, (lo + hi) / 2); return t >= lo - 1e-6 && t <= hi + 1e-6; });
+}
+// the walk on a spiral: in at the mouth, round the walk line, to the middle of the top landing and its edge toward the way off
+function spWalk(sp, push) {
+  const rw = (SP_CORE + sp.R) / 2, at = (q, r, h) => { const a = (sp.s + sp.d * q) * DEG; push([sp.cx + r * Math.cos(a), sp.cy + r * Math.sin(a), h]); };
+  push([sp.cx + (sp.R + 0.9) * Math.cos(sp.mouth * DEG), sp.cy + (sp.R + 0.9) * Math.sin(sp.mouth * DEG), sp.h0]);
+  for (let q = -sp.mq; q < -6; q += 12) at(q, (sp.R + rw) / 2 + (rw - sp.R) / 2 * (q + sp.mq) / Math.max(1, sp.mq - 6), sp.h0);   // in under the last turn, round to the first riser
+  at(-6, rw, sp.h0);
+  const N = Math.max(2, Math.ceil(sp.T / 8)); for (let i = 0; i <= N; i++) { const q = sp.T * i / N; at(q, rw, spH(sp, q)); }
+  at(sp.T + sp.LT / 2, rw, sp.h1); at(sp.T + sp.LT / 2, sp.R - 0.3, sp.h1);
+}
+// One spiral step of a climb, where one fits: on the plaza (bridged in to the first deck), in the circuit under the first terrace (inside the
+// labyrinth; it rises through a well in the terrace) or on a terrace against the next ring. Ø 8′ first, then 4Φ ft.
+function spiralStep(mode, v, src, i, A, d, lp) {
+  const first = !src, inner = mode === 'inner';
+  if (!first && mode === 'walls') return null;
+  for (const D of SPIRAL_D) for (const gap of [0.05, 1]) {   // against the wall or ring, or a foot off it (a longer bridge) so the way in clears it
+    const R = D / 2; let rS, Ac, block, cs = null;
+    if (first && !inner) {
+      if (gap > 0.5) continue;
+      rS = R0 + 2 * PHI2 + 0.3 + R; if (rS + R > PLAZA_MAX) continue; Ac = A; block = [[Ac + 180, 60]];
+      const half = Math.asin(Math.min(1, (R + 0.3) / rS)) / DEG; if (!within(Ac - half, Ac + half, NORTH_A - 90, ENTRY_A)) return null;
+      if (H.some((hj, j) => j < v.k && WY + hj + 0.1 > v.h - DECK_T)) return null;   // the bridge crosses the lower rings
+    } else if (first) {
+      const k = v.k; if (P - 0.07 - D < DECK_MIN) continue;   // 36″ of path beside it
+      if (gap > 0.5) continue;
+      rS = RI[k] - 0.07 - R; Ac = A; block = [[Ac, 55]];
+      const half = Math.asin((R + 0.1) / rS) / DEG + degAt(2, rS), a = ringSpan(k, RI[k]), b = ringSpan(k + 1, RO[k + 1]);
+      cs = [Math.max(a[0], b[0]), Math.min(a[1], b[1])]; if (!within(Ac - half, Ac + half, cs[0], cs[1])) continue;
+    } else {
+      rS = src.r0 + R + gap; if (rS + R > src.r1 - 0.3) continue;
+      const half = Math.asin((R + 0.1) / rS) / DEG, room = src.r1 - 0.1 - (rS + R);
+      Ac = (d > 0 ? lp.a1 : lp.a0) + d * (half + degAt(1.5, rS));
+      block = [[Ac + 180, 55]]; if (room < DECK_MIN) block.push([Ac, 55], [Ac + d * 90, 45]);   // tight: in from the side the walk comes from
+      if (!within(Ac - half, Ac + half, ...jointSpan(src, v))) continue;
+    }
+    const sp = spiralAt(rS, Ac, R, first ? (inner ? WY : PLAZA_Y) : src.h, v.h, block, i); if (!sp) continue;
+    sp.ground = first && !inner; sp.D = D;
+    const bw = degAt(STAIR_W[0], rS - R), wb = rS - R - 0.05, wh = Math.asin(Math.min(1, (R + 0.05) / rS)) / DEG;
+    const bridge = sec(first && inner ? wb - 0.01 : v.r1 - 0.01, rS - R + 0.6, Ac - bw / 2, Ac + bw / 2, v.h, 'bridge', i);
+    return { sp, bridge, rS, Ac, half: Math.asin((R + 0.1) / rS) / DEG, well: first && inner ? { b: wb, a0: Ac - wh, a1: Ac + wh } : null };
+  }
+  return null;
+}
+// a deck piece with the well of the first stair (inside the labyrinth) cut out of it: the part inside the well's radius stays whole
+function cutWell(p, wl) {
+  if (!wl || wl.b <= p.r0 + 0.05 || wl.b >= p.r1) return [p];
+  const out = [{ ...p, r1: wl.b }], a0 = nrm(wl.a0, (p.a0 + p.a1) / 2), a1 = a0 + (wl.a1 - wl.a0);
+  if (fullP(p)) out.push({ ...p, r0: wl.b, a0: a1, a1: a0 + 360 });
+  else { if (a0 > p.a0) out.push({ ...p, r0: wl.b, a1: a0 }); if (a1 < p.a1) out.push({ ...p, r0: wl.b, a0: a1 }); }
+  return out;
+}
+// The climb (wall tops, paths, inside): stair 0 from the plaza (or, inside the labyrinth, from the path in the circuit under the first terrace) to deck 0,
+// then stair i from deck i − 1 to deck i, each the other way round. A is the angle of stair 0's first riser (or a spiral's center), d0 its direction,
+// rA its inner radius on the plaza.
 function climb(mode, V, A, d0, rA) {
-  const pads = [], flights = [], path = [], stairs = [], Pt = (r, a, h) => path.push([...plP(r, a), h]);
+  const pads = [], flights = [], spirals = [], path = [], stairs = [], Pt = (r, a, h) => path.push([...plP(r, a), h]);
   const arc = (r, a, b, h0, h1) => { const n = Math.max(1, Math.ceil(Math.abs(b - a) / 4)); for (let i = 1; i <= n; i++) Pt(r, a + (b - a) * i / n, h0 + (h1 - h0) * i / n); };
-  let d = d0, lp = null, n = 0, lo = Infinity, hi = -Infinity, lastD = d0;
+  const inner = mode === 'inner', terr = mode === 'paths' || inner, spiral = stairStyle() === 'spiral';
+  let d = d0, lp = null, n = 0, lo = Infinity, hi = -Infinity, lastD = d0, well = null;
+  const spanAdd = (e0, e1) => { const m180 = x => nrm(x, 180); lo = Math.min(lo, m180((e0 + e1) / 2) - (e1 - e0) / 2); hi = Math.max(hi, m180((e0 + e1) / 2) + (e1 - e0) / 2); };
   for (let i = 0; i < V.length; i++) {
-    const v = V[i], first = i === 0, src = first ? null : V[i - 1], h0 = first ? PLAZA_Y : src.h, Hr = v.h - h0;
+    const v = V[i], first = i === 0, src = first ? null : V[i - 1], h0 = first ? (inner ? WY : PLAZA_Y) : src.h, Hr = v.h - h0;
     if (!first && Math.abs(Hr) < 0.05) {   // level with the deck outside it: the terraces meet; the wall tops need a bridge across the circuit
-      if (mode === 'paths' && !within(lp.a0, lp.a1, v.a0 + degAt(0.3, v.rm), v.a1 - degAt(0.3, v.rm))) break;
+      if (terr && !within(lp.a0, lp.a1, v.a0 + degAt(0.3, v.rm), v.a1 - degAt(0.3, v.rm))) break;
       if (mode === 'walls') {
-        if (!within(lp.a0, lp.a1, Math.max(src.a0, v.a0), Math.min(src.a1, v.a1)) || Math.min(h0, v.h) - DECK_T - WY < BEAM_CLEAR) break;
+        if (!within(lp.a0, lp.a1, ...jointSpan(src, v)) || Math.min(h0, v.h) - DECK_T - WY < BEAM_CLEAR) break;
         pads.push(sec(v.r1 - 0.01, src.r0 + 0.01, lp.a0, lp.a1, v.h, 'bridge', i)); Pt(v.rm, lp.m, v.h);
       }
       n++; continue;
     }
-    // the band: on the plaza; hung in the circuit against the next ring (wall tops); on the terrace against the next ring (paths)
-    const room = first ? STAIR_W[0] : mode === 'paths' ? src.w - DECK_MIN - 0.3 : src.r0 - v.r1 - 0.37;
-    const b0 = first ? rA : mode === 'paths' ? src.r0 + 0.02 : v.r1 + 0.07, w = STAIR_W.find(x => x <= room && 2 * x <= b0); if (!w) break;
+    if (spiral) {   // a spiral where one fits (12 Dec), else the curved stair below
+      const S = spiralStep(mode, v, src, i, A, d, lp);
+      if (S) {
+        const { sp, bridge, rS, Ac, half } = S;
+        spirals.push(sp); pads.push(bridge); spanAdd(Ac - half, Ac + half);
+        if (first) well = S.well;
+        else {   // along the terrace to the spiral's way in, outside it where the terrace leaves room
+          const rr = src.r1 - 0.1 - (rS + sp.R) >= DECK_MIN ? (rS + sp.R + src.r1) / 2 : src.rm, mp = [sp.cx + (sp.R + 0.9) * Math.cos(sp.mouth * DEG), sp.cy + (sp.R + 0.9) * Math.sin(sp.mouth * DEG)];
+          Pt(rr, lp.m, h0); arc(rr, lp.m, nrm(Math.atan2(mp[1], mp[0]) / DEG, lp.m), h0, h0);
+        }
+        spWalk(sp, q => path.push(q)); Pt(rS - sp.R + 0.3, Ac, v.h); Pt(v.rm, Ac, v.h);
+        lp = { a0: Ac - degAt(STAIR_W[0], rS - sp.R) / 2, a1: Ac + degAt(STAIR_W[0], rS - sp.R) / 2, m: Ac, ue: Ac };
+        stairs.push({ lv: i, rise: Hr, n: sp.n, r: sp.r, flights: sp.fl.length, run: 0, w: sp.R - SP_CORE - 0.1, from: first ? (inner ? 'path' : 'plaza') : 'deck', ground: first && !inner, rA: rS, spiral: sp.D, turns: (sp.T + sp.LT) / 360 });
+        lastD = d; d = -d; n++; continue;
+      }
+    }
+    // the band: on the plaza; in the circuit against the ring outside it (inside, first); hung in the circuit against the next ring (wall tops);
+    // on the terrace against the next ring (paths, inside)
+    const room = first ? (inner ? P - DECK_MIN - 0.15 : STAIR_W[0]) : terr ? src.w - DECK_MIN - 0.3 : src.r0 - v.r1 - 0.37;
+    const w0 = STAIR_W.find(x => x <= room); if (!w0) break;
+    const b0 = first ? (inner ? RI[v.k] - 0.07 - w0 : rA) : terr ? src.r0 + 0.02 : v.r1 + 0.07, w = 2 * w0 <= b0 ? w0 : STAIR_W.find(x => x <= room && 2 * x <= b0); if (!w || w !== w0 && inner && first) break;
     const b1 = b0 + w, rc = (b0 + b1) / 2, S = stairRun(Hr, w), tw = degAt(w, b0);
     const u0 = first ? A : lp.ue, ue = u0 + d * degAt(S.len, b0), uT = ue + d * tw;
     const back = first ? degAt(10, b0) : 0, [e0, e1] = first ? sortR(u0 - d * back, uT) : [Math.min(lp.a0, ue, uT), Math.max(lp.a1, ue, uT)];
-    if (first) {
+    if (first && inner) {   // inside the labyrinth: in the circuit's open arc, where the rings on both sides stand
+      const a = ringSpan(v.k, RI[v.k]), b = ringSpan(v.k + 1, RO[v.k + 1]), m = degAt(2, b0);
+      if (!within(e0, e1, Math.max(a[0], b[0]) + m, Math.min(a[1], b[1]) - m)) break;
+    } else if (first) {
       if (!within(e0, e1, NORTH_A - 90, ENTRY_A) || !within(...sortR(ue, uT), v.a0, v.a1)) break;
       if (H.some((hj, j) => j < v.k && WY + hj + 0.1 > v.h - DECK_T)) break;   // the bridge from the plaza stair crosses the lower rings
     } else {
-      if (!within(e0, e1, Math.max(src.a0, v.a0) + degAt(0.3, b0), Math.min(src.a1, v.a1) - degAt(0.3, b0))) break;
+      if (!within(e0, e1, ...jointSpan(src, v, degAt(0.3, b0)))) break;
       if (mode === 'walls' && Math.min(h0, v.h) - DECK_T - WY < BEAM_CLEAR) break;
     }
-    const m180 = x => nrm(x, 180); lo = Math.min(lo, m180((e0 + e1) / 2) - (e1 - e0) / 2); hi = Math.max(hi, m180((e0 + e1) / 2) + (e1 - e0) / 2);
+    spanAdd(e0, e1);
     if (first) { Pt(rc, u0 - d * back, h0); Pt(rc, u0, h0); }
     else {
       if (mode === 'walls') pads.push(sec(b0, src.r0 + 0.01, lp.a0, lp.a1, h0, 'bridge', i));
@@ -2547,41 +2697,58 @@ function climb(mode, V, A, d0, rA) {
     const fl = [], lps = []; layStair(S, d, u0, b0, b1, h0, w, fl, lps, i); flights.push(...fl);
     if (first) lps.forEach(p => { p.ground = true; }); pads.push(...lps);
     let u = u0; fl.forEach(f => { if (Math.abs(f.u0 - u) > 1e-9) arc(rc, u, f.u0, f.h0, f.h0); arc(rc, f.u0, f.u1, f.h0, f.h1); u = f.u1; });
-    const top = sec(v.r1 - 0.01, b1, ue, uT, v.h, 'land', i); if (first) top.ground = 'outer'; pads.push(top);
+    const top = first && inner ? sec(b0, v.r1, ue, uT, v.h, 'land', i) : sec(v.r1 - 0.01, b1, ue, uT, v.h, 'land', i); if (first && !inner) top.ground = 'outer'; pads.push(top);
+    if (first && inner) well = { b: b0, a0: Math.min(u0, uT), a1: Math.max(u0, uT) };   // the stair rises through a well in the terrace over it
     const m = (ue + uT) / 2; arc(rc, ue, m, v.h, v.h); Pt(v.rm, m, v.h);
     lp = { a0: Math.min(ue, uT), a1: Math.max(ue, uT), m, ue };
-    stairs.push({ lv: i, rise: Hr, n: S.n, r: S.r, flights: S.fl.length, run: S.len, w, from: first ? 'plaza' : 'deck', ground: first, rA: b0 });
+    stairs.push({ lv: i, rise: Hr, n: S.n, r: S.r, flights: S.fl.length, run: S.len, w, from: first ? (inner ? 'path' : 'plaza') : 'deck', ground: first && !inner, rA: b0 });
     lastD = d; d = -d; n++;
   }
-  for (let i = 0; i < n; i++) pads.push(...V[i].pads.map(p => ({ ...p, lv: i })));
-  return { n, pads, flights, path, stairs, mid: n ? (lo + hi) / 2 : 180, lp, lastD };
+  for (let i = 0; i < n; i++) pads.push(...V[i].pads.flatMap(p => i === 0 ? cutWell(p, well) : [p]).map(p => ({ ...p, lv: i })));
+  return { n, pads, flights, spirals, path, stairs, mid: n ? (lo + hi) / 2 : 180, lp, lastD };
 }
 // The promenade (D6): the plaza stair rises clockwise on the west to the deck; Walk up goes round the north and down the mirror stair on the east.
+// 12 Dec: each stair meets the deck at a golden-angle point, 137.5° round from the entrance (132.5° on the west, its mirror 47.5° on the east).
 const mirP = p => ({ ...p, a0: 180 - p.a1, a1: 180 - p.a0 });
 const mirF = f => ({ ...f, d: -f.d, u0: 180 - f.u0, u1: 180 - f.u1 });
+function promWalk(v, m, up) {   // round the north to the mirror point, with the pause at the north
+  const walk = []; let pauseIx = 0;
+  for (let a = m - 4; a > 180 - m; a -= 4) { if (!pauseIx && a <= 90) { walk.push([...plP(v.rm, 90), v.h]); pauseIx = up.length + walk.length - 1; } walk.push([...plP(v.rm, a), v.h]); }
+  return { path: up.concat(walk, up.map(([x, y, h]) => [-x, y, h]).reverse()), pauseIx };
+}
+function promSpiral(v) {   // a spiral on the plaza at each golden-angle point, bridged in to the promenade
+  for (const D of SPIRAL_D) {
+    const R = D / 2, rS = R0 + 2 * PHI2 + 0.3 + R; if (rS + R > PLAZA_MAX) continue;
+    const sp = spiralAt(rS, PROM_A, R, PLAZA_Y, v.h, [[PROM_A + 180, 60]], 0); if (!sp) continue;
+    sp.ground = true; sp.D = D;
+    const bw = degAt(STAIR_W[0], rS - R), br = sec(v.r1 - 0.01, rS - R + 0.6, PROM_A - bw / 2, PROM_A + bw / 2, v.h, 'bridge', 0), up = [];
+    spWalk(sp, q => up.push(q)); up.push([...plP(rS - R + 0.3, PROM_A), v.h], [...plP(v.rm, PROM_A), v.h]);
+    const st = { lv: 0, rise: v.h - PLAZA_Y, n: sp.n, r: sp.r, flights: sp.fl.length, run: 0, w: R - SP_CORE - 0.1, from: 'plaza', ground: true, rA: rS, spiral: D, turns: (sp.T + sp.LT) / 360 };
+    return { n: 1, pads: [br, mirP(br), ...v.pads.map(p => ({ ...p, lv: 0 }))], flights: [], spirals: [sp, mirSp(sp)], ...promWalk(v, PROM_A, up), stairs: [st, { ...st }], oneWay: true };
+  }
+  return null;
+}
 function promPlan(v) {
+  if (stairStyle() === 'spiral') { const p = promSpiral(v); if (p) return p; }
   const w = STAIR_W[0], S = stairRun(v.h - PLAZA_Y, w);
   for (const rA of plazaRadii(w)) {
     if (2 * w > rA) continue;
-    const b0 = rA, b1 = rA + w, rc = (b0 + b1) / 2, back = degAt(10, b0), run = degAt(S.len, b0), tw = degAt(w, b0), tot = back + run + tw;
-    const start = Math.min(ENTRY_A, 180 + tot / 2), end = start - tot; if (end < NORTH_A) continue;   // keep off the entrance, and the two stairs apart
+    const b0 = rA, b1 = rA + w, rc = (b0 + b1) / 2, back = degAt(10, b0), run = degAt(S.len, b0), tw = degAt(w, b0);
+    const start = PROM_A + tw / 2 + run + back; if (start > ENTRY_A) continue;   // the top landing centered on the golden-angle point, the foot clear of the entrance
     const u0 = start - back, pads = [], fl = [], up = [], Pt = (r, a, h) => up.push([...plP(r, a), h]);
     const arc = (r, a, b, h0, h1) => { const n = Math.max(1, Math.ceil(Math.abs(b - a) / 4)); for (let i = 1; i <= n; i++) Pt(r, a + (b - a) * i / n, h0 + (h1 - h0) * i / n); };
     layStair(S, -1, u0, b0, b1, PLAZA_Y, w, fl, pads, 0); pads.forEach(p => { p.ground = true; });
     const ue = fl[fl.length - 1].u1, uT = ue - tw, top = sec(v.r1 - 0.01, b1, ue, uT, v.h, 'land', 0); top.ground = 'outer'; pads.push(top);
     Pt(rc, start, PLAZA_Y); Pt(rc, u0, PLAZA_Y); let u = u0; fl.forEach(f => { if (Math.abs(f.u0 - u) > 1e-9) arc(rc, u, f.u0, f.h0, f.h0); arc(rc, f.u0, f.u1, f.h0, f.h1); u = f.u1; });
     const m = (ue + uT) / 2; arc(rc, ue, m, v.h, v.h); Pt(v.rm, m, v.h);
-    const walk = []; let pauseIx = 0;
-    for (let a = m - 4; a > 180 - m; a -= 4) { if (!pauseIx && a <= 90) { walk.push([...plP(v.rm, 90), v.h]); pauseIx = up.length + walk.length - 1; } walk.push([...plP(v.rm, a), v.h]); }
-    const down = up.map(([x, y, h]) => [-x, y, h]).reverse();
     pads.push(...pads.map(mirP)); fl.push(...fl.map(mirF)); pads.push(...v.pads.map(p => ({ ...p, lv: 0 })));
     const st = { lv: 0, rise: v.h - PLAZA_Y, n: S.n, r: S.r, flights: S.fl.length, run: S.len, w, from: 'plaza', ground: true, rA };
-    return { n: 1, pads, flights: fl, path: up.concat(walk, down), stairs: [st, { ...st }], pauseIx, oneWay: true };
+    return { n: 1, pads, flights: fl, spirals: [], ...promWalk(v, m, up), stairs: [st, { ...st }], oneWay: true };
   }
   return null;
 }
 function upperPlan(mode, cap = true) {
-  const R = { mode, ok: false, pads: [], flights: [], path: [], stairs: [], decks: [], why: [], pauseIx: 0 };
+  const R = { mode, ok: false, pads: [], flights: [], spirals: [], path: [], stairs: [], decks: [], why: [], pauseIx: 0, look: null };
   if (!mode || mode === 'off' || !UPPER_NAMES[mode]) return R;
   CAP = domeCap();
   const { out: V, why } = upperDecks(mode); R.why.push(...why);
@@ -2589,7 +2756,8 @@ function upperPlan(mode, cap = true) {
   let best = null;
   if (mode === 'prom') { best = promPlan(V[0]); if (!best) { R.why.push('the plaza has no room for the promenade’s two stairs (a ' + ftr(V[0].h - PLAZA_Y) + ' climb would wrap past the entrance)'); return R; } }
   else {
-    for (const rA of plazaRadii(STAIR_W[0])) {
+    const radii = plazaRadii(STAIR_W[0]);
+    for (const rA of mode === 'inner' ? radii.slice(0, 1) : radii) {   // inside the labyrinth the first stair is in the circuit, so the plaza radius plays no part
       for (const d0 of [-1, 1]) for (let A = 0; A < 360; A += 2) {
         const c = climb(mode, V, A, d0, rA); if (!c.n) continue;
         const s = c.n * 1e4 - Math.abs(c.mid - 180) - (d0 > 0 ? 0.01 : 0);
@@ -2597,12 +2765,12 @@ function upperPlan(mode, cap = true) {
       }
       if (best && best.n === V.length) break;   // the nearest radius that reaches every deck
     }
-    if (!best) { R.why.push('there is no room on the plaza for a stair to the first deck'); return R; }
-    if (best.n < V.length) R.why.push('there is no room for a stair to ring ' + (V[best.n].k + 1) + '’s deck');
+    if (!best) { R.why.push(mode === 'inner' ? 'the circuit under the first terrace has no room for a stair from the path' : 'there is no room on the plaza for a stair to the first deck'); return R; }
+    if (best.n < V.length) R.why.push('there is no room for a stair to ' + (V[best.n].top ? 'the flat top' : 'ring ' + (V[best.n].k + 1) + '’s deck'));
   }
   let n = best.n;
   if (cap) {   // drop every deck from the first one a dome comes down over (with its stair)
-    for (let i = 0; i < n; i++) if (!best.pads.concat(best.flights).filter(p => p.lv === i).every(headOK)) {
+    for (let i = 0; i < n; i++) if (!best.pads.concat(best.flights, best.spirals || []).filter(p => p.lv === i).every(headOK)) {
       const dn = CAP && CAP.grand ? 'the grand dome' : 'the center dome';
       R.why.push(i === 0 && CAP && CAP.grand && mode !== 'prom' ? 'the grand dome closes over the rings, and no stair can reach a deck under it without passing through it' : dn + ' leaves no headroom over ' + (mode === 'prom' ? 'the promenade' : 'ring ' + (V[i].k + 1) + '’s deck') + ' (Φ⁴ ft, 6′-10¼″)');
       n = i; break;
@@ -2610,9 +2778,13 @@ function upperPlan(mode, cap = true) {
     if (n < best.n && mode !== 'prom' && n) best = { ...climb(mode, V.slice(0, n), best.A, best.d0, best.rA), A: best.A, d0: best.d0, rA: best.rA };
   }
   if (!n) return R;
-  R.ok = true; R.decks = V.slice(0, n); R.pads = best.pads; R.flights = best.flights; R.stairs = best.stairs;
+  R.ok = true; R.decks = V.slice(0, n); R.pads = best.pads; R.flights = best.flights; R.spirals = best.spirals || []; R.stairs = best.stairs;
   if (mode === 'prom') { R.path = best.path; R.pauseIx = best.pauseIx; }
-  else {
+  else if (R.decks[n - 1].top) {   // the flat top: across the middle to the far side, and the pause looks out over the rings
+    const top = R.decks[n - 1], up = best.path.slice(), m = best.lp ? best.lp.m : 90, far = m + 180, e = top.r1 - 1.5;
+    for (let t = 1; t <= 8; t++) { const x = top.rm + (-e - top.rm) * t / 8; up.push([...plP(x, m), top.h]); }
+    R.pauseIx = up.length - 1; R.path = up.concat(up.slice(0, -1).reverse()); R.look = [...plP(R0 + 8, far), WY + 3];
+  } else {
     const top = R.decks[n - 1], up = best.path.slice(), lp = best.lp, d = best.lastD, m = lp ? lp.m : (top.a0 + top.a1) / 2;
     // along the top deck from where the last stair lands, on round the way it was going, up to half a turn or the deck's end
     const lim = top.a1 - top.a0 >= 360 - 1e-6 ? m + d * 180 : d > 0 ? Math.min(m + 180, nrm(top.a1, m + 180) - degAt(1.5, top.rm)) : Math.max(m - 180, nrm(top.a0, m - 180) + degAt(1.5, top.rm));
@@ -2625,12 +2797,13 @@ function upperPlan(mode, cap = true) {
 // Rails: every open edge of a deck or landing (an edge that meets another walking surface at its level, or the end of a flight, is left open), and both
 // sides of every flight. Each run is a list of plan points with the walking surface's height; arcs are followed in short chords.
 function railRuns(R) {
-  const runs = [], st = 0.25, { pads, flights } = R;
+  const runs = [], st = 0.25, { pads, flights } = R, sps = R.spirals || [];
   const nearEnd = (f, u, c, at) => Math.abs(u - at) * DEG * c <= 0.3;
   const covered = (self, x, y, ix, iy) => pads.some(p => p !== self && Math.abs(p.h - self.h) < 0.05 && inPad(p, x, y))
     || flights.some(f => { const [u, c] = fUC(f, x, y); if (c < f.b0 - 0.02 || c > f.b1 + 0.02) return false; return (nearEnd(f, u, c, f.u0) && Math.abs(f.h0 - self.h) < 0.3) || (nearEnd(f, u, c, f.u1) && Math.abs(f.h1 - self.h) < 0.3); })
     || pads.some(p => p.h > self.h + 0.5 && p.h < self.h + RAILS.guard.h + 0.5 && inPad(p, ix, iy, -0.02))
-    || flights.some(f => { const [u, c] = fUC(f, ix, iy), [a, b] = sortR(f.u0, f.u1), e = degAt(0.05, c); return f.m > 1 && c > f.b0 && c < f.b1 && u > a - e && u < b + e; });
+    || flights.some(f => { const [u, c] = fUC(f, ix, iy), [a, b] = sortR(f.u0, f.u1), e = degAt(0.05, c); return f.m > 1 && c > f.b0 && c < f.b1 && u > a - e && u < b + e; })
+    || sps.some(sp => inSp(sp, x, y, self.h) || inSp(sp, ix, iy, null, 0.1));   // the way onto a spiral's top landing; nothing where a spiral stands on the edge
   const push = (free, o) => {   // the free stretches of one edge, as runs
     for (let i = 0; i < free.length;) {
       if (!free[i]) { i++; continue; }
@@ -2640,7 +2813,8 @@ function railRuns(R) {
   };
   for (const p of pads) {
     const o = 0.07;
-    for (const [rr, sg] of [[p.r1, 1], [p.r0, -1]]) {   // the outer and inner arcs
+    for (const [rr, sg] of [[p.r1, 1], [p.r0, -1]]) {   // the outer and inner arcs (a disc has no inner one)
+      if (rr < 0.5) continue;
       const n = Math.max(1, Math.round((p.a1 - p.a0) * DEG * rr / st)), free = [];
       for (let i = 0; i < n; i++) { const a = p.a0 + (p.a1 - p.a0) * (i + 0.5) / n, [x, y] = plP(rr + sg * 0.15, a), [ix, iy] = plP(rr - sg * 0.12, a); free.push(!covered(p, x, y, ix, iy)); }
       push(free, (i, j) => { const a = p.a0 + (p.a1 - p.a0) * i / n, b = p.a0 + (p.a1 - p.a0) * j / n, k = Math.max(1, Math.ceil(Math.abs(b - a) * DEG * rr / 3)), out = []; for (let q = 0; q <= k; q++) out.push([...plP(rr - sg * o, a + (b - a) * q / k), p.h]); return out; });
@@ -2660,6 +2834,11 @@ function railRuns(R) {
       runs.push(out);
     }
   }
+  for (const sp of sps) {   // a spiral's outer edge, from the first riser round the top landing, open where a bridge or deck meets it
+    const tot = sp.T + sp.LT, n = Math.max(2, Math.round(tot * DEG * sp.R / st)), free = [], th = q => (sp.s + sp.d * q) * DEG;
+    for (let i = 0; i < n; i++) { const q = tot * (i + 0.5) / n, h = spH(sp, q, true), x = sp.cx + (sp.R + 0.15) * Math.cos(th(q)), y = sp.cy + (sp.R + 0.15) * Math.sin(th(q)); free.push(!pads.some(p => Math.abs(p.h - h) < 0.05 && inPad(p, x, y))); }
+    push(free, (i, j) => { const q0 = tot * i / n, q1 = tot * j / n, k = Math.max(1, Math.ceil((q1 - q0) * DEG * sp.R / 1.2)), out = []; for (let q = 0; q <= k; q++) { const t = q0 + (q1 - q0) * q / k; out.push([sp.cx + (sp.R - 0.07) * Math.cos(th(t)), sp.cy + (sp.R - 0.07) * Math.sin(th(t)), spH(sp, t, true)]); } return out; });
+  }
   return runs;
 }
 // is a plan point (with a height range) under, on or beside a deck or a stair? Banners and planters keep out of them.
@@ -2667,7 +2846,8 @@ function upperHit(x, y, y0, y1, pad = 0.3, stairs = false) {   // stairs: only t
   if (!UPPER || !UPPER.ok) return false;
   const inS = (r0, r1, a0, a1, lo, hi) => y1 >= lo && y0 <= hi && inPad({ r0, r1, a0, a1 }, x, y, pad);
   return UPPER.pads.some(p => !(stairs && p.kind === 'deck') && inS(p.r0, p.r1, p.a0, p.a1, p.h - DECK_T - 1, p.h + 8))
-    || UPPER.flights.some(f => { const [a, b] = sortR(f.u0, f.u1); return inS(f.b0, f.b1, a, b, Math.min(f.h0, f.h1) - 1.5, Math.max(f.h0, f.h1) + 8); });
+    || UPPER.flights.some(f => { const [a, b] = sortR(f.u0, f.u1); return inS(f.b0, f.b1, a, b, Math.min(f.h0, f.h1) - 1.5, Math.max(f.h0, f.h1) + 8); })
+    || (UPPER.spirals || []).some(sp => y1 >= sp.h0 - 1.5 && y0 <= sp.h1 + 8 && Math.hypot(x - sp.cx, y - sp.cy) <= sp.R + pad);
 }
 // a box from a to b with a w × dp section (dp vertical), for stringers
 function beamR(list, a, b, w, dp) { const len = a.distanceTo(b), g = new THREE.BoxGeometry(w, dp, len); g.lookAt(new V3().subVectors(b, a)); g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); list.push(g); }
@@ -2692,6 +2872,12 @@ function buildUpper(G, bearK) {
       rod(G.metal, P(RO[0] + 0.05, yb - PHI2), P(v.r0 + PROM_W * 0.72, yb - 0.08), 0.16);
       beamR(G.metal, P(RO[0] + 0.05, yb - 0.17), P(v.r1 - 0.15, yb - 0.17), 0.16, 0.3);
     }
+  }
+  for (const sp of R.spirals || []) {   // spirals (12 Dec): stone treads and landings cantilevered from a metal core
+    const tmp = [];
+    for (const w of sp.w) { const [a, b] = sortR(sp.s + sp.d * w.p0, sp.s + sp.d * w.p1); annSeg(tmp, SP_CORE - 0.02, sp.R, a, b, a, b, w.h - (w.land ? DECK_T : 0.2), w.h, { bottom: true }); }
+    tmp.forEach(g => g.translate(sp.cx, 0, -sp.cy)); DK.push(...tmp);
+    const y0 = sp.h0 - 0.05, y1 = sp.h1 + rm.h + 0.25, g = fixCylUV(new THREE.CylinderGeometry(SP_CORE, SP_CORE, y1 - y0, 20)); g.translate(sp.cx, (y0 + y1) / 2, -sp.cy); G.metal.push(g);
   }
   for (const f of R.flights) {
     for (let i = 1; i < f.m; i++) {
@@ -2724,33 +2910,36 @@ function syncUpperUi() {
   UPPER_OK = {};
   for (const o of opts) { if (o.value === 'off') continue; const p = upperPlan(o.value, false); UPPER_OK[o.value] = p; o.disabled = !p.ok; }
   CAP = domeCap();
-  $('#rails').disabled = m === 'off';
+  $('#rails').disabled = m === 'off'; $('#stairs').disabled = m === 'off'; $('#upTop').disabled = m === 'off' || m === 'prom';
   const btn = document.querySelector('#views button[data-v="up"]'), live = !!(UPPER && UPPER.ok);
   if (btn) { btn.disabled = !live; btn.title = live ? 'Climb the stairs to the upper walkways' : m === 'off' ? 'Choose Upper walkways under Form first' : 'No upper walkway is built in this design'; }
   $('#upperNote').textContent = upperNoteText();
 }
+const SPIRAL_NOTE = 'Spiral stairs, where one fits, are Ø 8′ or 4Φ ft (6′-5⅝″) round a 2/Φ ft core: 18 treads a turn, 6¾″ deep at the walk line Φ ft out (12″ from the core), risers 7″ at most, a quarter-turn landing every 12′ of rise and Φ⁴ ft clear under each turn; elsewhere the stair stays curved. A spiral is not an exit stair in most codes, so a public build keeps a curved stair as well.';
 function upperNoteText() {
   const m = upperMode(), off = Object.entries(UPPER_OK).filter(([, p]) => !p.ok).map(([k, p]) => UPPER_NAMES[k][0].toUpperCase() + UPPER_NAMES[k].slice(1) + ': ' + (p.why[0] || 'no room') + '.');
   const rails = railMode() === 'wire' ? 'Rails are a single wire hand-rail at 36″ on slim posts. A public build needs the 42″ cable guard wherever the drop is over 30″.' : 'Rails are a cable guard to 42″, cables 3½″ apart, as a public build needs wherever the drop is over 30″.';
-  const base = 'Decks follow the rings and the stairs curve with the circuits: risers 7″ at most on 11″ treads (at the inner edge), stairs 44″ (36″ where a circuit is narrow), a landing every 12′ of rise, 36″ clear on every deck, 8′ clear under it and Φ⁴ ft of headroom under a dome. The first stair stands on the plaza, clear of the entrance. Walk up (in the dock) climbs them.';
+  const base = 'Decks follow the rings, whole rings carried over the spoke corridors on the spoke walls, and the stairs curve with the circuits: risers 7″ at most on 11″ treads (at the inner edge), stairs 44″ (36″ where a circuit is narrow), a landing every 12′ of rise, 36″ clear on every deck, 8′ clear under it and Φ⁴ ft of headroom under a dome. The first stair stands on the plaza, clear of the entrance; inside the labyrinth it rises from the path in the outer circuit through a well in the terrace. The promenade’s stairs meet it at the golden-angle points, 137.5° round from the entrance each way. ' + SPIRAL_NOTE + ' A flat top closes over the center chamber at ring 4’s height (on the wall tops, over the paths and inside); it shades the center piece. Walk up (in the dock) climbs them.';
   if (m === 'off') return base + ' ' + rails + (off.length ? ' Greyed here: ' + off.join(' ') : '');
   if (!UPPER || !UPPER.ok) return 'None built: ' + (UPPER && UPPER.why.length ? UPPER.why.join('; ') : 'no room') + '. ' + base;
   return upperSpec() + '. ' + (UPPER.why.length ? 'Left out: ' + UPPER.why.join('; ') + '. ' : '') + rails;
 }
-const deckLevels = () => UPPER.decks.map(v => ftin(v.h - WY) + (UPPER.mode === 'prom' ? '' : ' (ring ' + (v.k + 1) + ')')).join(' · ');
+const deckLevels = () => UPPER.decks.map(v => ftin(v.h - WY) + (UPPER.mode === 'prom' ? '' : v.top ? ' (flat top)' : ' (ring ' + (v.k + 1) + ')')).join(' · ');
 function upperSpec() {
   const R = UPPER; if (!R || !R.ok) return upperMode() === 'off' ? 'none' : 'none built here';
-  const what = { walls: 'decks on the cornices of the rings, ' + ftin(R.decks[0].w) + ' wide', paths: 'terraces over the circuits, each on the ring outside it and against the ring inside it, ' + ftin(R.decks[0].w) + ' wide', prom: 'a promenade ' + ftin(PROM_W) + ' (Φ³ ft) wide on brackets all round the outer ring' }[R.mode];
-  return UPPER_NAMES[R.mode][0].toUpperCase() + UPPER_NAMES[R.mode].slice(1) + ': ' + what + '; deck surfaces ' + deckLevels() + ' above the floor, in stone slabs';
+  const what = { walls: 'decks on the cornices of the rings, ' + ftin(R.decks[0].w) + ' wide', paths: 'terraces over the circuits, each on the ring outside it and against the ring inside it, ' + ftin(R.decks[0].w) + ' wide', inner: 'terraces over the circuits as over the paths, ' + ftin(R.decks[0].w) + ' wide, the first stair rising from the path in the outer circuit through a well in its terrace', prom: 'a promenade ' + ftin(PROM_W) + ' (Φ³ ft) wide on brackets all round the outer ring' }[R.mode];
+  const top = R.decks[R.decks.length - 1].top ? '; a flat top ' + ftr(2 * R.decks[R.decks.length - 1].r1) + ' across over the center' : '';
+  return UPPER_NAMES[R.mode][0].toUpperCase() + UPPER_NAMES[R.mode].slice(1) + ': ' + what + (R.mode === 'prom' ? '' : ', whole rings over the spoke corridors') + top + '; deck surfaces ' + deckLevels() + ' above the floor, in stone slabs';
 }
 function stairSpec() {
   const R = UPPER; if (!R || !R.ok) return 'none';
-  const s = R.stairs.map(t => ftin(Math.abs(t.rise)) + ' rise in ' + t.n + ' risers of ' + ftin(Math.abs(t.r)).replace(/^0′-/, '') + ', ' + t.flights + (t.flights > 1 ? ' flights' : ' flight') + ', ' + ftin(t.run) + ' run, ' + Math.round(t.w * 12) + '″ wide');
-  const r0 = 'curved on the plaza at ' + ftr(2 * R.stairs[0].rA) + ' across';
-  return (R.mode === 'prom' ? 'one up on the west and one down on the east, ' + r0 + ', each ' + s[0] : s.length + (s.length > 1 ? ' stairs' : ' stair') + ', each the other way round (the first ' + r0 + ', the others curved on the circuits): ' + s.join('; ')) + '; 11″ treads at the inner edge, a landing at most every 12′ of rise';
+  const s = R.stairs.map(t => (t.spiral ? 'spiral Ø ' + ftr(t.spiral) + ', ' : '') + ftin(Math.abs(t.rise)) + ' rise in ' + t.n + ' risers of ' + ftin(Math.abs(t.r)).replace(/^0′-/, '') + ', ' + t.flights + (t.flights > 1 ? ' flights' : ' flight') + ', ' + (t.spiral ? (Math.round(t.turns * 4) / 4) + (Math.round(t.turns * 4) === 4 ? ' turn, ' : ' turns, ') + Math.round(t.w * 12) + '″ clear' : ftin(t.run) + ' run, ' + Math.round(t.w * 12) + '″ wide'));
+  const t0 = R.stairs[0], r0 = t0.spiral ? (t0.from === 'path' ? 'a spiral in the outer circuit, rising from the path through a well in the terrace' : 'a spiral on the plaza') : t0.from === 'path' ? 'curved in the outer circuit, rising from the path through a well in the terrace' : 'curved on the plaza at ' + ftr(2 * t0.rA) + ' across';
+  const sp = R.stairs.some(t => t.spiral) ? '; spirals: 18 treads a turn, 6¾″ at the walk line Φ ft from the center, a quarter-turn landing at most every 12′ of rise' : '';
+  return (R.mode === 'prom' ? 'one up on the west and one down on the east, meeting the deck at the golden-angle points (137.5° from the entrance each way), ' + r0 + ', each ' + s[0] : s.length + (s.length > 1 ? ' stairs' : ' stair') + ', each the other way round (the first ' + r0 + ', the others on the terraces or circuits): ' + s.join('; ')) + '; curved treads 11″ at the inner edge, a landing at most every 12′ of rise' + sp;
 }
 const railSpec = () => railMode() === 'wire' ? 'single wire hand-rail at 36″ on slim posts at most Φ³ ft apart, both sides of every stair and deck (a public build needs the 42″ cable guard where the drop is over 30″)' : 'cable guard to 42″ with cables 3½″ apart, posts at most Φ³ ft apart, both sides of every stair and deck';
-const upperSig = () => UPPER && UPPER.ok ? UPPER.mode + JSON.stringify(UPPER.decks.map(v => [v.k, +v.h.toFixed(2), +v.a0.toFixed(1), +v.r0.toFixed(2)])) + UPPER.pads.length : '';
+const upperSig = () => UPPER && UPPER.ok ? UPPER.mode + JSON.stringify(UPPER.decks.map(v => [v.k, +v.h.toFixed(2), +v.a0.toFixed(1), +v.r0.toFixed(2)])) + UPPER.pads.length + JSON.stringify(UPPER.spirals.map(s => [+s.cx.toFixed(2), +s.cy.toFixed(2), s.R])) : '';
 const pathLen = P => { let s = 0; for (let i = 1; i < P.length; i++) s += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1], P[i][2] - P[i - 1][2]); return s; };
 function buildMonument() {
   const upWas = walk && walk.up ? JSON.stringify(UPPER && UPPER.path) : null;
@@ -2900,6 +3089,7 @@ function buildPeople() {
   const curve = walkCurves.in;
   for (const f of [0.2, 0.33, 0.47, 0.62, 0.78, 0.9]) {
     const p = curve.getPointAt(f), tg = curve.getTangentAt(f), side = new V3(-tg.z, 0, tg.x).multiplyScalar((f * 10 % 2 > 1 ? 1 : -1) * Math.min(2.4, P * 0.24));
+    if (upperHit(p.x + side.x, -(p.z + side.z), WY, WY + 6, 0.6, true)) continue;   // not on a stair that rises from the path (12 Dec)
     add(p.x + side.x, WY, p.z + side.z, Math.atan2(tg.x, tg.z), 1, 0.92 + r() * 0.14);
   }
   if (RC > 4) add(-5.6 * RC / RC0, WY, -2.6 * RC / RC0, 2.2, 0);
@@ -3113,7 +3303,7 @@ function updateUp(dt) {
   let target;
   if (walk.phase === 'pause') {
     walk.t += dt * Math.min(2, speed / 4.5);
-    const p = upAt(walk.s); target = new V3(0, Math.max(WY + EYE, p.y - 20), 0);   // in and down over the rings, toward the center
+    const p = upAt(walk.s); target = UPPER && UPPER.look ? new V3(UPPER.look[0], UPPER.look[2], -UPPER.look[1]) : new V3(0, Math.max(WY + EYE, p.y - 20), 0);   // in and down over the rings, toward the center (out over them from the flat top)
     if (walk.t > 6.5) walk.phase = 'down';
   } else {
     const end = walk.phase === 'go' ? walk.at : walk.L;
@@ -3192,6 +3382,11 @@ function drawPlan(d, dome) {
       s.push(secPoly(q.b0, q.b1, a, b));
       const dd = []; for (let i = 1; i < q.m; i++) { const u = q.u0 + q.d * i * q.tt, [x0, y0] = P2(q.b0, u), [x1, y1] = P2(q.b1, u); dd.push(`M${f(x0)} ${f(-y0)}L${f(x1)} ${f(-y1)}`); }
       s.push(`<path d="${dd.join('')}" stroke="#5d564b" stroke-width=".1" fill="none"/>`);
+    });
+    UPPER.spirals.forEach(sp => {   // spirals (12 Dec): the circle, a line at every tread and landing edge, the core
+      const C = (r, a) => [sp.cx + r * Math.cos(a * DEG), sp.cy + r * Math.sin(a * DEG)], dd = [];
+      sp.w.forEach(w => [w.p0, w.p1].forEach(q => { const a = sp.s + sp.d * q, [x0, y0] = C(SP_CORE, a), [x1, y1] = C(sp.R, a); dd.push(`M${f(x0)} ${f(-y0)}L${f(x1)} ${f(-y1)}`); }));
+      s.push(`<circle cx="${f(sp.cx)}" cy="${f(-sp.cy)}" r="${f(sp.R)}" ${o}/><path d="${dd.join('')}" stroke="#5d564b" stroke-width=".1" fill="none"/><circle cx="${f(sp.cx)}" cy="${f(-sp.cy)}" r="${f(SP_CORE)}" fill="#5d564b"/>`);
     });
   }
   s.push(`<polyline fill="none" stroke="#b8432a" stroke-width=".55" stroke-dasharray="1.6 1.1" stroke-linejoin="round" points="${ROUTE.map(([x, y]) => f(x) + ',' + f(-y)).join(' ')}"/>`);
@@ -3279,11 +3474,11 @@ function secStates() {
   set('Show', SHOW_IDS.filter(id => el(id).checked).length + ' of ' + SHOW_IDS.length + ' on');
 }
 
-const KEYS = ['time', 'season', 'stone', 'metal', 'pattern', 'infill', 'dia', 'ratio', 'profile', 'upper', 'rails', 'roof', 'finish', 'centerPiece', 'niche', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'plaqueText'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tCascade', 'tBanners', 'tChimes', 'tGlobes', 'tVines', 'tPlanters', 'tPlaque', 'tBannerImg'];
+const KEYS = ['time', 'season', 'stone', 'metal', 'pattern', 'infill', 'dia', 'ratio', 'profile', 'upper', 'rails', 'stairs', 'upTop', 'roof', 'finish', 'centerPiece', 'niche', 'inlay', 'bearing', 'mirror', 'lat', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor', 'plaqueText'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tCascade', 'tBanners', 'tChimes', 'tGlobes', 'tVines', 'tPlanters', 'tPlaque', 'tBannerImg'];
 // Before S10 one palette set both: bronze · travertine, silver · granite, gold · white marble, corten · concrete.
 const LEGACY_PALETTE = { bronze: ['travertine', 'bronze'], silver: ['granite', 'silver'], gold: ['marble', 'gold'], corten: ['concrete', 'steel'] };
 function save() { try { secStates(); } catch (e) {} try { const o = {}; KEYS.forEach(k => o[k] = $('#' + k).value); CHECKS.forEach(k => o[k] = $('#' + k).checked); o.heights = H; localStorage.setItem('phiCircle2', JSON.stringify(o)); } catch (e) {} syncPreset(); }
-const FIRST_LOAD = {"upper":"off","rails":"wire","dia":89,"ratio":2,"heights":[34,21,13,8],"torchStyle":"sconce","flameColor":"warm","torchCount":"std","roof":"open","finish":"glass","centerPiece":"fountain","niche":"none","inlay":"sun55","infill":"colonnade","stone":"travertine","metal":"gold","pattern":"ashlar","bearing":"180","mirror":"0","lat":"41.9","season":"172","windDir":"sw","windStr":"light","bannerColor":"red","arcRate":"lively","arcColor":"violet","seq":true,"oculus":true,"torches":false,"drains":true,"ivy":true,"floor":true,"rills":true,"reflect":true,"spouts":false,"cascade":false,"banners":false,"chimes":false,"globes":false,"vines":true,"planters":false,"plaque":false,"bannerImg":false,"time":11.75};
+const FIRST_LOAD = {"upper":"off","rails":"wire","stairs":"curved","upTop":"open","dia":89,"ratio":2,"heights":[34,21,13,8],"torchStyle":"sconce","flameColor":"warm","torchCount":"std","roof":"open","finish":"glass","centerPiece":"fountain","niche":"none","inlay":"sun55","infill":"colonnade","stone":"travertine","metal":"gold","pattern":"ashlar","bearing":"180","mirror":"0","lat":"41.9","season":"172","windDir":"sw","windStr":"light","bannerColor":"red","arcRate":"lively","arcColor":"violet","seq":true,"oculus":true,"torches":false,"drains":true,"ivy":true,"floor":true,"rills":true,"reflect":true,"spouts":false,"cascade":false,"banners":false,"chimes":false,"globes":false,"vines":true,"planters":false,"plaque":false,"bannerImg":false,"time":11.75};
 function firstLoad() {   // nothing saved yet: set the controls to the default design (the boot code builds from them)
   const c = FIRST_LOAD;
   CFG_SEL.forEach(k => { $('#' + k).value = c[k]; });
@@ -3423,9 +3618,9 @@ function designNotes() {
 // A design is a flat JSON object (getConfig). Named presets are full designs; "My presets" live in localStorage; Copy/Paste JSON
 // moves a design between browsers and sites. Unknown or invalid keys are ignored, so a partial object is a valid design too.
 const CFG_APP = 'phi-circular-labyrinth', MYKEY = 'phiCircle2.presets', MY_MAX = 30;
-const CFG_SEL = ['upper', 'rails', 'torchStyle', 'flameColor', 'torchCount', 'roof', 'finish', 'centerPiece', 'niche', 'inlay', 'infill', 'stone', 'metal', 'pattern', 'bearing', 'mirror', 'lat', 'season', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor'];
+const CFG_SEL = ['upper', 'rails', 'stairs', 'upTop', 'torchStyle', 'flameColor', 'torchCount', 'roof', 'finish', 'centerPiece', 'niche', 'inlay', 'infill', 'stone', 'metal', 'pattern', 'bearing', 'mirror', 'lat', 'season', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor'];
 const CFG_CHK = { seq: 'tSeq', oculus: 'tOculus', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor', rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', cascade: 'tCascade', banners: 'tBanners', chimes: 'tChimes', globes: 'tGlobes', vines: 'tVines', planters: 'tPlanters', plaque: 'tPlaque', bannerImg: 'tBannerImg' };
-const CFG_DEFAULT = { upper: 'off', rails: 'wire', torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, dia: DIA0, ratio: RATIO0, heights: PROFILES.evenInv, roof: 'grand', finish: 'glass', oculus: true, centerPiece: 'sphere', niche: 'none', inlay: 'sun34', infill: 'open', stone: 'travertine', metal: 'bronze', pattern: 'ashlar', torches: true, drains: true, ivy: true, floor: true, rills: false, reflect: false, spouts: false, cascade: false, banners: true, chimes: true, globes: true, vines: true, planters: true, plaque: false, bannerImg: false, arcRate: 'lively', arcColor: 'violet', bannerColor: 'red', windDir: 'sw', windStr: 'light', time: 14, season: '80' };
+const CFG_DEFAULT = { upper: 'off', rails: 'wire', stairs: 'curved', upTop: 'open', torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, dia: DIA0, ratio: RATIO0, heights: PROFILES.evenInv, roof: 'grand', finish: 'glass', oculus: true, centerPiece: 'sphere', niche: 'none', inlay: 'sun34', infill: 'open', stone: 'travertine', metal: 'bronze', pattern: 'ashlar', torches: true, drains: true, ivy: true, floor: true, rills: false, reflect: false, spouts: false, cascade: false, banners: true, chimes: true, globes: true, vines: true, planters: true, plaque: false, bannerImg: false, arcRate: 'lively', arcColor: 'violet', bannerColor: 'red', windDir: 'sw', windStr: 'light', time: 14, season: '80' };
 const PRESETS = {
   classic: { label: 'Classic pyramid', note: 'Walls 5′ · 13′ · 21′ · 21′ at 1 : Φ⁴ under a ribbed stone center dome. Limestone and gold, ashlar, brazier torches, the 55 · 89 sunflower floor, rills and a reflecting ring, banners and vines, on a spring-equinox afternoon.',
     cfg: { dia: 89, ratio: 6, heights: [5, 13, 21, 21], torchStyle: 'brazier', flameColor: 'warm', torchCount: 'std', roof: 'center', finish: 'stone', centerPiece: 'none', niche: 'cycle', inlay: 'sun55', infill: 'open', stone: 'limestone', metal: 'gold', pattern: 'ashlar', bearing: '180', mirror: '1', lat: '41.9', season: '80', windDir: 'sw', windStr: 'light', arcRate: 'lively', arcColor: 'violet', seq: true, oculus: true, torches: true, drains: true, ivy: true, floor: true, rills: true, reflect: true, spouts: true, cascade: false, banners: true, chimes: false, globes: false, vines: true, planters: true, plaque: false, bannerImg: false, time: 14 } },
@@ -3477,6 +3672,8 @@ function applyConfig(c) {
   if (c.time !== undefined) $('#time').value = c.time;
   if (c.upper === undefined) $('#upper').value = 'off';   // a design from before S25 has no upper walkways
   if (c.rails === undefined) $('#rails').value = 'wire';
+  if (c.stairs === undefined) $('#stairs').value = 'curved';   // designs from before 12 Dec: curved stairs, the center open
+  if (c.upTop === undefined) $('#upTop').value = 'open';
   if (c.heights) H = c.heights.slice();
   if (c.dia !== undefined) $('#dia').value = c.dia;
   if (c.ratio !== undefined) $('#ratio').value = c.ratio;
@@ -3651,7 +3848,7 @@ function bindUI() {
   const rebuild = () => { const ps = upperSig(); syncRoofOptions(); buildMonument(); if (upperSig() !== ps) buildPeople(); markView(current); updateSun(); save(); };
   for (const id of ['roof', 'finish', 'centerPiece', 'niche', 'tOculus']) $('#' + id).addEventListener('change', () => busy(async () => { if (needStatues()) await ensureStatues(); rebuild(); }));
   // Upper walkways and rails (S25): a new deck plan stops a Walk up; the people on the decks follow
-  for (const id of ['upper', 'rails']) $('#' + id).addEventListener('change', () => busy(() => { const w = current === 'up'; if (w) stopWalk(true); buildMonument(); buildPeople(); if (w) goView('aerial'); else markView(current); updateSun(); save(); }));
+  for (const id of ['upper', 'rails', 'stairs', 'upTop']) $('#' + id).addEventListener('change', () => busy(() => { const w = current === 'up'; if (w) stopWalk(true); buildMonument(); buildPeople(); if (w) goView('aerial'); else markView(current); updateSun(); save(); }));
   $('#profile').addEventListener('change', e => busy(() => { if (e.target.value !== 'custom') H = PROFILES[e.target.value].slice(); rebuild(); }));
   // the ring sliders preview their height while dragged and build on release (S24)
   for (let k = 0; k < 4; k++) {
@@ -3791,7 +3988,7 @@ async function boot() {
   peopleGroup.visible = $('#tPeople').checked; plazaTrees.visible = $('#tTrees').checked; gtao.enabled = $('#tAO').checked;
   if (innerWidth < 1100) setSheet(false); else sheetOffset();
   offCur = offTarget; applyOffset(); camera.updateProjectionMatrix();
-  window.__lab = { upper: () => UPPER, upperPlan, railRuns, walk: () => walk, capAt, designNotes, setLayout: (a, b) => { setLayout(a, b); layoutRoute(); }, setRain, buildWater, get rainOn() { return rainOn; }, M, makeInlay, renderer, scene, camera, controls, goView, sunLight, REF: () => REF, walkCurves, get ROUTE() { return ROUTE; }, get INSIDE() { return INSIDE; }, get RO() { return RO; }, get RI() { return RI; }, get RC() { return RC; }, get CIRC() { return CIRC; }, get Q() { return Q; }, get H() { return H; }, domeFit, perf: PERF, stages: STAGES, busy: () => BUSY, statues: () => STATP, getConfig, applyConfig, presetCfg: k => ({ ...PRESETS[k].cfg }) };
+  window.__lab = { upper: () => UPPER, upperPlan, railRuns, spiralAt, spiralStep, climb, upperDecks, walk: () => walk, capAt, designNotes, setLayout: (a, b) => { setLayout(a, b); layoutRoute(); }, setRain, buildWater, get rainOn() { return rainOn; }, M, makeInlay, renderer, scene, camera, controls, goView, sunLight, REF: () => REF, walkCurves, get ROUTE() { return ROUTE; }, get INSIDE() { return INSIDE; }, get RO() { return RO; }, get RI() { return RI; }, get RC() { return RC; }, get CIRC() { return CIRC; }, get Q() { return Q; }, get H() { return H; }, domeFit, perf: PERF, stages: STAGES, busy: () => BUSY, statues: () => STATP, getConfig, applyConfig, presetCfg: k => ({ ...PRESETS[k].cfg }) };
   stage('scene', 75, 'Setting the stone…');
   await Promise.all([mats, plaza, grass.then(t => { M.grass.map = t; M.grass.needsUpdate = true; })]);
   stage('stone maps', 85, 'Lighting the sky…'); await frame();
