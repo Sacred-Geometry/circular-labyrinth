@@ -38,7 +38,7 @@ Mirrors the public steps in the owner's ledger. One step is one session and one 
 ## 7 Dec round · Settings, speed, walkways, people, v1.1
 - [x] S23 Settings in collapsible sections, new view order and a clarity edit (port) (Sonnet · medium)
 - [x] S24 Faster first load and faster settings (port) (Sonnet · high)
-- [ ] S25 Stairs, upper walkways and Walk up on the rings (Opus · high)
+- [x] S25 Stairs, upper walkways and Walk up on the rings (Opus · high)
 - [ ] S26 Lifelike people and rendering (port) (Sonnet · medium; milestone: run the outside audits after)
 - [ ] S27 README and SEO pass for v1.1 (Haiku · low)
 - [ ] S28 Release v1.1 on GitHub Pages (owner)
