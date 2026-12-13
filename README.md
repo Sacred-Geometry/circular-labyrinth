@@ -11,6 +11,7 @@ A lifelike 3D concept rendering of a circular labyrinth for a public park, 89′
 - In **Design**: wall-height profiles, a grand glass or stone dome with an oculus or a ribbed center dome with a lantern, center pieces including a large plasma globe, floor inlays (sunflower, Flower of Life, pentagrams or rings), entrance direction and mirror, torches, plasma globes, wind (with banners in any rainbow color) and water, ivy, vines and planters, floor lights and drainage.
 - **Statues** from a built-in CC0 library, set in the spoke recesses.
 - **Your own image**: one upload is cropped into the center inlay, an entrance plaque with your own inscription, and the banners.
+- **Backgrounds** (Site and sun): City park, Beach, Mountains, Forest, Desert, a small lake with gondolas, or an indoor museum with old-master style paintings and a seated Thinker. Each set changes only the site, the sky tint and the trees; they are built on demand from instanced scenery.
 - **Presets and saved designs**: five named presets (Classic pyramid, Pantheon, Glass pavilion, Garden hedge, Night fire), **My presets** saved in your browser, Copy/Paste JSON to share a design, and **Export PNG** of the current view.
 - **Entrance court and Marks view**: a Moon ring with a veil of rain, Φ obelisks and curved fountains at the entrance, and a golden spiral cascade for the center, framed in the Marks view.
 - In the dock: four material palettes and the wall style (open arcades, lattice screens, blind arcades, a walk-through Greek colonnade or hedges).
