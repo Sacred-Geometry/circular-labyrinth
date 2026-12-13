@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <title>Circular Labyrinth</title>
-<meta name="description" content="Lifelike 3D architectural rendering of the Circular Labyrinth, an 89 x 89 x 34 ft public park monument concept built on the golden ratio.">
+<meta name="description" content="Interactive 3D visualizer for the Circular Labyrinth, an 89 x 89 x 34 ft public park monument concept that uses the golden ratio.">
 <meta name="author" content="Sacred Geometry">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://sacred-geometry.github.io/circular-labyrinth/">
@@ -22,14 +22,14 @@
 <meta name="twitter:title" content="Circular Labyrinth">
 <meta name="twitter:description" content="A lifelike 3D concept of an 89 x 89 x 34 ft public park monument built on the golden ratio.">
 <meta name="twitter:image" content="https://sacred-geometry.github.io/circular-labyrinth/social/og.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Circular Labyrinth","url":"https://sacred-geometry.github.io/circular-labyrinth/","description":"A lifelike 3D concept of an 89 x 89 x 34 ft public park monument built on the golden ratio.","isPartOf":{"@type":"WebSite","name":"Sacred Geometry","url":"https://sacred-geometry.github.io/square-labyrinth/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Circular Labyrinth","url":"https://sacred-geometry.github.io/circular-labyrinth/","description":"An interactive 3D visualizer for an 89 x 89 x 34 ft public park monument concept that uses the golden ratio.","isPartOf":{"@type":"WebSite","name":"Sacred Geometry","url":"https://sacred-geometry.github.io/square-labyrinth/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: formal, calm, monumental: an architect's competition board, not a web app
    IDEA: the sibling sheet to the Phi Pyramidal Square Labyrinth: same title block, dock and plan sheet, so features port between the two
-   PICTURE: the full-bleed WebGL rendering of the 89 ft circular labyrinth in its round plaza, under a real sun
+   PICTURE: the full-bleed WebGL visualizer of the 89 ft circular labyrinth in its round plaza, under a real sun
    COLOUR and TYPE: travertine-white frosted panels, ink #1d1a16, statuary bronze accent; Cinzel inscription capitals + Figtree
    LAYOUT: title block top left, views and sun dock along the bottom, Design + Plan sheet on the right; stacks below 600px */
 :root{color-scheme:light dark;--panel:light-dark(rgba(250,248,244,.9),rgba(26,24,21,.88));--ink:light-dark(#1d1a16,#f1ece4);--muted:light-dark(#5b544a,#bdb4a6);--line:light-dark(rgba(29,26,22,.15),rgba(241,236,228,.16));--bronze:light-dark(#8a5a2b,#d6a86f);--chip:light-dark(rgba(29,26,22,.06),rgba(241,236,228,.09));--on:light-dark(#1d1a16,#f1ece4);--onInk:light-dark(#faf8f4,#1d1a16)}
@@ -203,7 +203,7 @@ a{color:var(--bronze)}
 <header id="title" class="glass">
   <button id="titleMin" class="x" aria-label="Minimize title">×</button>
   <h1>Circular Labyrinth</h1>
-  <p class="kick">Concept rendering for a public park monument · sibling site: <a href="https://sacred-geometry.github.io/square-labyrinth/">Square Labyrinth</a></p>
+  <p class="kick">Concept visualizer for a public park monument · sibling site: <a href="https://sacred-geometry.github.io/square-labyrinth/">Square Labyrinth</a></p>
   <p class="sub"><b id="sizeLine">89′ × 89′ × 34′</b> · <span id="subLine">wall to path 1 : 6.18</span></p>
 </header>
 
@@ -533,10 +533,10 @@ a{color:var(--bronze)}
         <option value="forest">Forest · dense, in mist</option>
         <option value="desert">Desert · dunes, rock</option>
         <option value="lake">Small lake · gondolas</option>
-        <option value="museum">Indoor museum · paintings</option>
+        <option value="museum">Indoor museum · art walls</option>
       </select></label>
     <label class="tog"><input type="checkbox" id="tSkyline">Distant skyline</label>
-    <div class="hint"><span class="hs">Swaps the site, sky tint and trees; the monument stays.</span><button type="button" class="info" aria-expanded="false" aria-controls="bgNote" aria-label="More about the background" title="More">ⓘ</button></div>
+    <div class="hint"><span class="hs">Swaps the site, sky tint and trees. The museum also lines the walls with art.</span><button type="button" class="info" aria-expanded="false" aria-controls="bgNote" aria-label="More about the background" title="More">ⓘ</button></div>
     <p class="more" id="bgNote" hidden></p>
     </div>
   </details>
@@ -627,14 +627,14 @@ a{color:var(--bronze)}
     <summary><span class="secName">More</span><span class="secState">About, the golden ratio, credits</span></summary>
     <div class="secBody">
       <h3>The golden ratio in the plan</h3>
-      <p>Every governing measure is a Fibonacci number or a power of Φ. On the default design the 89′ diameter and 34′ height are Fibonacci numbers, and 89 ÷ 34 = 2.618 ≈ Φ². Walls are Φ ft thick and paths 10 ft wide, so wall to path is 1 : 10/Φ = 1 : 6.18. Change the diameter or the wall : path ratio and the center chamber keeps its proportion of the circle while the walls and paths share the rest; ring heights step through Fibonacci numbers 3 to 55 ft. The spoke corridors are 10/Φ ft wide, the parapet sill is 2Φ ft, the cornice 1/Φ ft and the plinth 1/Φ ft.</p>
-      <p>The arcade bays are Fibonacci counts, 34 · 21 · 13 · 8 from the outer ring in. Even-step profiles divide the 34′ apex into fifths, 6′-9⅝″ each, so the tallest point stays at 89 ÷ Φ². Fibonacci heights 5 · 8 · 13 · 21 rise by Φ ring to ring. The ribbed center dome and its lantern split their rise Φ² : 1. The center floor is a sunflower: seeds on the golden angle, read as 34 spirals one way and 55 the other (or 55 and 89). Each oculus is its dome's diameter ÷ Φ⁴, so the grand dome's is 13′. The plaza is Ø 144′ = 89 × Φ, and the 34 center drains are set on the golden angle, 137.5°.</p>
-      <p>The stone is laid to the same measures. Ashlar courses are Φ ft high with blocks 2Φ long, so each course is a 1 : 2Φ block and four blocks make the 8Φ ft texture repeat. Herringbone bricks are Φ × 2Φ ft. The spiral paving uses the Fibonacci squares 8 · 5 · 3 · 2 · 1 · 1 ft, which fill a 13′ × 8′ rectangle, and a quarter-circle through each square draws the golden spiral. Opus incertum has no fixed module, only stones averaging Φ ft across.</p>
-      <p>Water follows the same measures. A rill is 1/Φ ft wide between curbs 1/Φ² wide and 1/Φ³ high, with the water 1/Φ⁴ deep. The reflecting ring is Φ² ft wide and stands Φ² ft outside the plinth, open on the entrance causeway. Eight spouts and thirteen drum scuppers keep to Fibonacci counts, and the cascade sheets are Φ ft wide. Every spout and rill feeds the slot drains, which run on to the outer channel.</p>
+      <p>Several governing measures are Fibonacci-sequence numbers or powers of Φ. On the default design the 89′ diameter and 34′ height are Fibonacci numbers, and 89 ÷ 34 = 2.618 ≈ Φ². Walls are Φ ft thick and paths 10 ft wide, so wall to path is 1 : 10/Φ = 1 : 6.18. Change the diameter or the wall : path ratio and the center chamber keeps its proportion of the circle while the walls and paths share the rest; ring heights step through Fibonacci numbers 3 to 55 ft. The spoke corridors are 10/Φ ft wide, the parapet sill is 2Φ ft, the cornice 1/Φ ft and the plinth 1/Φ ft.</p>
+      <p>The arcade bays are Fibonacci counts, 34 · 21 · 13 · 8 from the outer ring in. Even-step profiles divide the 34′ apex into fifths, 6′-9⅝″ each, so the tallest point stays at 89 ÷ Φ². Fibonacci heights 5 · 8 · 13 · 21 rise by roughly Φ from ring to ring. The ribbed center dome and its lantern split their rise Φ² : 1. The center floor is a sunflower: seeds on the golden angle, read as 34 spirals one way and 55 the other (or 55 and 89). Each oculus is its dome's diameter ÷ Φ⁴, so the grand dome's is about 13′. The plaza is Ø 144′, about 89 × Φ, and the 34 center drains are set on the golden angle, 137.5°.</p>
+      <p>The stone follows related measures. Ashlar courses are Φ ft high with blocks 2Φ long, so each course is a 1 : 2Φ block and four blocks make the 8Φ ft texture repeat. Herringbone bricks are Φ × 2Φ ft. The spiral paving uses the Fibonacci squares 8 · 5 · 3 · 2 · 1 · 1 ft, which fill a 13′ × 8′ rectangle, and a quarter-circle through each square draws the golden spiral. Opus incertum has no fixed module, only stones averaging Φ ft across.</p>
+      <p>Water follows the same measures. A rill is 1/Φ ft wide between curbs 1/Φ² wide and 1/Φ³ high, with the water 1/Φ⁴ deep. The reflecting ring is Φ² ft wide and stands Φ² ft outside the plinth, open on the entrance causeway. Eight spouts and thirteen drum scuppers keep to Fibonacci counts, and the cascade sheets are Φ ft wide. The spouts and rills feed the slot drains, which run on to the outer channel.</p>
       <h3>About the design</h3>
       <p>A labyrinth is not a maze: there is one path and no wrong turns. From the south doorway a straight spoke corridor runs to the innermost circuit. Walk it counterclockwise, step out and walk the middle circuit clockwise, then step out again and walk the outer circuit counterclockwise. A second spoke beside the first then delivers you to the center. The plan follows the 4-ring study model, with paths widened to golden proportions.</p>
       <h3>Credits</h3>
-      <p>Concept: <a href="https://bronzesquare.wixsite.com/labyrinth/other-labyrinths">Bronze Square Labyrinth, other labyrinths</a> by Giacomo Aureo. Sibling project: <a href="https://sacred-geometry.github.io/square-labyrinth/">Phi Pyramidal Square Labyrinth</a>. Source code: <a href="https://github.com/Sacred-Geometry/circular-labyrinth">Sacred-Geometry/circular-labyrinth</a>. Rendered with three.js.</p>
+      <p>Concept: <a href="https://bronzesquare.wixsite.com/labyrinth/other-labyrinths">Bronze Square Labyrinth, other labyrinths</a> by Giacomo Aureo. Sibling project: <a href="https://sacred-geometry.github.io/square-labyrinth/">Phi Pyramidal Square Labyrinth</a>. Source code: <a href="https://github.com/Sacred-Geometry/circular-labyrinth">Sacred-Geometry/circular-labyrinth</a>. Built with three.js.</p>
     </div>
   </details>
     <p class="fine" id="fineSun">Concept visualization for discussion. Not for construction.</p>
@@ -665,7 +665,7 @@ a{color:var(--bronze)}
   <p class="fine">Drag to orbit; the view turns round the entrance or the center piece.</p>
 </div>
 
-<nav id="dock" class="glass" aria-label="Rendering controls">
+<nav id="dock" class="glass" aria-label="Visualizer controls">
   <div class="grp" id="views" role="group" aria-label="Camera views">
     <button data-v="aerial">Aerial</button>
     <button data-v="elevation">Elevation</button>
@@ -1151,6 +1151,16 @@ function drawBg(c, k) {
     };
     ship(W * 0.28, Ht * 0.62, 1.25); ship(W * 0.82, Ht * 0.58, 0.6);
     x.fillStyle = 'rgba(0,0,0,0.25)'; x.fillRect(0, Ht * 0.56, W, 2); aged();
+  } else if (k === 'art4') {   // a 13 : 8 rectangle tiled by squares of 8 · 5 · 3 · 2 · 1 · 1 with the spiral through them (a modern piece, painted here)
+    const u = W / 13, pal = ['#b3322a', '#e8dfc9', '#1f4f7a', '#e7b53b', '#2d2d2b', '#e8dfc9'];
+    x.fillStyle = '#e8dfc9'; x.fillRect(0, 0, W, Ht);
+    const sq = [[0, 0, 8, 8, 8], [8, 0, 5, 8, 5], [10, 5, 3, 10, 5], [8, 6, 2, 10, 6], [8, 5, 1, 9, 6], [9, 5, 1, 9, 6]];   // x, y, side, arc centre x, y (in units); the spiral runs from corner to corner of each square
+    const ends = [[[0, 8], [8, 0]], [[8, 0], [13, 5]], [[13, 5], [10, 8]], [[10, 8], [8, 6]], [[8, 6], [9, 5]], [[9, 5], [10, 6]]];
+    sq.forEach(([sx, sy, s], i) => { x.fillStyle = pal[i]; x.fillRect(sx * u, sy * u, s * u, s * u); });
+    x.strokeStyle = '#14110e'; x.lineWidth = 3; sq.forEach(([sx, sy, s]) => x.strokeRect(sx * u, sy * u, s * u, s * u));
+    x.strokeStyle = '#f4ead0'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath();
+    sq.forEach(([, , , cx, cy], i) => { const [p0, p1] = ends[i], a0 = Math.atan2(p0[1] - cy, p0[0] - cx), a1 = Math.atan2(p1[1] - cy, p1[0] - cx); let d = a1 - a0; while (d > Math.PI) d -= 2 * Math.PI; while (d <= -Math.PI) d += 2 * Math.PI; x.arc(cx * u, cy * u, Math.hypot(p0[0] - cx, p0[1] - cy) * u, a0, a1, d < 0); });
+    x.stroke(); aged();
   } else { x.fillStyle = '#808080'; x.fillRect(0, 0, W, Ht); }
   return c;
 }
@@ -2616,7 +2626,7 @@ function updateRainHud(d, dome) {
     const roofA = pi * dome.a ** 2, openA = pi * R0 ** 2 - roofA;
     li.push(`<b>Center dome and lantern</b> shed ${f(gpm(roofA))} gal/min onto the circuit around the chamber, where the ring slots catch it.`);
     li.push(`<b>Open paths and wall tops</b> (${f(openA)} sq ft) receive ${f(gpm(openA))} gal/min. Each ring has a slot drain along its inner face; they run to the entrance and ${out}.`);
-  } else li.push(`<b>Open to the sky:</b> the plan (${f(pi * R0 ** 2)} sq ft) receives <b>${f(gpm(pi * R0 ** 2))} gal/min</b>. The chamber's 34 golden-angle drains and the slots at every ring and spoke carry it to the entrance and ${out}.`);
+  } else li.push(`<b>Open to the sky:</b> the plan (${f(pi * R0 ** 2)} sq ft) receives <b>${f(gpm(pi * R0 ** 2))} gal/min</b>. The chamber's 34 golden-angle drains and the slots along the rings and spokes carry it toward the entrance and ${out}.`);
   if (wetOn('rills') || wetOn('spouts')) li.push((wetOn('rills') ? 'The rills end in grates' : '') + (wetOn('rills') && wetOn('spouts') ? ' and the spouts' : wetOn('spouts') ? 'The spouts' : '') + ' pour into the slot drains, so they join the same network.');
   $('#rainTxt').innerHTML = li.map(t => '<li>' + t + '</li>').join('');
 }
@@ -3943,19 +3953,6 @@ function buildMuseum(S) {
   const Rb = []; for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, c = Math.cos(a), s = Math.sin(a); rod(Rb, new V3(c * HS, HH, s * HS), new V3(c * HS * 0.62, HH + 22, s * HS * 0.62), 0.5); }
   for (const [y, f] of [[HH, 1], [HH + 22, 0.62]]) for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, a2 = a + Math.PI / 2; rod(Rb, new V3(Math.cos(a) * HS * f, y, Math.sin(a) * HS * f), new V3(Math.cos(a2) * HS * f, y, Math.sin(a2) * HS * f), 0.6); }
   rod(Rb, new V3(-HS, HH, 0), new V3(HS, HH, 0), 0.5); rod(Rb, new V3(0, HH, -HS), new V3(0, HH, HS), 0.5); S.root.add(meshOf(Rb, bronze, false));
-  // four old pictures on the wall inside the door, each lit by a lamp
-  const gilt = S.envMat(new THREE.MeshStandardMaterial({ color: '#b88a2e', metalness: 0.85, roughness: 0.35 })), lampM = S.mat(new THREE.MeshStandardMaterial({ color: '#fff0cc', emissive: '#ffd9a0', emissiveIntensity: 1.4, roughness: 0.5 }));
-  const art = [['art1', 34, 21, -32, 'landscape'], ['art0', 13, 21, -63.5, 'portrait'], ['art2', 21, 13, 25.5, 'still life'], ['art3', 21, 13, 54.5, 'harbour at dusk']], pz = HX - 0.5, cy = 19;
-  const pics = new THREE.Group(); S.root.add(pics);
-  art.forEach(([k, w, h, dx]) => {
-    const pw = Math.round(w * 15), ph = Math.round(h * 15), cm = S.mat(new THREE.MeshStandardMaterial({ roughness: 0.7 })); S.map(cm, k, pw, ph, 1, 1, true);
-    const cvs = new THREE.Mesh(new THREE.PlaneGeometry(w, h), cm); cvs.position.set(xd + dx, cy, pz + 0.12); cvs.rotation.y = Math.PI; cvs.userData.noAO = true; pics.add(cvs);
-    const F = [], fw = 0.9, fd = 0.5, add = (px, py, sx, sy) => { const g = dropFace(new THREE.BoxGeometry(sx, sy, fd), 4); g.translate(px, py, 0); F.push(g); };
-    add(0, h / 2 + fw / 2, w + 2 * fw, fw); add(0, -h / 2 - fw / 2, w + 2 * fw, fw); add(-w / 2 - fw / 2, 0, fw, h); add(w / 2 + fw / 2, 0, fw, h);
-    const fm = meshOf(F, gilt, false); fm.position.set(xd + dx, cy, pz + 0.12); fm.userData.noAO = true; pics.add(fm);
-    const arm = new THREE.Mesh(dropFace(new THREE.BoxGeometry(w * 0.4, 0.28, 0.3), 4), lampM); arm.position.set(xd + dx, cy + h / 2 + fw + 1.4, pz - 0.5); pics.add(arm);
-    const sup = new THREE.Mesh(dropFace(new THREE.BoxGeometry(0.12, 1.4, 0.12), 4), gilt); sup.position.set(xd + dx, cy + h / 2 + fw + 0.7, pz - 0.3); pics.add(sup);
-  });
   // The Thinker on a stone plinth in Φ tiers, on the axis between the door and the labyrinth
   const F0 = 9, pu = plinthUnit(), tz = 128, ph = pu.h * F0, tg = thinkerGeo();
   const pl = meshOf(pu.S.map(g => g.clone().scale(F0, F0, F0)), M.stone, true); pl.position.set(xd, 0, tz); pl.userData.noAO = true; S.root.add(pl);
@@ -3966,7 +3963,101 @@ function buildMuseum(S) {
   for (let i = 0; i < 8; i++) { const a = (22.5 + i * 45 + 10) * DEG, r = 92, x = Math.cos(a) * r, z = -Math.sin(a) * r; if (z > 40 && Math.abs(x) < 24) continue; bn.push([x, 0, z, Math.atan2(x, z), 1]); }
   const seat = new THREE.BoxGeometry(9, 0.5, 2.2).translate(0, 1.6, 0), legs = [new THREE.BoxGeometry(0.5, 1.6, 2).translate(-3.8, 0.8, 0), new THREE.BoxGeometry(0.5, 1.6, 2).translate(3.8, 0.8, 0)];
   bgInst(S.root, bgMerge([seat, ...legs]), S.mat(new THREE.MeshStandardMaterial({ color: '#5a3b22', roughness: 0.8 })), bn, { cast: true });
+  buildGallery(S);
 }
+// ----- the gallery walls (13 Dec, round 2): the labyrinth is the exhibit and the hallway -----
+// The paths are one winding hall of art. Every wall face on a lane (not the outside of the outer ring) is lined in gallery red from the floor to the cornice, which also closes
+// the arches, and hung with framed pictures lit from above, one after another along the walk; each spoke wall gets one. Built from the layout, H (wall heights), the ring ends and
+// the spokes, so galleryRefit() runs after a new layout or heights; the lining shows only with a stone infill (open, lattice, blind).
+const ART = { art0: { a: 13 / 21, h: 8, tx: [208, 336], n: 'portrait' }, art1: { a: 34 / 21, h: 5, tx: [544, 336], n: 'landscape' }, art2: { a: 21 / 13, h: 5, tx: [336, 208], n: 'still life' },
+  art3: { a: 21 / 13, h: 5, tx: [336, 208], n: 'harbour at dusk' }, art4: { a: 13 / 8, h: 5, tx: [416, 256], n: 'squares of 8 · 5 · 3 · 2 · 1 · 1' } };
+const ART_KEYS = Object.keys(ART), GAL = { lift: 0.16, fw: 0.35, depth: 0.2, count: 0, faces: 0 };
+const angXs = (x, r) => 270 + Math.asin(Math.max(-1, Math.min(1, x / r))) / DEG;
+function galleryLaneFaces() {   // [{ r, inner, k, a0, a1, block: [[a, b]...] }] for every ring face on a lane, and the spoke faces in feet
+  const out = [];
+  const blocks = (k, inner) => {   // the spokes that meet ring k's inner face (as their i) or ring k's outer face (as their j), as plan-angle intervals at the lining radius
+    const rl = inner ? RI[k] - GAL.lift : RO[k] + GAL.lift, b = [];
+    for (const [xc, i, j] of RADIAL) if ((inner && i === k) || (!inner && j === k)) for (const sh of [0, 360]) b.push([angXs(xc - W / 2 - 0.9, rl) + sh, angXs(xc + W / 2 + 0.9, rl) + sh]);
+    return b;
+  };
+  for (let k = 0; k < 4; k++) for (const inner of [true, false]) {
+    if (!inner && k === 0) continue;
+    const rl = inner ? RI[k] - GAL.lift : RO[k] + GAL.lift, [S, E] = RING_END[k];
+    out.push({ r: rl, inner, k, a0: endAng(S, rl), a1: endAng(E, rl, 1), block: blocks(k, inner) });
+  }
+  return out;
+}
+function buildGallery(S) {
+  if (S.gal) { S.root.remove(S.gal); disposeTree(S.gal); }
+  const G = S.gal = new THREE.Group(); G.name = 'gallery'; S.root.add(G);
+  if (!S.galM) {
+    S.galM = { liner: S.mat(new THREE.MeshStandardMaterial({ roughness: 0.92 })), gilt: S.envMat(new THREE.MeshStandardMaterial({ color: '#b88a2e', metalness: 0.85, roughness: 0.35 })),
+      lamp: S.mat(new THREE.MeshStandardMaterial({ color: '#fff0cc', emissive: '#ffd9a0', emissiveIntensity: 1.4, roughness: 0.5 })), art: {} };
+    S.map(S.galM.liner, 'wall', 512, 512, 24);
+    for (const k of ART_KEYS) { const m = S.galM.art[k] = S.mat(new THREE.MeshStandardMaterial({ roughness: 0.7, side: THREE.DoubleSide })); S.map(m, k, ART[k].tx[0], ART[k].tx[1], 1, 1, true); }
+  }
+  const GM = S.galM, liner = [], frames = [], lamps = [], art = Object.fromEntries(ART_KEYS.map(k => [k, []]));
+  const fw = GAL.fw, rnd = rng(1618 + Math.round(DIA * 10) + RIX * 7); let last = 2, count = 0;
+  const uvP = (g, sx, sy) => { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * sx, uv.getY(i) * sy); return g; };
+  const pick = () => { last = (last + 1 + Math.floor(rnd() * 3)) % ART_KEYS.length; return ART_KEYS[last]; };
+  const size = (kind, avail, maxW) => { const sp = ART[kind]; let hh = Math.min(sp.h, avail - 2 * fw); if (hh * sp.a > maxW) hh = maxW / sp.a; return hh >= 2.4 ? { hh, w: hh * sp.a } : null; };
+  const clampY = (hh, yb, yt) => Math.max(yb + fw + hh / 2, Math.min(yt - fw - hh / 2, WY + 5.3));   // eye height where it fits
+  // ring faces
+  for (const f of galleryLaneFaces()) {
+    const yC = WY + H[f.k] - CORN, yb = WY + 1.2, yt = yC - 0.95, avail = yt - yb; if (avail < 2.4 + 2 * fw) continue;
+    const dir = f.inner ? -1 : 1, rl = f.r, rin = f.inner ? rl : rl - 0.06, rout = f.inner ? rl + 0.06 : rl;
+    annSeg(liner, rin, rout, f.a0, f.a1, f.a0, f.a1, WY + 0.005, yC, { top: false, ends: false });
+    // free arcs: the face less the spokes' windows
+    let segs = [[f.a0, f.a1]];
+    for (const [b0, b1] of f.block) segs = segs.flatMap(([p, q]) => b1 <= p || b0 >= q ? [[p, q]] : [[p, Math.min(q, b0)], [Math.max(p, b1), q]].filter(([u, v]) => v > u));
+    for (const [p, q] of segs) {
+      const L = (q - p) * DEG * rl, m = 1.4, run = []; let sum = 0;
+      for (let guard = 0; guard < 80; guard++) {
+        const kind = pick(), sz = size(kind, avail, Math.max(2.4, rl * 1.2)); if (!sz) break;
+        if (sum + sz.w + run.length * 3 > L - 2 * m) break;
+        run.push({ kind, ...sz }); sum += sz.w;
+      }
+      if (!run.length) continue;
+      const gap = run.length > 1 ? Math.min(8, (L - 2 * m - sum) / (run.length - 1)) : 0, tot = sum + gap * (run.length - 1);
+      let s = (L - tot) / 2;
+      for (const it of run) {
+        const aC = p + (s + it.w / 2) / (rl * DEG), da = it.w / 2 / (rl * DEG), yM = clampY(it.hh, yb, yt), rp = rl + dir * 0.1, dfw = fw / (rl * DEG);
+        const cg = new THREE.CylinderGeometry(rp, rp, it.hh, Math.max(2, Math.ceil(it.w / 1.2)), 1, true, (aC - da) * DEG + Math.PI / 2, 2 * da * DEG);
+        if (f.inner) { const uv = cg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i)); }
+        cg.translate(0, yM, 0); art[it.kind].push(cg);
+        const ri = f.inner ? rl - GAL.depth : rl, ro = f.inner ? rl : rl + GAL.depth, a0 = aC - da - dfw, a1 = aC + da + dfw;
+        annSeg(frames, ri, ro, a0, a1, a0, a1, yM + it.hh / 2, yM + it.hh / 2 + fw, { bottom: true });
+        annSeg(frames, ri, ro, a0, a1, a0, a1, yM - it.hh / 2 - fw, yM - it.hh / 2, { bottom: true });
+        annSeg(frames, ri, ro, a0, aC - da, a0, aC - da, yM - it.hh / 2, yM + it.hh / 2);
+        annSeg(frames, ri, ro, aC + da, a1, aC + da, a1, yM - it.hh / 2, yM + it.hh / 2);
+        const la = it.w * 0.2 / (rl * DEG), yl = yM + it.hh / 2 + fw + 0.12;
+        annSeg(lamps, f.inner ? rl - 0.45 : rl, f.inner ? rl : rl + 0.45, aC - la, aC + la, aC - la, aC + la, yl, yl + 0.16, { bottom: true });
+        s += it.w + gap; count++;
+      }
+    }
+  }
+  // spoke faces: a flat lining on each side of every spoke wall and one picture centred on it
+  for (const [xc, i, j, c] of RADIAL) {
+    const hc = Math.min(H[c], H[c + 1]), yC = WY + hc - CORN, yb = WY + 1.2, yt = yC - 0.95, avail = yt - yb;
+    const z0 = Math.sqrt(RM[j] ** 2 - xc * xc) + W / 2 + 0.5, z1 = Math.sqrt(RM[i] ** 2 - xc * xc) - W / 2 - 0.5, L = z1 - z0; if (L < 4 || yC - WY < 2.6) continue;
+    for (const d of [-1, 1]) {
+      const xf = xc + d * W / 2 + d * 0.46, zm = (z0 + z1) / 2;
+      const lg = uvP(new THREE.PlaneGeometry(L, yC - WY), L, yC - WY); lg.rotateY(d * Math.PI / 2); lg.translate(xf, (WY + yC) / 2, zm); liner.push(lg);
+      if (avail < 2.4 + 2 * fw) continue;
+      const kind = pick(), sz = size(kind, avail, L - 1.6); if (!sz) continue;
+      const yM = clampY(sz.hh, yb, yt), pg = new THREE.PlaneGeometry(sz.w, sz.hh); pg.rotateY(d * Math.PI / 2); pg.translate(xf + d * 0.08, yM, zm); art[kind].push(pg);
+      const bar = (sy, sz2, y, z) => { const g = new THREE.BoxGeometry(GAL.depth, sy, sz2); g.translate(xf + d * GAL.depth / 2, y, z); frames.push(g); };
+      bar(fw, sz.w + 2 * fw, yM + sz.hh / 2 + fw / 2, zm); bar(fw, sz.w + 2 * fw, yM - sz.hh / 2 - fw / 2, zm); bar(sz.hh, fw, yM, zm - sz.w / 2 - fw / 2); bar(sz.hh, fw, yM, zm + sz.w / 2 + fw / 2);
+      const lg2 = new THREE.BoxGeometry(0.45, 0.16, sz.w * 0.4); lg2.translate(xf + d * 0.22, yM + sz.hh / 2 + fw + 0.2, zm); lamps.push(lg2); count++;
+    }
+  }
+  const put = (list, mat, name, cast) => { if (!list.length) return; const m = meshOf(list, mat, !!cast); m.name = name; m.castShadow = false; m.userData.noAO = true; G.add(m); };
+  put(liner, GM.liner, 'lining'); put(frames, GM.gilt, 'frames'); put(lamps, GM.lamp, 'lamps');
+  for (const k of ART_KEYS) put(art[k], GM.art[k], 'art-' + k);
+  GAL.count = count; GAL.faces = count; galleryShow();
+}
+function galleryShow() { const S = BG.sets.get('museum'); if (S && S.gal) S.gal.visible = ['open', 'screen', 'solid'].includes($('#infill').value); invalidate(); }
+function galleryRefit() { const S = BG.sets.get('museum'); if (S && !S.dead) { buildGallery(S); renderer.shadowMap.needsUpdate = true; } }
 // ----- the city park: today's site, kept as one set; the distant skyline is an option on it -----
 let cityRoot = null, cityNear = null;
 function buildSkyline(S) {
@@ -4017,14 +4108,14 @@ const BG_NOTE = {
   forest: 'Dense trees round the plaza under a close, green mist.',
   desert: 'Dunes and rock to the horizon, a few palms and a hard, bright sun.',
   lake: 'The plaza sits on a lawn island in a lake. The lanes of the labyrinth hold shallow water, and gondolas drift along the walking route and out on the lake. Walk the path goes through the water.',
-  museum: 'A gallery hall around the plaza: a coffered ceiling with a skylight over the labyrinth, a checkered marble floor, four old-master style pictures (painted in the page, none scanned) on the wall inside the door and a seated Thinker on a plinth on the axis. The walls seen from outside are open, so the aerial view looks in.'
+  museum: 'The labyrinth is the museum: its one winding hall of paths has red gallery walls from floor to cornice, hung with framed pictures lit from above (portrait, landscape, still life, harbour and a modern piece, all painted in the page, none scanned), one or more on every wall face along the walk. It stands in a gallery hall with a skylight and a seated Thinker by the door. The lining needs a stone infill (it hides under hedge, shrub and colonnade walls) and covers the arches, vines and niches on the lane faces.'
 };
 async function applyBg(first) {
   const key = BG_ORDER.includes($('#background').value) ? $('#background').value : 'city', gen = ++BG.gen;
   const S = bgGet(key); if (gen !== BG.gen) return;
   BG.cur = key; bgShow();
   $('#tSkyline').disabled = key !== 'city';
-  $('#bgNote').textContent = BG_NOTE[key] + ' Only the site, the sky tint, the haze and the trees change; the monument stays as it is.';
+  $('#bgNote').textContent = BG_NOTE[key] + (key === 'museum' ? ' The monument itself is not rebuilt; the gallery lining and pictures are added to its lane faces.' : ' Only the site, the sky tint, the haze and the trees change; the monument stays as it is.');
   for (const [k, s] of BG.sets) if (!s.perm && k !== key && BG.sets.size > BG.MAXC + 1) { bgFree(s); BG.sets.delete(k); }
   if (!first) updateSun();
   renderer.shadowMap.needsUpdate = true; invalidate();
@@ -4518,6 +4609,7 @@ function setInfill() {
   if (PL) { if (PL.globes) PL.globes.g.visible = v === 'open'; if (PL.globeArcs) PL.globeArcs.ls.visible = !!PL.globes && v === 'open'; }
   if (REF.spouts) REF.spouts.visible = !low && !colo;   // the spouts are fixed to stone spoke walls
   if (REF.cascade) REF.cascade.visible = REF.rings[0].stone.visible;
+  galleryShow();
   renderer.shadowMap.needsUpdate = true; invalidate();
 }
 function setMirror() { world.scale.x = $('#mirror').value === '1' ? -1 : 1; world.updateMatrixWorld(); if (M.inlay.map) { setInlay(); invalidate(); } }
@@ -4579,8 +4671,8 @@ const PRESETS = {
     cfg: { roof: 'open', stone: 'concrete', metal: 'steel', centerPiece: 'spiralcascade', gate: 'moon', curve: 'arcs', torches: true, floor: true, vines: false, planters: false, time: 19, season: '266' } },
   gondola: { label: 'Gondola lake', note: 'The plaza on a lawn island in a small lake: shallow water in the lanes, gondolas drifting along the route and out on the water, limestone and bronze under an open sky, in the evening light.',
     cfg: { background: 'lake', roof: 'open', stone: 'limestone', metal: 'bronze', centerPiece: 'fountain', gate: 'moon', curve: 'arcs', torches: true, vines: false, planters: false, time: 18.25, season: '172' } },
-  gallery: { label: 'Museum hall', note: 'The labyrinth as an exhibit in a gallery hall: a skylight above, old-master style pictures inside the door and a seated Thinker on the axis. White marble and gold, open to the skylight.',
-    cfg: { background: 'museum', roof: 'open', stone: 'marble', metal: 'gold', centerPiece: 'sphere', gate: 'none', curve: 'none', torches: false, vines: false, planters: false, time: 13, season: '80' } }
+  gallery: { label: 'Museum hall', note: 'The labyrinth as the museum: one winding hall of paths whose red walls are hung with framed pictures, under an open sky in a gallery hall, with a seated Thinker by the door. White marble and gold, blind arcades.',
+    cfg: { background: 'museum', infill: 'solid', roof: 'open', stone: 'marble', metal: 'gold', centerPiece: 'sphere', gate: 'none', curve: 'none', torches: false, vines: false, planters: false, time: 13, season: '80' } }
 };
 for (const p of Object.values(PRESETS)) p.cfg = { ...CFG_DEFAULT, ...p.cfg };
 
@@ -4792,7 +4884,7 @@ function bindUI() {
   });
   $('#imgClear').addEventListener('click', () => { setImage(null); storeImage(); if ($('#inlay').value === 'image') $('#inlay').value = 'sun34'; setInlay(); busy(rebuild); toast('Image removed.'); });
   $('#infill').addEventListener('change', () => { setInfill(); save(); });
-  const rebuild = () => { const ps = upperSig(); syncRoofOptions(); buildMonument(); if (upperSig() !== ps) buildPeople(); markView(current); if (current === 'marks') goView('marks'); updateSun(); save(); };
+  const rebuild = () => { const ps = upperSig(); syncRoofOptions(); buildMonument(); galleryRefit(); if (upperSig() !== ps) buildPeople(); markView(current); if (current === 'marks') goView('marks'); updateSun(); save(); };
   for (const id of ['roof', 'finish', 'centerPiece', 'niche', 'tOculus']) $('#' + id).addEventListener('change', () => busy(async () => { if (needStatues()) await ensureStatues(); rebuild(); if (id === 'centerPiece') buildPeople(); }));
   // Upper walkways and rails (S25): a new deck plan stops a Walk up; the people on the decks follow
   for (const id of ['upper', 'rails', 'stairs', 'upTop']) $('#' + id).addEventListener('change', () => busy(() => { const w = current === 'up'; if (w) stopWalk(true); buildMonument(); buildPeople(); if (w) goView('aerial'); else markView(current); updateSun(); save(); }));
