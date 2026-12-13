@@ -12,6 +12,7 @@ A lifelike 3D concept rendering of a circular labyrinth for a public park, 89′
 - **Statues** from a built-in CC0 library, set in the spoke recesses.
 - **Your own image**: one upload is cropped into the center inlay, an entrance plaque with your own inscription, and the banners.
 - **Presets and saved designs**: five named presets (Classic pyramid, Pantheon, Glass pavilion, Garden hedge, Night fire), **My presets** saved in your browser, Copy/Paste JSON to share a design, and **Export PNG** of the current view.
+- **Entrance court and Marks view**: a Moon ring with a veil of rain, Φ obelisks and curved fountains at the entrance, and a golden spiral cascade for the center, framed in the Marks view.
 - In the dock: four material palettes and the wall style (open arcades, lattice screens, blind arcades, a walk-through Greek colonnade or hedges).
 - **Plan & specs** shows the site plan with the walking route and every key dimension.
 

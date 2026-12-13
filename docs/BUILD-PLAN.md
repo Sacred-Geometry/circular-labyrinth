@@ -44,6 +44,7 @@ Mirrors the public steps in the owner's ledger. One step is one session and one 
 - [ ] S28 Release v1.1 on GitHub Pages (owner)
 - [x] 11 Dec owner notes: top-right blink fix (outside the numbered steps)
 - [x] 12 Dec owner notes: spiral stairs, Inside the labyrinth, whole-ring terraces, a flat top, promenade stairs at the golden angle, sibling links (outside the numbered steps; the square ports them next)
+- [x] 13 Dec owner notes: entrance court (Moon ring, obelisks, curved fountains), golden spiral cascade for the center and a Marks view (port of the square's S28; outside the numbered steps)
 
 ## 11 Dec round · Roofs and backgrounds
 - [ ] S29 Ivy canvas roof on wooden trusses, fully grown in summer (port of the square's S29; Sonnet · high)
