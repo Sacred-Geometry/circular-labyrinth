@@ -1,11 +1,15 @@
 # Handoff · circular-labyrinth
 
-Updated 13 Dec 2026, after S30 and its round 2.
+Updated 15 Dec 2026, after the banner color notes (S30 and its round 2 came before).
 
 ## State
 `index.html` renders the circular labyrinth (default 89′ × 89′ × 34′, walls 1 : 4.24, open sky, Moon ring, spiral cascade) with the shared sheet shell. Dock: Aerial · Elevation · Eye level · Approach · Entrance · Center · Marks · Plan · Rain · Walk the path · Walk up, then the sun. Site and sun now has a **Background** (see `AGENTS.md`, "Background picker").
 
-## This session (S30, round 2)
+## Owner notes, 15 Dec (outside the numbered steps)
+- **Banner color picker**, ported from the Yin Yang Generator: Custom color with a swatch and hex box under Style, kept in the design JSON. Indigo is the default banner color. `colorField()` is meant for reuse: see `AGENTS.md`, "Color picker". Checked headless: pick, type, reload, JSON in and out, an old saved red, no console errors.
+- With the default Greek colonnade infill the banners are hidden (they hang from the outer stone wall), as before.
+
+## Last step (S30, round 2)
 - **Museum redone.** The labyrinth is the museum: one winding hall of art. Every lane face (both faces of rings 1–3, the inner face of ring 0, both faces of each spoke wall) gets a red lining from floor to cornice, hung with framed, lit pictures one after another along the walk (five painted in the page, incl. a new Fibonacci-squares piece). The four door pictures are gone; the Thinker stays by the door; the hall and skylight stay. The lining shows only with a stone infill and hides under hedge, shrub and colonnade walls; the Museum hall preset sets Blind arcades. It rebuilds with heights, roof and layout (`galleryRefit()`).
 - **Wording.** Title card, meta and README say "visualizer" instead of "rendering" (both sites). The golden-ratio paragraph now opens "Several governing measures are Fibonacci-sequence numbers or powers of Φ."
 - **Overclaim pass** (both sites, user-facing text only): kept absolutes that the code enforces (nothing on the entrance walk, marks never above their caps, risers 7″ at most, one path); softened "every line from Φ" (square), "= 89 × Φ", "rise by Φ", "is 13′", "laid to the same measures", "every spout and rill feeds…", "always the next Fibonacci number", "exactly at the cap", "lifelike" in the meta text. The Graphics level name Lifelike and the step names were left as they are.
