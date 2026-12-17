@@ -5,8 +5,10 @@ An interactive 3D visualizer for a circular labyrinth concept for a public park,
 **Live:** https://sacred-geometry.github.io/circular-labyrinth/
 
 ## What you can do
-- Orbit the monument, or use the Aerial, Approach, Entrance, Center, Plan and Elevation views.
-- **Walk the path** at eye level, in to the center and back out, or turn on **Rain** to see the walls in weather.
+- Orbit the monument, or use the Aerial, Elevation, Eye level, Approach, Entrance, Center, Marks, Plan and Rain views, along the dock at the bottom.
+- **Walk the path** at eye level, in to the center and back out. **Walk up** climbs the stairs to the upper walkways, when Upper walkways is on under Form, pauses to look in over the rings, and comes back down. Turn on **Rain** to see the walls in weather.
+- **Design** is a set of collapsible sections, each with a one-line summary and an ⓘ note. The open or closed state stays in your browser.
+- **Graphics** under Show sets Fast, Balanced or Lifelike: the pixel detail, the sun's shadow sharpness, soft shadows and the amount of spray and rain. The first load is quicker, because the page starts loading its libraries early and draws its textures in background workers.
 - Move the sun through the day and the seasons at a chosen latitude, and see it at night by torch and floor light.
 - In **Design**: wall-height profiles, a grand glass or stone dome with an oculus or a ribbed center dome with a lantern, center pieces including a large plasma globe, floor inlays (sunflower, Flower of Life, pentagrams or rings), entrance direction and mirror, torches, plasma globes, wind (with banners in any rainbow color) and water, ivy, vines and planters, floor lights and drainage.
 - **Statues** from a built-in CC0 library, set in the spoke recesses.
