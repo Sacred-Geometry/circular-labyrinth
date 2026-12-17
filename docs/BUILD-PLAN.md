@@ -40,7 +40,7 @@ Mirrors the public steps in the owner's ledger. One step is one session and one 
 - [x] S24 Faster first load and faster settings (port) (Sonnet · high)
 - [x] S25 Stairs, upper walkways and Walk up on the rings (Opus · high)
 - [ ] S26 Lifelike people and rendering (port) (Sonnet · medium; milestone: run the outside audits after)
-- [ ] S27 README and SEO pass for v1.1 (Haiku · low)
+- [x] S27 README and SEO pass for v1.1 (Haiku · low)
 - [ ] S28 Release v1.1 on GitHub Pages (owner)
 - [x] 11 Dec owner notes: top-right blink fix (outside the numbered steps)
 - [x] 12 Dec owner notes: spiral stairs, Inside the labyrinth, whole-ring terraces, a flat top, promenade stairs at the golden angle, sibling links (outside the numbered steps; the square ports them next)
