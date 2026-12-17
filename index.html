@@ -123,7 +123,7 @@ dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
 #sheet .sec .tog{white-space:normal;min-height:40px}
 /* the shared color picker, ported from the Yin Yang Generator (see colorField()) */
 .cField{display:flex;align-items:center;gap:10px;min-height:44px;margin:-4px 0 10px}.cField>span:first-child{flex:1;font-size:13px;color:var(--muted)}
-.cpick{display:inline-flex;align-items:center;gap:8px}
+.cpick{display:inline-flex;align-items:center;gap:8px}.cField.off{opacity:.45}.cField.off .cpick{pointer-events:none}
 .color-in{position:relative;display:inline-block;width:44px;height:36px;border-radius:8px;border:1px solid var(--line);overflow:hidden;flex:none;background:var(--c,#888)}
 .color-in input{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);opacity:0;cursor:pointer;border:0;padding:0}
 .color-in:hover{border-color:var(--bronze)}
@@ -549,6 +549,7 @@ a{color:var(--bronze)}
         <option value="museum">Indoor museum · art walls</option>
       </select></label>
     <label class="tog"><input type="checkbox" id="tSkyline">Distant skyline</label>
+    <div class="cField" id="museumPick"><span>Museum walls</span><input type="hidden" id="museumHex" value="#3b2a86"></div>
     <div class="hint"><span class="hs">Swaps the site, sky tint and trees. The museum also lines the walls with art.</span><button type="button" class="info" aria-expanded="false" aria-controls="bgNote" aria-label="More about the background" title="More">ⓘ</button></div>
     <p class="more" id="bgNote" hidden></p>
     </div>
@@ -1103,7 +1104,7 @@ function drawBg(c, k) {
     });
   } else if (k === 'wall') {   // gallery red: a quiet damask of stripes and a soft mottle
     const f = fbm(r, 6, 4);
-    pix((u, v) => { const n = f(u, v), t = 0.85 + 0.2 * n + 0.07 * Math.sin(u * 6.2832 * 24) + 0.03 * Math.sin((u * 12 + v * 8) * 6.2832); return [106 * t, 40 * t, 42 * t]; });
+    pix((u, v) => { const n = f(u, v), t = 0.85 + 0.2 * n + 0.07 * Math.sin(u * 6.2832 * 24) + 0.03 * Math.sin((u * 12 + v * 8) * 6.2832); const g = 255 * Math.min(1, t / 1.2); return [g, g, g]; });   // grey: the wall color is the material's (museumTint())
   } else if (k === 'ceil') {   // coffers: 2 × 2 sunk panels
     pix((u, v) => { const lu = (u * 2) % 1, lv = (v * 2) % 1, d = Math.min(lu, lv, 1 - lu, 1 - lv), t = d < 0.06 ? 1 : d < 0.12 ? 0.82 : 0.93; return [220 * t, 212 * t, 196 * t]; });
   } else if (k === 'win' || k === 'winE') {   // a facade, 2 × 2 windows; the same random pattern lights the emissive map
@@ -1670,6 +1671,27 @@ function initBannerPick() {
     onInput: v => { use(v); if (!bannerRaf) bannerRaf = requestAnimationFrame(() => { bannerRaf = 0; setArt(); }); },   // live, once a frame
     onCommit: v => { use(v); setArt(); updateSpecs(D(), REF.dome); save(); } });
   $('#bannerPick').append(bannerPick.el);
+}
+// The museum's walls (hall and gallery lining): the same picker. The damask is grey and the material carries the color, so a pick only recolors (no rebuild).
+const MUSEUM_COL = '#3b2a86', museumCol = () => normHex($('#museumHex').value) || MUSEUM_COL;
+let museumPick = null, museumRaf = 0;
+function museumTint() {
+  const S = BG.sets.get('museum'); if (!S || S.dead) return;
+  const c = new THREE.Color(museumCol()).multiplyScalar(1.2 ** 2.4);   // the grey map tops out at 1/1.2 of full
+  for (const m of [S.wallM, S.galM && S.galM.liner]) if (m) m.color.copy(c);
+  invalidate();
+}
+function initMuseumPick() {
+  const use = v => { $('#museumHex').value = v; museumTint(); };
+  museumPick = colorField({ label: 'Museum walls', value: museumCol(),
+    onInput: v => { $('#museumHex').value = v; if (!museumRaf) museumRaf = requestAnimationFrame(() => { museumRaf = 0; museumTint(); }); },
+    onCommit: v => { use(v); updateSpecs(D(), REF.dome); save(); } });
+  $('#museumPick').append(museumPick.el); syncMuseumUi();
+}
+function syncMuseumUi() {   // the picker follows the saved value and is greyed unless the museum is the background
+  if (museumPick && museumPick.get() !== museumCol()) museumPick.set(museumCol());
+  const off = $('#background').value !== 'museum';
+  $('#museumPick').classList.toggle('off', off); $('#museumPick').querySelectorAll('input').forEach(i => { i.disabled = off; });
 }
 function bannerTexture(img) {
   const [cloth, trim] = bannerCol();
@@ -3982,7 +4004,7 @@ const dropFace = (g, face) => { const grp = g.groups.find(q => q.materialIndex =
 function buildMuseum(S) {
   const HX = 170, HH = 89, HS = 55, door = 7, DH = 22, BM = bgMats();
   const mk = (map, rough = 0.8, tile = 32, w = 512, h = 512, o = {}) => { const m = S.mat(new THREE.MeshStandardMaterial({ roughness: rough, ...o })); if (map) S.map(m, map, w, h, tile); return m; };
-  const floorM = mk('floor', 0.28, 32), wallM = mk('wall', 0.9, 24), ceilM = mk('ceil', 0.9, 40, 256, 256);
+  const floorM = mk('floor', 0.28, 32), wallM = S.wallM = mk('wall', 0.9, 24), ceilM = mk('ceil', 0.9, 40, 256, 256);
   const uvP = (g, sx, sy) => { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * sx, uv.getY(i) * sy); return g; };
   const plane = (w, h, x, y, z, ry, mat) => { const m = new THREE.Mesh(uvP(new THREE.PlaneGeometry(w, h), w, h), mat); m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = true; m.userData.noAO = true; S.root.add(m); return m; };
   const fl = new THREE.Mesh(uvP(new THREE.PlaneGeometry(2 * HX, 2 * HX).rotateX(-Math.PI / 2), 2 * HX, 2 * HX), floorM); fl.position.y = 0.004; fl.receiveShadow = true; fl.userData.noAO = true; S.root.add(fl);
@@ -4106,7 +4128,7 @@ function buildGallery(S) {
   const put = (list, mat, name, cast) => { if (!list.length) return; const m = meshOf(list, mat, !!cast); m.name = name; m.castShadow = false; m.userData.noAO = true; G.add(m); };
   put(liner, GM.liner, 'lining'); put(frames, GM.gilt, 'frames'); put(lamps, GM.lamp, 'lamps');
   for (const k of ART_KEYS) put(art[k], GM.art[k], 'art-' + k);
-  GAL.count = count; GAL.faces = count; galleryShow();
+  GAL.count = count; GAL.faces = count; museumTint(); galleryShow();
 }
 function galleryShow() { const S = BG.sets.get('museum'); if (S && S.gal) S.gal.visible = ['open', 'screen', 'solid'].includes($('#infill').value); invalidate(); }
 function galleryRefit() { const S = BG.sets.get('museum'); if (S && !S.dead) { buildGallery(S); renderer.shadowMap.needsUpdate = true; } }
@@ -4160,13 +4182,13 @@ const BG_NOTE = {
   forest: 'Dense trees round the plaza under a close, green mist.',
   desert: 'Dunes and rock to the horizon, a few palms and a hard, bright sun.',
   lake: 'The plaza sits on a lawn island in a lake. The lanes of the labyrinth hold shallow water, and gondolas drift along the walking route and out on the lake. Walk the path goes through the water.',
-  museum: 'The labyrinth is the museum: its one winding hall of paths has red gallery walls from floor to cornice, hung with framed pictures lit from above (portrait, landscape, still life, harbour and a modern piece, all painted in the page, none scanned), one or more on every wall face along the walk. It stands in a gallery hall with a skylight and a seated Thinker by the door. The lining needs a stone infill (it hides under hedge, shrub and colonnade walls) and covers the arches, vines and niches on the lane faces.'
+  museum: 'The labyrinth is the museum: its one winding hall of paths has gallery walls (indigo, or the color you pick under Museum walls) from floor to cornice, hung with framed pictures lit from above (portrait, landscape, still life, harbour and a modern piece, all painted in the page, none scanned), one or more on every wall face along the walk. It stands in a gallery hall with a skylight and a seated Thinker by the door. The lining needs a stone infill (it hides under hedge, shrub and colonnade walls) and covers the arches, vines and niches on the lane faces.'
 };
 async function applyBg(first) {
   const key = BG_ORDER.includes($('#background').value) ? $('#background').value : 'city', gen = ++BG.gen;
   const S = bgGet(key); if (gen !== BG.gen) return;
-  BG.cur = key; bgShow();
-  $('#tSkyline').disabled = key !== 'city';
+  BG.cur = key; bgShow(); museumTint();
+  $('#tSkyline').disabled = key !== 'city'; syncMuseumUi();
   $('#bgNote').textContent = BG_NOTE[key] + (key === 'museum' ? ' The monument itself is not rebuilt; the gallery lining and pictures are added to its lane faces.' : ' Only the site, the sky tint, the haze and the trees change; the monument stays as it is.');
   for (const [k, s] of BG.sets) if (!s.perm && k !== key && BG.sets.size > BG.MAXC + 1) { bgFree(s); BG.sets.delete(k); }
   if (!first) updateSun();
@@ -4490,7 +4512,7 @@ function updateSpecs(d, dome) {
     ['Walk to center', '≈ ' + Math.round(INSIDE / 10) * 10 + ' ft from the doorway'], ['Round trip', '≈ ' + (Math.round(INSIDE * 2 / 10) * 10).toLocaleString() + ' ft'],
     ['Entrance', ftin(Q) + ' doorway facing ' + BEARING_NAMES[$('#bearing').value].toLowerCase() + ', first turn ' + ($('#mirror').value === '1' ? 'left' : 'right')],
     ['Entrance court', courtSpec()], ...(d.center === 'spiralcascade' ? [['Center cascade', 'core ' + ftr(CASC_TOPS[0]) + ' (Ø ' + ftin(2 * cascadeGeo().rc) + ' = 13′ ÷ Φ⁵), a golden spiral band stepping ' + CASC_TOPS.slice(1).join(' · ') + '′, the fourth quarter a pool']] : []),
-    ['Plaza', 'Ø 144′' + (DIA === DIA0 ? ' = 89 × Φ' : '')], ['Background', BG_NAME[$('#background').value] + ($('#tSkyline').checked && $('#background').value === 'city' ? ', distant skyline' : '')], ['Center inlay', INLAY_SPEC[d.inlay] || INLAY_SPEC.sun34],
+    ['Plaza', 'Ø 144′' + (DIA === DIA0 ? ' = 89 × Φ' : '')], ['Background', BG_NAME[$('#background').value] + ($('#tSkyline').checked && $('#background').value === 'city' ? ', distant skyline' : '') + ($('#background').value === 'museum' ? ', walls ' + museumCol().toUpperCase() : '')], ['Center inlay', INLAY_SPEC[d.inlay] || INLAY_SPEC.sun34],
     ['Stone, metal', $('#stone').selectedOptions[0].textContent.split(' · ')[0] + ', ' + $('#metal').selectedOptions[0].textContent.toLowerCase()], ['Coursing', COURSING[$('#pattern').value]], ['Center drains', '34 on the golden angle, 137.5°'], ['Torches', d.torches ? torchSpec() : 'off'], ['Water', waterSpec()], ['Wind', windSpec(d)], ['Plasma', plasmaSpec()], ['Planting', plantSpec()], ['Statues', statueSpec()], ['Plaque, banner art', artSpec()]
   ];
   $('#specs').innerHTML = specs.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
@@ -4548,7 +4570,7 @@ function secStates() {
   set('Show', SHOW_IDS.filter(id => el(id).checked).length + ' of ' + SHOW_IDS.length + ' on');
 }
 
-const KEYS = ['time', 'season', 'stone', 'metal', 'pattern', 'infill', 'dia', 'ratio', 'profile', 'upper', 'rails', 'stairs', 'upTop', 'roof', 'finish', 'centerPiece', 'gate', 'curve', 'niche', 'inlay', 'bearing', 'mirror', 'lat', 'background', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow', 'windDir', 'windStr', 'bannerColor', 'bannerHex', 'arcRate', 'arcColor', 'plaqueText'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tCascade', 'tBanners', 'tChimes', 'tGlobes', 'tVines', 'tPlanters', 'tPlaque', 'tBannerImg', 'tSkyline'];
+const KEYS = ['time', 'season', 'stone', 'metal', 'pattern', 'infill', 'dia', 'ratio', 'profile', 'upper', 'rails', 'stairs', 'upTop', 'roof', 'finish', 'centerPiece', 'gate', 'curve', 'niche', 'inlay', 'bearing', 'mirror', 'lat', 'background', 'rainRate', 'torchStyle', 'flameColor', 'torchCount', 'glow', 'windDir', 'windStr', 'bannerColor', 'bannerHex', 'museumHex', 'arcRate', 'arcColor', 'plaqueText'], CHECKS = ['tSeq', 'tPeople', 'tLabels', 'tTrees', 'tAO', 'tOculus', 'tTorches', 'tDrains', 'tIvy', 'tFloor', 'tRills', 'tReflect', 'tSpouts', 'tCascade', 'tBanners', 'tChimes', 'tGlobes', 'tVines', 'tPlanters', 'tPlaque', 'tBannerImg', 'tSkyline'];
 // Before S10 one palette set both: bronze · travertine, silver · granite, gold · white marble, corten · concrete.
 const LEGACY_PALETTE = { bronze: ['travertine', 'bronze'], silver: ['granite', 'silver'], gold: ['marble', 'gold'], corten: ['concrete', 'steel'] };
 function save() { try { secStates(); } catch (e) {} try { const o = {}; KEYS.forEach(k => o[k] = $('#' + k).value); CHECKS.forEach(k => o[k] = $('#' + k).checked); o.heights = H; localStorage.setItem('phiCircle2', JSON.stringify(o)); } catch (e) {} syncPreset(); }
@@ -4699,7 +4721,7 @@ function designNotes() {
 const CFG_APP = 'phi-circular-labyrinth', MYKEY = 'phiCircle2.presets', MY_MAX = 30;
 const CFG_SEL = ['upper', 'rails', 'stairs', 'upTop', 'torchStyle', 'flameColor', 'torchCount', 'roof', 'finish', 'centerPiece', 'gate', 'curve', 'niche', 'inlay', 'infill', 'stone', 'metal', 'pattern', 'bearing', 'mirror', 'lat', 'background', 'season', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor'];
 const CFG_CHK = { seq: 'tSeq', oculus: 'tOculus', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor', rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', cascade: 'tCascade', banners: 'tBanners', chimes: 'tChimes', globes: 'tGlobes', vines: 'tVines', planters: 'tPlanters', plaque: 'tPlaque', bannerImg: 'tBannerImg', skyline: 'tSkyline' };
-const CFG_DEFAULT = { background: 'city', skyline: false, upper: 'off', rails: 'wire', stairs: 'curved', upTop: 'open', torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, dia: DIA0, ratio: RATIO0, heights: PROFILES.evenInv, roof: 'grand', finish: 'glass', oculus: true, centerPiece: 'sphere', gate: 'moon', curve: 'arcs', niche: 'none', inlay: 'sun34', infill: 'open', stone: 'travertine', metal: 'bronze', pattern: 'ashlar', torches: true, drains: true, ivy: true, floor: true, rills: false, reflect: false, spouts: false, cascade: false, banners: true, chimes: true, globes: true, vines: true, planters: true, plaque: false, bannerImg: false, arcRate: 'lively', arcColor: 'violet', bannerColor: 'indigo', windDir: 'sw', windStr: 'light', time: 14, season: '80' };
+const CFG_DEFAULT = { museumHex: MUSEUM_COL, background: 'city', skyline: false, upper: 'off', rails: 'wire', stairs: 'curved', upTop: 'open', torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, dia: DIA0, ratio: RATIO0, heights: PROFILES.evenInv, roof: 'grand', finish: 'glass', oculus: true, centerPiece: 'sphere', gate: 'moon', curve: 'arcs', niche: 'none', inlay: 'sun34', infill: 'open', stone: 'travertine', metal: 'bronze', pattern: 'ashlar', torches: true, drains: true, ivy: true, floor: true, rills: false, reflect: false, spouts: false, cascade: false, banners: true, chimes: true, globes: true, vines: true, planters: true, plaque: false, bannerImg: false, arcRate: 'lively', arcColor: 'violet', bannerColor: 'indigo', windDir: 'sw', windStr: 'light', time: 14, season: '80' };
 const PRESETS = {
   classic: { label: 'Classic pyramid', note: 'Walls 5′ · 13′ · 21′ · 21′ at 1 : Φ⁴ under a ribbed stone center dome. Limestone and gold, ashlar, brazier torches, the 55 · 89 sunflower floor, rills and a reflecting ring, banners and vines, on a spring-equinox afternoon.',
     cfg: { gate: 'both', curve: 'none', dia: 89, ratio: 6, heights: [5, 13, 21, 21], torchStyle: 'brazier', flameColor: 'warm', torchCount: 'std', roof: 'center', finish: 'stone', centerPiece: 'none', niche: 'cycle', inlay: 'sun55', infill: 'open', stone: 'limestone', metal: 'gold', pattern: 'ashlar', bearing: '180', mirror: '1', lat: '41.9', season: '80', windDir: 'sw', windStr: 'light', arcRate: 'lively', arcColor: 'violet', seq: true, oculus: true, torches: true, drains: true, ivy: true, floor: true, rills: true, reflect: true, spouts: true, cascade: false, banners: true, chimes: false, globes: false, vines: true, planters: true, plaque: false, bannerImg: false, time: 14 } },
@@ -4725,7 +4747,7 @@ const PRESETS = {
     cfg: { roof: 'open', stone: 'concrete', metal: 'steel', centerPiece: 'spiralcascade', gate: 'moon', curve: 'arcs', torches: true, floor: true, vines: false, planters: false, time: 19, season: '266' } },
   gondola: { label: 'Gondola lake', note: 'The plaza on a lawn island in a small lake: shallow water in the lanes, gondolas drifting along the route and out on the water, limestone and bronze under an open sky, in the evening light.',
     cfg: { background: 'lake', roof: 'open', stone: 'limestone', metal: 'bronze', centerPiece: 'fountain', gate: 'moon', curve: 'arcs', torches: true, vines: false, planters: false, time: 18.25, season: '172' } },
-  gallery: { label: 'Museum hall', note: 'The labyrinth as the museum: one winding hall of paths whose red walls are hung with framed pictures, under an open sky in a gallery hall, with a seated Thinker by the door. White marble and gold, blind arcades.',
+  gallery: { label: 'Museum hall', note: 'The labyrinth as the museum: one winding hall of paths whose indigo walls are hung with framed pictures, under an open sky in a gallery hall, with a seated Thinker by the door. White marble and gold, blind arcades.',
     cfg: { background: 'museum', infill: 'solid', roof: 'open', stone: 'marble', metal: 'gold', centerPiece: 'sphere', gate: 'none', curve: 'none', torches: false, vines: false, planters: false, time: 13, season: '80' } }
 };
 for (const p of Object.values(PRESETS)) p.cfg = { ...CFG_DEFAULT, ...p.cfg };
@@ -4735,6 +4757,7 @@ function getConfig() {
   CFG_SEL.forEach(k => { c[k] = $('#' + k).value; });
   for (const [k, id] of Object.entries(CFG_CHK)) c[k] = $('#' + id).checked;
   if (c.bannerColor === 'custom') c.bannerHex = bannerCol()[0];
+  c.museumHex = museumCol();
   c.time = +$('#time').value;
   return c;
 }
@@ -4751,6 +4774,7 @@ function cleanConfig(raw) {
   if (raw.heights !== undefined) { const h = Array.isArray(raw.heights) && raw.heights.length === 4 ? raw.heights.map(v => num(v, FIBH[0], HMAX)) : null; put('heights', h && h.every(v => !isNaN(v)) ? h : NaN); }
   for (const k of CFG_SEL) if (raw[k] !== undefined) put(k, (typeof raw[k] === 'string' || typeof raw[k] === 'number') && [...$('#' + k).options].some(o => o.value === String(raw[k])) ? String(raw[k]) : NaN);
   if (c.bannerColor === 'custom') { const h = normHex(raw.bannerHex); if (h) c.bannerHex = h; else { delete c.bannerColor; ignored.push('bannerColor'); } }   // a custom color needs its hex value
+  if (raw.museumHex !== undefined) { const h = normHex(raw.museumHex); put('museumHex', h || NaN); }
   for (const k of Object.keys(CFG_CHK)) if (raw[k] !== undefined) put(k, typeof raw[k] === 'boolean' ? raw[k] : NaN);
   return { cfg: Object.keys(c).length ? c : null, ignored };
 }
@@ -4758,6 +4782,7 @@ function applyConfig(c) {
   const roof0 = c.roof;
   CFG_SEL.forEach(k => { if (c[k] !== undefined) $('#' + k).value = c[k]; });
   if (c.bannerHex) $('#bannerHex').value = c.bannerHex;
+  $('#museumHex').value = c.museumHex || MUSEUM_COL;   // a design without it: indigo, as the banners
   for (const [k, id] of Object.entries(CFG_CHK)) if (c[k] !== undefined) $('#' + id).checked = c[k];
   if (c.time !== undefined) $('#time').value = c.time;
   if (c.upper === undefined) $('#upper').value = 'off';   // a design from before S25 has no upper walkways
@@ -4975,7 +5000,7 @@ function bindUI() {
   $('#plaqueText').addEventListener('input', () => { setArt(); save(); });
   $('#plaqueText').addEventListener('change', () => updateSpecs(D(), REF.dome));
   for (const id of ['tBanners', 'tChimes']) $('#' + id).addEventListener('change', () => { setInfill(); updateSpecs(D(), REF.dome); save(); });
-  initBannerPick();
+  initBannerPick(); initMuseumPick();
   $('#bannerColor').addEventListener('change', () => { setArt(); updateSpecs(D(), REF.dome); save(); });
   let duskT = 0;
   $('#duskPlay').addEventListener('click', () => {
