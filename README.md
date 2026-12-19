@@ -14,7 +14,7 @@ An interactive 3D visualizer for a circular labyrinth concept for a public park,
 - **Statues** from a built-in CC0 library, set in the spoke recesses.
 - **Your own image**: one upload is cropped into the center inlay, an entrance plaque with your own inscription, and the banners.
 - **Backgrounds** (Site and sun): City park, Beach, Mountains, Forest, Desert, a small lake with gondolas, or an indoor museum whose labyrinth is the gallery: one winding hall of paths with red walls hung with framed pictures (painted in the page, none scanned), in a hall with a seated Thinker. The other sets change only the site, the sky tint and the trees; they are built on demand from instanced scenery.
-- **Presets and saved designs**: five named presets (Classic pyramid, Pantheon, Glass pavilion, Garden hedge, Night fire), **My presets** saved in your browser, Copy/Paste JSON to share a design, and **Export PNG** of the current view.
+- **Presets and saved designs**: named presets (Default, the design a first visit opens with; Classic pyramid, Pantheon, Glass pavilion, Garden hedge, Night fire), **My presets** saved in your browser, Copy/Paste JSON to share a design, and **Export PNG** of the current view.
 - **Entrance court and Marks view**: a Moon ring with a veil of rain, Φ obelisks and curved fountains at the entrance, and a golden spiral cascade for the center, framed in the Marks view.
 - In the dock: four material palettes and the wall style (open arcades, lattice screens, blind arcades, a walk-through Greek colonnade or hedges).
 - **Plan & specs** shows the site plan with the walking route and the key dimensions.
