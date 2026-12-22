@@ -143,6 +143,7 @@ dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
 a{color:var(--bronze)}
 #walkHud{position:fixed;bottom:var(--dockTop,96px);left:50%;transform:translateX(-50%);padding:10px 14px;display:none;gap:10px;align-items:center;width:min(560px,calc(100% - 32px))}
 #walkHud.on{display:flex}
+@media(min-width:861px){body:has(#sheet:not(.off)) :is(#walkHud,#toast){left:calc(50% - 198px)}}
 #rainHud{position:fixed;top:178px;left:16px;padding:10px 14px;display:none;width:min(420px,calc(100% - 32px));max-height:calc(100vh - 340px);overflow:auto}
 #rainHud.on{display:block}
 #rainHud .rh{display:flex;gap:10px;align-items:center;justify-content:space-between}#rainHud .rh b{font-size:15px}
@@ -2523,7 +2524,7 @@ function buildMoon(G, grp, cx, cz) {
     for (let i = K; i < K + L; i++) { const u = (t * 1.6 + ph[i]) % 1; pos[i * 3] = cx + px[i]; pos[i * 3 + 1] = yT + 0.02 + 0.5 * u * (1 - u) * 2; pos[i * 3 + 2] = cz + (ph[i] - 0.5) * 0.4; } g.attributes.position.needsUpdate = true; };
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); upd(0);
   const pts = new THREE.Points(g, M.spray); pts.frustumCulled = false; grp.add(pts); addAnim((dt, t) => upd(t), 'court');
-  return { top: yc + Ro, open: 2 * gap - bw, lintel: yU - yg, fall: yc + Ri - yT };
+  return { top: yc + Ro, open: 2 * gap - 1.5, lintel: yU - yg, fall: yc + Ri - yT };
 }
 
 // ----- the crescent basins -----
@@ -2678,24 +2679,24 @@ function marksHudText() {
     if (cs === 'spiralcascade') { const S = cascadeGeo(); li.push('<b>Cap rule</b> the core ends at 13′ (Fibonacci, apex ÷ Φ² on a 34′ apex); Ø ' + ftin(2 * S.rc) + ' = 13′ ÷ Φ⁵; the band steps ' + CASC_TOPS.slice(1).join(' · ') + '′, widening by Φ every quarter turn'); li.push('<b>Water</b> a runnel from the dish at the top, a thin sheet at each quarter turn, the fourth quarter a pool ' + ftin(S.reach) + ' out; eight laminar arcs and five lights under the water'); }
     else li.push('<b>Change it</b> under Roof and center in the Design tab; the Golden spiral cascade is built to the Φ rules above.');
   } else {
-    if (I.ring) li.push('<b>Moon ring</b> Ø ' + ftin(GATE_D) + ' (Fibonacci), band ' + ftin(1 / PHI) + ' = 1/Φ; the opening between the feet ' + ftin(I.ring.open) + ' (Ø ÷ Φ²), the lintel ' + ftin(I.ring.lintel) + ' over the plaza; the veil falls ' + ftin(I.ring.fall) + ' into the trough');
+    if (I.ring) li.push('<b>Moon ring</b> Ø ' + ftin(GATE_D) + ' (Fibonacci), band ' + ftin(1 / PHI) + ' = 1/Φ; the feet stand ' + ftin(GATE_D / PHI2) + ' (Ø ÷ Φ²) apart on their centers, ' + ftin(I.ring.open) + ' clear, and the lintel is as high, ' + ftin(I.ring.lintel) + ' over the plaza; the veil falls ' + ftin(I.ring.fall) + ' into the trough');
     if (I.obs) li.push('<b>Obelisks</b> two, tip ' + ftin(O.cap) + ' over the plaza (apex ÷ Φ²); shaft ' + ftin(O.b) + ' (tip ÷ Φ⁵) tapering to ' + ftin(O.tp) + ' (÷ Φ), pyramidion ' + ftin(O.hp) + ' (top × Φ), three plinth steps ' + ftin(3 * O.r) + ' high; a gilded Φ on the face you approach, ' + ftin(2 * cg.ox) + ' apart');
     if (I.cres) li.push('<b>Curved fountains</b> ' + I.cres + ' crescent' + (I.cres > 1 ? 's' : '') + ' just outside the reflecting ring, concentric with the labyrinth: ' + ftin(cg.wm) + ' (Φ⁴) across, ' + cg.Lx + '′ of arc, pointed at both ends; ' + (cv === 'arcs' ? 'thirteen laminar arcs from coping to coping' : 'a bronze lintel 8′ up and a veil of rain from it') + ', five lights under the water');
     if (!li.length) li.push('Nothing is built at the entrance: pick an Entrance gate or Curved fountains under Entrance and fountains.');
-    li.push('<b>The walk</b> stays free: nothing stands within ' + ftin(Q / 2 + PHI2) + ' of the entrance line' + (I.skipped ? '; a crescent was left out where a plaza stair stands' : ''));
+    li.push('<b>The walk</b> stays free: nothing stands within ' + ftin(Math.min(I.ring ? I.ring.open / 2 : Infinity, Q / 2 + PHI2)) + ' of the entrance line' + (I.skipped ? '; a crescent was left out where a plaza stair stands' : ''));
   }
   $('#marksTxt').innerHTML = li.map(x => '<li>' + x + '</li>').join('');
 }
 function courtSpec() {
   const g = gateMode(), cv = curveMode(), I = REF.courtInfo || {}, O = obeliskDims(), bits = [];
-  if (hasRing()) bits.push('moon ring Ø ' + ftr(GATE_D) + ', opening ' + ftr(GATE_D / PHI2) + ' under a lintel ' + ftr(GATE_D / PHI2) + ' up (Ø ÷ Φ²)');
+  if (hasRing()) bits.push('moon ring Ø ' + ftr(GATE_D) + ', feet ' + ftr(GATE_D / PHI2) + ' apart on their centers and a lintel ' + ftr(GATE_D / PHI2) + ' up (both Ø ÷ Φ²)');
   if (hasObs()) bits.push('two obelisks, tips ' + ftr(O.cap) + ' (Fibonacci, ≈ 34′ ÷ Φ²), shafts ' + ftr(O.b) + ' (tip ÷ Φ⁵)');
   if (cv !== 'none') bits.push((I.cres === undefined ? 2 : I.cres) + ' crescent basins ' + ftr(PHI4) + ' (Φ⁴) across, ' + (cv === 'arcs' ? 'laminar arcs' : 'rain veils under a bronze lintel'));
   return g === 'none' && cv === 'none' ? 'none' : bits.join('; ');
 }
 function marksNoteSet() {
   const el = $('#marksNote'); if (!el) return;
-  el.textContent = 'The entrance walk runs straight from the plaza to the doorway, so every piece flanks it or spans it 8′ up; nothing is built on the line. The obelisks end at 13′ over the plaza (the 34′ apex ÷ Φ²); the moon ring is Ø 21′ with its opening and lintel at Ø ÷ Φ² (8′); the crescents are Φ⁴ ft across and 21′ long. A crescent is left out where a plaza stair for the upper walkways stands. The water glows after dusk through emissive surfaces, so no light is added.' + (REF.courtInfo && REF.courtInfo.skipped ? ' One crescent was left out here: a stair stands in its place.' : '');
+  el.textContent = 'The entrance walk runs straight from the plaza to the doorway, so every piece flanks it or spans it 8′ up; nothing is built on the line. The obelisks end at 13′ over the plaza (the 34′ apex ÷ Φ²); the moon ring is Ø 21′ with its feet Ø ÷ Φ² (8′) apart on their centers and its lintel 8′ up; the crescents are Φ⁴ ft across and 21′ long. A crescent is left out where a plaza stair for the upper walkways stands. The water glows after dusk through emissive surfaces, so no light is added.' + (REF.courtInfo && REF.courtInfo.skipped ? ' One crescent was left out here: a stair stands in its place.' : '');
 }
 
 // ---------- rain view ----------
