@@ -1,6 +1,12 @@
 # Handoff · circular-labyrinth
 
-Updated 17 Dec 2026, after S3 audit run (no code change; S27 is the last shipped step, PR #39).
+Updated 22 Dec 2026, after the page audit (S27 is the last shipped step, PR #39).
+
+## Page audit (22 Dec 2026, outside the numbered steps)
+- Done: self-hosted fonts; sheet, toast and walk controls sit above the dock at any height; local seasons south of the equator (`sunDay()`); keyboard orbit (`orbitKey()`), tab arrow keys and focus return; WebGL 2, CDN and no-JavaScript fallbacks (`__labStop`); specs that went stale or misstated a measure; a Φ definition and corrected wording under More.
+- Also: JSON designs carry night glow and the inscription; the plan shows the chosen inlay; idle redraws and the background-set disposal race fixed as on the square.
+- Also: walk controls keep clear of the open sheet; Moon ring and walk-clearance measures corrected.
+- Checked headless (software GL): every preset (no NaN, no console errors), Rain, Marks, walk, phone width, keyboard, design JSON round trip, noon sun at 42° N and 34° S, no WebGL and no JavaScript. Not checked on a real GPU or phone.
 
 ## State
 `index.html` is the single-file three.js visualizer of the 89′ × 89′ × 34′ circular labyrinth, on the shared sheet shell. Dock: Aerial · Elevation · Eye level · Approach · Entrance · Center · Marks · Plan · Rain · Walk the path · Walk up, then the sun. Design sections, Background picker, color picker, upper walkways and stairs, entrance court, museum gallery and the Graphics setting all ship (see `AGENTS.md`).
@@ -8,7 +14,7 @@ Updated 17 Dec 2026, after S3 audit run (no code change; S27 is the last shipped
 ## Last step (S3 outside audit, 17 Dec)
 - Sent `index.html` in 650-line chunks to NVIDIA (nemotron-3-ultra) and OpenRouter free (nemotron-3-ultra:free). Lines 3250-3900 came back empty from both (reasoning ate the budget), so that range is unaudited.
 - About 80 notes checked against the code. Nearly all were dismissed (missing-element guards, geometry-dispose "leaks" in code that runs once or is cleared, `anims.length = 0` on rebuild, `H`/`M` used lazily after definition, toast and busy already `role="status"`).
-- Real but minor, logged as issues, not fixed: loader has no progressbar role; plasma core `MeshBasicMaterial` not disposed on rebuild; Plaque text rebuilds its canvas texture on every keystroke; texture worker blob URL never revoked.
+- Real but minor, logged as issues, not fixed: plasma core `MeshBasicMaterial` not disposed on rebuild; texture worker blob URL never revoked.
 - No code changed. Pages release v1.1 (S28) should rerun the audit with a smaller chunk and a larger token budget.
 
 ## Known problems

@@ -67,6 +67,16 @@ Sibling site: [Sacred-Geometry/square-labyrinth](https://github.com/Sacred-Geome
 - **Museum walls (17 Dec):** `#museumHex` (hidden, in `KEYS`, `museumHex` in the JSON, default indigo `#3b2a86`, the banners' default) with `#museumPick`, a `colorField()` in Site and sun, greyed unless Background is the museum. The damask in `drawBg('wall')` is grey; `museumTint()` sets the color on the hall walls (`S.wallM`) and the gallery lining (`S.galM.liner`), so a pick recolors without a rebuild. A design without the key loads indigo.
 - **Default banner color is indigo** (`CFG_DEFAULT`, `FIRST_LOAD`, the select, the fallback). `restore()` turns a red saved before 15 Dec into indigo, because red was the default then; designs in My presets and pasted JSON keep their red.
 
+## Layout, keyboard, seasons and fallbacks (page audit, 22 Dec; same names on both sites)
+
+- **`--dockTop`** (set by a `ResizeObserver` on `#dock`) is the height the dock takes at the bottom. `#sheet`, `#toast` and `#walkHud` are placed from it; anything new above the dock must be too. Above 860 px the walk controls and the toast shift left while the sheet is open.
+- **Keyboard:** `#view` takes focus and `orbitKey()` turns it (arrows) and zooms (+, −). `setSheet(open, focus)` moves focus into the sheet and back to `#sheetBtn`; the tabs take arrow keys, Home and End; closing the dock or the title moves focus to the button that opens it again.
+- **Seasons:** `#season` holds the northern day of the year. `sunDay()` turns it to the local season south of the equator (`SOUTH_DAY`). Use `sunDay()` for any sun position, never `+$('#season').value`.
+- **Fallback:** `window.__labStop(why)` (a plain script, so it runs when the module can't) replaces the loader with `social/og.png` and the main measures when WebGL 2 is missing or the CDN fails; `<noscript>` shows the same. Keep both, and the share image, in step with the default design.
+- **Fonts:** Cinzel and Figtree are served from `fonts/` (Latin subsets, OFL texts beside them). No Google Fonts or other third-party font requests.
+- **Measures in text** must name what they measure (clear opening or center to center, wall or shrub) and use ≈ where Fibonacci quotients stand for Φ. A change that alters a spec must refresh the specs.
+- **Design JSON** also carries `glow` (night glow) and `plaqueText`, as on the square. The Moon ring's feet stand Ø ÷ Φ² apart on their centers; the clear width between the stone feet is `courtInfo.ring.open`.
+
 ## Ground rules
 
 - No build step. `index.html` holds the HTML, CSS and an ES-module script. three.js 0.170.0 loads from jsDelivr through an import map. Textures are procedural (canvas), so the repo has no image assets; the only binaries are the compressed glTF statues in `statues/` (original, CC0), made by the dev-only `tools/make-statues.mjs`.
