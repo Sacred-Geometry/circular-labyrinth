@@ -2,6 +2,11 @@
 
 Updated 17 Dec 2026, after S3 audit run (no code change; S27 is the last shipped step, PR #39).
 
+## In progress: page audit (22 Dec 2026, branch `claude/project-thread-o4b89e`, draft PR)
+- Done: self-hosted fonts; sheet, toast and walk controls sit above the dock at any height; local seasons south of the equator (`sunDay()`); keyboard orbit (`orbitKey()`), tab arrow keys and focus return; WebGL 2, CDN and no-JavaScript fallbacks (`__labStop`); specs that went stale or misstated a measure; a Φ definition and corrected wording under More.
+- Also: JSON designs carry night glow and the inscription; the plan shows the chosen inlay; idle redraws and the background-set disposal race fixed as on the square.
+- Left: finish the browser checks (walk, Marks, phone, fallbacks, every preset), then update README and AGENTS.md.
+
 ## State
 `index.html` is the single-file three.js visualizer of the 89′ × 89′ × 34′ circular labyrinth, on the shared sheet shell. Dock: Aerial · Elevation · Eye level · Approach · Entrance · Center · Marks · Plan · Rain · Walk the path · Walk up, then the sun. Design sections, Background picker, color picker, upper walkways and stairs, entrance court, museum gallery and the Graphics setting all ship (see `AGENTS.md`).
 

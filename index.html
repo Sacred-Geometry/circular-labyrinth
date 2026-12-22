@@ -22,11 +22,12 @@
 <meta name="twitter:title" content="Circular Labyrinth">
 <meta name="twitter:description" content="A 3D concept of an 89 x 89 x 34 ft public park monument built on the golden ratio.">
 <meta name="twitter:image" content="https://sacred-geometry.github.io/circular-labyrinth/social/og.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Circular Labyrinth","url":"https://sacred-geometry.github.io/circular-labyrinth/","description":"An interactive 3D visualizer for an 89 x 89 x 34 ft public park monument concept that uses the golden ratio.","isPartOf":{"@type":"WebSite","name":"Sacred Geometry","url":"https://sacred-geometry.github.io/square-labyrinth/"}}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Circular Labyrinth","url":"https://sacred-geometry.github.io/circular-labyrinth/","description":"An interactive 3D visualizer for an 89 x 89 x 34 ft public park monument concept that uses the golden ratio.","isPartOf":{"@type":"WebSite","name":"Sacred Geometry","url":"https://github.com/Sacred-Geometry"}}</script>
+<link rel="preload" href="fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* self-hosted, latin subset, variable weight; SIL Open Font License (fonts/) */
+@font-face{font-family:Cinzel;src:url(fonts/cinzel-latin.woff2) format('woff2');font-weight:500 600;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree-latin.woff2) format('woff2');font-weight:400 600;font-display:swap}
 /* VOICE: formal, calm, monumental: an architect's competition board, not a web app
    IDEA: the sibling sheet to the Phi Pyramidal Square Labyrinth: same title block, dock and plan sheet, so features port between the two
    PICTURE: the full-bleed WebGL visualizer of the 89 ft circular labyrinth in its round plaza, under a real sun
@@ -38,6 +39,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#a9bccd}
 body{color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
 #view{position:fixed;inset:0;isolation:isolate}   /* the canvas keeps its own layer, so the frosted panels over it do not blink as it redraws */
+#view:focus-visible{outline:3px solid var(--bronze);outline-offset:-3px}
 #view canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
 #labels{position:fixed;inset:0;pointer-events:none}
 .tag{font:500 13px/1.2 Figtree,system-ui,sans-serif;color:#1d1a16;background:rgba(250,248,244,.86);padding:4px 8px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.18)}
@@ -69,7 +71,7 @@ button[aria-pressed=true],button[aria-selected=true]{background:var(--on);color:
 #timeLbl{font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;min-width:64px;white-space:nowrap}
 .tog{display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px;padding:0 4px;cursor:pointer;white-space:nowrap}
 .tog input{width:18px;height:18px;accent-color:#8a5a2b}
-#sheet{position:fixed;top:16px;right:16px;bottom:96px;width:380px;overflow-y:auto;overflow-x:hidden;padding:18px 20px 22px;transform:translateX(0);transition:transform .35s ease,opacity .35s,visibility 0s}
+#sheet{position:fixed;top:16px;right:16px;bottom:var(--dockTop,96px);width:380px;overflow-y:auto;overflow-x:hidden;padding:18px 20px 22px;transform:translateX(0);transition:transform .35s ease,opacity .35s,visibility 0s}
 /* the big sheet is nearly opaque, so it has no backdrop blur (a large blur over a canvas that redraws every frame blinked the top right of the page); closed, it is not drawn at all */
 #sheet.glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:light-dark(rgba(250,248,244,.97),rgba(26,24,21,.96))}
 #sheet.off{transform:translateX(calc(100% + 24px));opacity:0;pointer-events:none;visibility:hidden;transition:transform .35s ease,opacity .35s,visibility 0s .35s}
@@ -139,7 +141,7 @@ dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
 #sheet p.more{font-size:13px;line-height:1.45;color:var(--muted);margin:-4px 0 12px;padding:8px 10px;background:var(--chip);border-left:3px solid var(--bronze);border-radius:0 8px 8px 0}
 #sheet h3{font:600 15px/1.2 Cinzel,Georgia,serif;margin:14px 0 8px}
 a{color:var(--bronze)}
-#walkHud{position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:10px 14px;display:none;gap:10px;align-items:center;width:min(560px,calc(100% - 32px))}
+#walkHud{position:fixed;bottom:var(--dockTop,96px);left:50%;transform:translateX(-50%);padding:10px 14px;display:none;gap:10px;align-items:center;width:min(560px,calc(100% - 32px))}
 #walkHud.on{display:flex}
 #rainHud{position:fixed;top:178px;left:16px;padding:10px 14px;display:none;width:min(420px,calc(100% - 32px));max-height:calc(100vh - 340px);overflow:auto}
 #rainHud.on{display:block}
@@ -154,7 +156,7 @@ a{color:var(--bronze)}
 #walkBar{flex:1;height:6px;border-radius:9px;background:var(--chip);overflow:hidden}
 #walkBar i{display:block;height:100%;width:0;background:#8a5a2b}
 #walkTxt{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
-#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);padding:10px 16px;font-size:14px;z-index:5}
+#toast{position:fixed;left:50%;bottom:var(--dockTop,96px);transform:translateX(-50%);padding:10px 16px;font-size:14px;z-index:5}
 #busy{position:fixed;left:50%;top:14px;transform:translateX(-50%);padding:6px 14px;font-size:13px;z-index:6;pointer-events:none;animation:busyIn .2s .12s both}
 @keyframes busyIn{from{opacity:0}to{opacity:1}}
 #loader{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#d7e1ea,#9eb2c4);z-index:9;transition:opacity .6s}
@@ -164,18 +166,19 @@ a{color:var(--bronze)}
 #loadBar{width:240px;height:4px;background:rgba(29,26,22,.12);border-radius:9px;margin:14px auto 8px;overflow:hidden}
 #loadBar i{display:block;height:100%;width:4%;background:#8a5a2b;transition:width .25s}
 #loadMsg{font-size:14px;color:#4b453c}
+#loader.stop #loadBar{display:none}#loader img{display:block;width:min(560px,100%);height:auto;margin:14px auto;border-radius:10px}#loader p{max-width:560px;margin:8px auto;font-size:14px}#loader a{color:#7a4e22}
 @media(max-width:1100px){#sheet{width:340px}}
 @media(max-width:860px){#title{max-width:calc(100% - 170px)}#sheet{left:16px;width:auto;top:auto;bottom:16px;max-height:62vh;z-index:3}#time{width:130px}}
 @media(max-width:600px){
  #title{top:10px;left:10px;padding:10px 46px 10px 14px;max-width:calc(100% - 150px)}
- h1{font-size:19px}.sub{font-size:13px}
+ h1{font-size:19px}.sub{font-size:13px}.kick .long{display:none}
  #sheetBtn{top:10px;right:10px}
  #dock{left:8px;right:8px;bottom:8px;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity}
  .grp{flex-wrap:nowrap;flex:none}.sep{flex:none}
  #sheet{left:8px;right:8px;bottom:8px;max-height:78vh;padding:14px 14px 18px}
  .shHead{margin:-14px -14px 0;padding:14px 14px 8px;top:-14px}
  .sec>summary{min-height:40px}.secTools{margin:6px 0 4px}
- #walkHud{top:auto;bottom:88px}#rainHud,#marksHud{top:auto;bottom:88px;left:8px;right:8px;width:auto;max-height:38vh}
+ #rainHud,#marksHud{top:auto;bottom:88px;left:8px;right:8px;width:auto;max-height:38vh}
 }
 @media(prefers-reduced-motion:reduce){#sheet,#loader{transition:none}}
 </style>
@@ -206,25 +209,25 @@ a{color:var(--bronze)}
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/LuminosityHighPassShader.js" crossorigin>
 </head>
 <body>
-<div id="view" aria-label="3D model of the Circular Labyrinth; drag to orbit, scroll or pinch to zoom"></div>
+<div id="view" tabindex="0" role="application" aria-label="3D model of the Circular Labyrinth. Drag to orbit, scroll or pinch to zoom. With the keyboard: arrow keys orbit, plus and minus zoom."></div>
 <div id="labels"></div>
 
 <header id="title" class="glass">
-  <button id="titleMin" class="x" aria-label="Minimize title">×</button>
+  <button id="titleMin" class="x" aria-label="Minimize the title" title="Minimize">×</button>
   <h1>Circular Labyrinth</h1>
-  <p class="kick">Concept visualizer for a public park monument · sibling site: <a href="https://sacred-geometry.github.io/square-labyrinth/">Square Labyrinth</a></p>
+  <p class="kick"><span class="long">Concept visualizer for a public park monument · </span>Sibling site: <a href="https://sacred-geometry.github.io/square-labyrinth/" target="_blank" rel="noopener">Square Labyrinth</a></p>
   <p class="sub"><b id="sizeLine">89′ × 89′ × 34′</b> · <span id="subLine">wall to path 1 : 6.18</span></p>
 </header>
 
 <button id="titleShow" class="glass pill" hidden>Title</button>
-<button id="dockShow" class="glass pill" hidden>Settings</button>
+<button id="dockShow" class="glass pill" hidden>Views and sun</button>
 <button id="sheetBtn" class="glass" aria-expanded="true" aria-controls="sheet">Design &amp; specs</button>
 
 <aside id="sheet" class="glass" aria-label="Design options, plan and specifications">
   <div class="shHead">
-    <div class="tabs" role="tablist">
+    <div class="tabs" role="tablist" aria-label="Design and plan">
       <button role="tab" id="tabDesign" aria-selected="true" aria-controls="paneDesign">Design</button>
-      <button role="tab" id="tabPlan" aria-selected="false" aria-controls="panePlan">Plan &amp; specs</button>
+      <button role="tab" id="tabPlan" aria-selected="false" tabindex="-1" aria-controls="panePlan">Plan &amp; specs</button>
     </div>
     <button id="sheetClose" aria-label="Close the sheet" title="Close"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
   </div>
@@ -377,7 +380,7 @@ a{color:var(--bronze)}
         <option value="travertine" selected>Travertine · warm, pitted</option>
         <option value="limestone">Limestone · pale cream</option>
         <option value="sandstone">Sandstone · layered ochre</option>
-        <option value="granite">Granite · speckled grey</option>
+        <option value="granite">Granite · speckled gray</option>
         <option value="marble">White marble · veined</option>
         <option value="basalt">Basalt · near black</option>
         <option value="onyx">Onyx · banded honey</option>
@@ -459,7 +462,7 @@ a{color:var(--bronze)}
         <option value="obelisk">Obelisk</option>
       </select></label>
     <div class="hint"><span class="hs">One statue in each recess of the spoke walls.</span><button type="button" class="info" aria-expanded="false" aria-controls="statueNote" aria-label="More about niche statues" title="More">ⓘ</button></div>
-    <p class="more" id="statueNote" hidden>One statue stands in each arched recess of the spoke walls, on a plinth in Φ tiers. The figures are original, CC0 glTF files; the sphere, spiral and obelisk are modelled in the page. Niche statues show with stone spoke walls.</p>
+    <p class="more" id="statueNote" hidden>One statue stands in each arched recess of the spoke walls, on a plinth in Φ tiers. The figures are original, CC0 glTF files; the sphere, spiral and obelisk are modeled in the page. Niche statues show with stone spoke walls.</p>
     </div>
   </details>
   <details class="sec" id="secElements">
@@ -601,7 +604,7 @@ a{color:var(--bronze)}
       <label class="tog"><input type="checkbox" id="tIvy" checked>Ivy and flowers</label>
     </div>
     <div class="hint"><span class="hs">Vines follow the season in the dock.</span><button type="button" class="info" aria-expanded="false" aria-controls="nPlant" aria-label="More about planting" title="More">ⓘ</button></div>
-    <p class="more" id="nPlant" hidden>Vines climb every pier and spoke wall with the season in the dock: bare stems to 1/Φ² of the wall in winter, new leaves to 1/Φ in spring, the full wall in summer and in autumn colour. Planters (Φ³ ft long) sit over each arcade bay, between the coils, with trailing ivy. Choose Shrub walls under Style for low 5′ shrub walls instead of stone.</p>
+    <p class="more" id="nPlant" hidden>Vines climb every pier and spoke wall with the season in the dock: bare stems to 1/Φ² of the wall in winter, new leaves to 1/Φ in spring, the full wall in summer and in autumn color. Planters (Φ³ ft long) sit over each arcade bay, between the coils, with trailing ivy. Choose Shrub walls under Style for low 5′ shrub walls instead of stone.</p>
       </div>
       <div class="sgrp" role="group" aria-labelledby="gLight"><div class="gT" id="gLight">Lighting</div>
     <div class="checks">
@@ -641,21 +644,23 @@ a{color:var(--bronze)}
     <summary><span class="secName">More</span><span class="secState">About, the golden ratio, credits</span></summary>
     <div class="secBody">
       <h3>The golden ratio in the plan</h3>
-      <p>Several governing measures are Fibonacci-sequence numbers or powers of Φ. On the default design the 89′ diameter and 34′ height are Fibonacci numbers, and 89 ÷ 34 = 2.618 ≈ Φ². Walls are Φ ft thick and paths 10 ft wide, so wall to path is 1 : 10/Φ = 1 : 6.18. Change the diameter or the wall : path ratio and the center chamber keeps its proportion of the circle while the walls and paths share the rest; ring heights step through Fibonacci numbers 3 to 55 ft. The spoke corridors are 10/Φ ft wide, the parapet sill is 2Φ ft, the cornice 1/Φ ft and the plinth 1/Φ ft.</p>
+      <p>Φ (capital phi) is the golden ratio, (1 + √5) ÷ 2 = 1.618…, and small φ is 1/Φ = 0.618…; phi is the 21st letter of the Greek alphabet. Since Φ² = Φ + 1, its powers here are Φ² = 2.618, Φ³ = 4.236 and Φ⁴ = 6.854. Neighboring Fibonacci numbers (… 21 · 34 · 55 · 89 · 144 …) have ratios close to Φ but not equal to it, so those carry an ≈ sign.</p>
+      <p>Several governing measures are Fibonacci-sequence numbers or powers of Φ. On the default design the 89′ diameter and 34′ height are Fibonacci numbers, and 89 ÷ 34 = 2.6176 ≈ Φ². The default opens at wall : path 1 : Φ³, with walls 2′-2¼″ and paths 9′-3″. At 1 : 10/Φ (1 : 6.18) on the 89′ circle the walls are Φ ft thick and the paths 10 ft wide. Change the diameter or the wall : path ratio and the center chamber keeps its proportion of the circle while the walls and paths share the rest; ring heights step through Fibonacci numbers 3 to 55 ft. The spoke corridors are 10/Φ ft wide, the parapet sill is 2Φ ft, the cornice 1/Φ ft and the plinth 1/Φ ft.</p>
       <p>The arcade bays are Fibonacci counts, 34 · 21 · 13 · 8 from the outer ring in. Even-step profiles divide the 34′ apex into fifths, 6′-9⅝″ each, so the tallest point stays at 89 ÷ Φ². Fibonacci heights 5 · 8 · 13 · 21 rise by roughly Φ from ring to ring. The ribbed center dome and its lantern split their rise Φ² : 1. The center floor is a sunflower: seeds on the golden angle, read as 34 spirals one way and 55 the other (or 55 and 89). Each oculus is its dome's diameter ÷ Φ⁴, so the grand dome's is about 13′. The plaza is Ø 144′, about 89 × Φ, and the 34 center drains are set on the golden angle, 137.5°.</p>
-      <p>The stone follows related measures. Ashlar courses are Φ ft high with blocks 2Φ long, so each course is a 1 : 2Φ block and four blocks make the 8Φ ft texture repeat. Herringbone bricks are Φ × 2Φ ft. The spiral paving uses the Fibonacci squares 8 · 5 · 3 · 2 · 1 · 1 ft, which fill a 13′ × 8′ rectangle, and a quarter-circle through each square draws the golden spiral. Opus incertum has no fixed module, only stones averaging Φ ft across.</p>
+      <p>The stone follows related measures. Ashlar courses are Φ ft high with blocks 2Φ long, so each block is 1 : 2 and four blocks make the 8Φ ft texture repeat. Herringbone bricks are Φ × 2Φ ft. The spiral paving uses the Fibonacci squares 8 · 5 · 3 · 2 · 1 · 1 ft, which fill a 13′ × 8′ rectangle, and a quarter-circle through each square draws the Fibonacci spiral, a close stand-in for the golden spiral. Opus incertum has no fixed module, only stones averaging Φ ft across.</p>
       <p>Water follows the same measures. A rill is 1/Φ ft wide between curbs 1/Φ² wide and 1/Φ³ high, with the water 1/Φ⁴ deep. The reflecting ring is Φ² ft wide and stands Φ² ft outside the plinth, open on the entrance causeway. Eight spouts and thirteen drum scuppers keep to Fibonacci counts, and the cascade sheets are Φ ft wide. The spouts and rills feed the slot drains, which run on to the outer channel.</p>
       <h3>About the design</h3>
       <p>A labyrinth is not a maze: there is one path and no wrong turns. From the south doorway a straight spoke corridor runs to the innermost circuit. Walk it counterclockwise, step out and walk the middle circuit clockwise, then step out again and walk the outer circuit counterclockwise. A second spoke beside the first then delivers you to the center. The plan follows the 4-ring study model, with paths widened to golden proportions.</p>
       <h3>Credits</h3>
-      <p>Concept: <a href="https://bronzesquare.wixsite.com/labyrinth/other-labyrinths">Bronze Square Labyrinth, other labyrinths</a> by Giacomo Aureo. Sibling project: <a href="https://sacred-geometry.github.io/square-labyrinth/">Phi Pyramidal Square Labyrinth</a>. Source code: <a href="https://github.com/Sacred-Geometry/circular-labyrinth">Sacred-Geometry/circular-labyrinth</a>. Built with three.js.</p>
+      <p>Concept: <a href="https://bronzesquare.wixsite.com/labyrinth/other-labyrinths" target="_blank" rel="noopener">Bronze Square Labyrinth, other labyrinths</a> by Giacomo Aureo. Sibling project: <a href="https://sacred-geometry.github.io/square-labyrinth/" target="_blank" rel="noopener">Phi Pyramidal Square Labyrinth</a>. Source code: <a href="https://github.com/Sacred-Geometry/circular-labyrinth" target="_blank" rel="noopener">Sacred-Geometry/circular-labyrinth</a>. Built with three.js.</p>
+      <p>More Sacred Geometry pages: <a href="https://sacred-geometry.github.io/golden-section/" target="_blank" rel="noopener">Golden Section</a> · <a href="https://sacred-geometry.github.io/golden-angle/" target="_blank" rel="noopener">Golden Angle</a> · <a href="https://sacred-geometry.github.io/nine-square/" target="_blank" rel="noopener">Nine Square</a> · <a href="https://sacred-geometry.github.io/forms/" target="_blank" rel="noopener">Forms</a> · <a href="https://sacred-geometry.github.io/phi-checker/" target="_blank" rel="noopener">Phi Checker</a> · <a href="https://sacred-geometry.github.io/YinYangGenerator/" target="_blank" rel="noopener">Yin Yang Generator</a>.</p>
     </div>
   </details>
     <p class="fine" id="fineSun">Concept visualization for discussion. Not for construction.</p>
   </section>
 </aside>
 
-<div id="walkHud" class="glass" role="status">
+<div id="walkHud" class="glass" role="group" aria-label="Walk controls">
   <div id="walkBar"><i></i></div>
   <span id="walkTxt">0 ft</span>
   <select id="walkSpeed" aria-label="Walking speed"><option value="1">1×</option><option value="4" selected>4×</option><option value="10">10×</option></select>
@@ -663,19 +668,19 @@ a{color:var(--bronze)}
   <button id="walkExit">Exit</button>
 </div>
 
-<div id="rainHud" class="glass" role="status">
+<div id="rainHud" class="glass" role="group" aria-label="Rain">
   <div class="rh"><b>Rain</b>
     <select id="rainRate" aria-label="Rainfall"><option value="0.25">Light · ¼ in/h</option><option value="1" selected>Steady · 1 in/h</option><option value="2">Heavy · 2 in/h</option><option value="4">Storm · 4 in/h</option></select>
     <button id="rainExit">Exit</button></div>
-  <ul id="rainTxt"></ul>
+  <ul id="rainTxt" aria-live="polite"></ul>
   <p class="fine"><i class="k" style="background:#38bdf8"></i>moving dots show where the water runs; lit grates are the drains</p>
 </div>
 
-<div id="marksHud" class="glass" role="status">
+<div id="marksHud" class="glass" role="group" aria-label="Marks">
   <div class="rh"><b>Marks</b>
     <span class="mSw" role="group" aria-label="Which mark"><button type="button" data-m="entrance" aria-pressed="true">Entrance</button><button type="button" data-m="center" aria-pressed="false">Center</button></span>
     <button id="marksExit">Exit</button></div>
-  <ul id="marksTxt"></ul>
+  <ul id="marksTxt" aria-live="polite"></ul>
   <p class="fine">Drag to orbit; the view turns round the entrance or the center piece.</p>
 </div>
 
@@ -700,7 +705,7 @@ a{color:var(--bronze)}
     <output id="timeLbl" for="time">2:00 pm</output>
     <select id="season" aria-label="Season"><option value="355">Winter</option><option value="80" selected>Spring</option><option value="172">Summer</option><option value="266">Autumn</option></select>
   </div>
-  <button id="dockMin" class="x" aria-label="Minimize settings">×</button>
+  <button id="dockMin" class="x" aria-label="Minimize the views and sun bar" title="Minimize">×</button>
 </nav>
 
 <div id="toast" class="glass" role="status" hidden></div>
@@ -708,12 +713,31 @@ a{color:var(--bronze)}
 
 <div id="loader"><div>
   <h1>Circular Labyrinth</h1>
-  <div id="loadBar"><i></i></div>
-  <div id="loadMsg">Loading three.js…</div>
+  <div id="loadBar" role="progressbar" aria-label="Loading the 3D model" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4"><i></i></div>
+  <div id="loadMsg" role="status">Loading three.js…</div>
 </div></div>
 
+<noscript><style>#loader div:not(.ns){display:none}</style><div style="position:fixed;inset:0;z-index:10;overflow:auto;padding:24px;background:#d7e1ea;color:#1d1a16;text-align:center">
+  <h1>Circular Labyrinth</h1><img src="social/og.png" alt="Aerial view of the Circular Labyrinth" style="max-width:min(560px,100%);height:auto">
+  <p>The 3D viewer needs JavaScript. The design: an 89′ circle with walls up to 34′ high, four rings and one path: in by a straight corridor, round three circuits, then to the center.</p></div></noscript>
+
 <script>
-setTimeout(function(){ if(!window.__labReady){ var m=document.getElementById('loadMsg'); if(m) m.textContent='Still loading. The viewer needs WebGL and access to cdn.jsdelivr.net.'; } }, 20000);
+// Say at once, with a picture, when the viewer can't start: no WebGL 2, or three.js did not arrive from the CDN
+(function(){
+  var done=false;
+  function stop(why){
+    if(done||window.__labReady) return; done=true;
+    var l=document.getElementById('loader'), m=document.getElementById('loadMsg'); l.classList.add('stop'); m.textContent=why;
+    var im=new Image(); im.src='social/og.png'; im.alt='Aerial view of the Circular Labyrinth';
+    var p=document.createElement('p'); p.textContent='The design: an 89′ circle with walls up to 34′ high, four rings and one path: in by a straight corridor, round three circuits, then to the center.'; m.after(im,p);
+  }
+  window.__labStop=stop;
+  var gl=null; try{ gl=document.createElement('canvas').getContext('webgl2'); }catch(e){}
+  if(!gl) stop('The 3D viewer needs WebGL 2, which this browser or device does not offer or has turned off.');
+  else { var x=gl.getExtension('WEBGL_lose_context'); if(x) x.loseContext(); }
+  addEventListener('error',function(e){ if(e.target&&e.target.tagName==='SCRIPT') stop('three.js could not be loaded from cdn.jsdelivr.net. Check the connection, or a blocker, and reload.'); },true);
+  setTimeout(function(){ if(!window.__labReady&&!done) document.getElementById('loadMsg').textContent='Still loading. The viewer needs WebGL 2 and access to cdn.jsdelivr.net.'; },20000);
+})();
 </script>
 <script type="module">
 import * as THREE from 'three';
@@ -731,7 +755,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 {
 const $ = s => document.querySelector(s);
 const V3 = THREE.Vector3, V2 = THREE.Vector2, DEG = Math.PI / 180;
-const setLoad = (p, msg) => { $('#loadBar i').style.width = p + '%'; $('#loadMsg').textContent = msg; };
+const setLoad = (p, msg) => { $('#loadBar i').style.width = p + '%'; $('#loadBar').setAttribute('aria-valuenow', p); $('#loadMsg').textContent = msg; };
 const frame = () => new Promise(r => requestAnimationFrame(() => r()));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
@@ -1609,7 +1633,7 @@ function windTick(dt, t) {   // returns true while something moves
   const a = REF.rotors || [], vane = REF.vane;
   const gust = windBase * (0.82 + 0.18 * Math.sin(t * 0.7) * Math.sin(t * 0.23 + 1));
   WU.uS.value = gust; let moving = false;
-  if (windBase > 0 && (REF.banners || REF.chimes || a.length)) { WU.uT.value += dt * (1.2 + 3.5 * gust); moving = true; }
+  if (windBase > 0 && ((REF.banners && REF.banners.visible) || (REF.chimes && REF.chimes.visible) || a.length)) { WU.uT.value += dt * (1.2 + 3.5 * gust); moving = true; }
   for (const r of a) if (gust > 0) r.g.rotation.y += dt * r.k * gust * 6;
   if (vane) {
     const want = Math.atan2(-windFrom.y, windFrom.x);
@@ -2665,7 +2689,7 @@ function marksHudText() {
 function courtSpec() {
   const g = gateMode(), cv = curveMode(), I = REF.courtInfo || {}, O = obeliskDims(), bits = [];
   if (hasRing()) bits.push('moon ring Ø ' + ftr(GATE_D) + ', opening ' + ftr(GATE_D / PHI2) + ' under a lintel ' + ftr(GATE_D / PHI2) + ' up (Ø ÷ Φ²)');
-  if (hasObs()) bits.push('two obelisks, tips ' + ftr(O.cap) + ' (34′ ÷ Φ²), shafts ' + ftr(O.b) + ' (tip ÷ Φ⁵)');
+  if (hasObs()) bits.push('two obelisks, tips ' + ftr(O.cap) + ' (Fibonacci, ≈ 34′ ÷ Φ²), shafts ' + ftr(O.b) + ' (tip ÷ Φ⁵)');
   if (cv !== 'none') bits.push((I.cres === undefined ? 2 : I.cres) + ' crescent basins ' + ftr(PHI4) + ' (Φ⁴) across, ' + (cv === 'arcs' ? 'laminar arcs' : 'rain veils under a bronze lintel'));
   return g === 'none' && cv === 'none' ? 'none' : bits.join('; ');
 }
@@ -2820,8 +2844,11 @@ const SEASONS = {
   355: { name: 'winter', reach: 1 / PHI ** 2, dens: { leaf: 0, trail: 0, flower: 0, blob: 1, stem: 1 }, leaf: [0.2, 0.25, 0.22], blob: [0.3, 0.12, 0.46], petals: ['#e8e4dc'], note: 'bare stems to 1/Φ² of the wall' },
   80: { name: 'spring', reach: 1 / PHI, dens: { leaf: 0.5, trail: 0.55, flower: 0.6, blob: 1, stem: 1 }, leaf: [0.22, 0.62, 0.46], blob: [0.24, 0.5, 0.62], petals: ['#f6f2ec', '#f2b8c6', '#c9a0dc', '#fce9a8'], note: 'new leaves to 1/Φ of the wall' },
   172: { name: 'summer', reach: 1, dens: { leaf: 1, trail: 1, flower: 1, blob: 1, stem: 1 }, leaf: [0.27, 0.45, 0.24], blob: [0.27, 0.36, 0.56], petals: ['#f6d36b', '#e8826c', '#f2b8c6', '#f6f2ec', '#c9a0dc'], note: 'in full leaf and flower to the cornice' },
-  266: { name: 'autumn', reach: 1, dens: { leaf: 0.7, trail: 0.7, flower: 0.45, blob: 1, stem: 1 }, leaf: [0.05, 0.72, 0.4], blob: [0.14, 0.45, 0.54], petals: ['#d9772b', '#b8432a', '#e9b23c', '#8a4a2a'], note: 'in autumn colour to the cornice' }
+  266: { name: 'autumn', reach: 1, dens: { leaf: 0.7, trail: 0.7, flower: 0.45, blob: 1, stem: 1 }, leaf: [0.05, 0.72, 0.4], blob: [0.14, 0.45, 0.54], petals: ['#d9772b', '#b8432a', '#e9b23c', '#8a4a2a'], note: 'in autumn color to the cornice' }
 };
+// The season in the dock is the local one: south of the equator the sun's day of the year is the opposite solstice or equinox
+const SOUTH_DAY = { 80: 266, 172: 355, 266: 80, 355: 172 };
+const sunDay = v => (+$('#lat').value < 0 && SOUTH_DAY[v]) || +v;
 const seasonLook = () => SEASONS[$('#season').value] || SEASONS[80];
 const VINE_N = [21, 13, 8, 5], SHRUB_H = 5, SHRUB_SP = 1.5, PLANTER_L = PHI ** 3;   // vine piers per ring; shrub wall height (Fibonacci), blob spacing; planter length Φ³
 const PAINT = {
@@ -2946,9 +2973,11 @@ function buildPlanters(grp, S, rings, bearK, g) {
 }
 function plantSpec() {
   const L = seasonLook(), li = [];
-  if ($('#tVines').checked && REF.nVines && $('#infill').value !== 'colonnade') li.push(REF.nVines + ' climbing vines (' + VINE_N.join(' · ') + ' piers a ring, both faces, and the spoke walls), ' + L.name + ': ' + L.note);
-  if ($('#infill').value === 'shrub') li.push('shrub walls ' + SHRUB_H + '′ high and ' + ftin(W * PHI) + ' = Φ² thick, flowering in spring and summer');
-  if ($('#tPlanters').checked && REF.nPlanters) li.push(REF.nPlanters + ' planters on the cornices, Φ³ ft long, one over each arcade bay');
+  const v = $('#infill').value, low = v === 'hedge' || v === 'shrub';   // what setInfill() shows
+  if ($('#tVines').checked && REF.nVines && v !== 'colonnade' && v !== 'shrub') li.push(REF.nVines + ' climbing vines (' + VINE_N.join(' · ') + ' piers a ring, both faces, and the spoke walls), ' + L.name + ': ' + L.note);
+  if ($('#infill').value === 'shrub') li.push('shrub walls ' + SHRUB_H + '′ high and ' + ftin(W * PHI) + (Math.abs(W - PHI) < 0.01 ? ' = Φ² ft' : ' = wall × Φ') + ' thick, flowering in spring and summer');
+  if ($('#tPlanters').checked && REF.nPlanters && !low) li.push(REF.nPlanters + ' planters on the cornices, Φ³ ft long, one over each arcade bay');
+  if ($('#tIvy').checked && !low) li.push('ivy and flowers along the cornices');
   return li.length ? li.join('; ') : 'none';
 }
 // night floor lights along the base of every ring, Fibonacci counts 34 · 21 · 13 · 8: fixture, light pool and wall wash
@@ -3482,7 +3511,7 @@ function upperNoteText() {
   const m = upperMode(), off = Object.entries(UPPER_OK).filter(([, p]) => !p.ok).map(([k, p]) => UPPER_NAMES[k][0].toUpperCase() + UPPER_NAMES[k].slice(1) + ': ' + (p.why[0] || 'no room') + '.');
   const rails = railMode() === 'wire' ? 'Rails are a single wire hand-rail at 36″ on slim posts. A public build needs the 42″ cable guard wherever the drop is over 30″.' : 'Rails are a cable guard to 42″, cables 3½″ apart, as a public build needs wherever the drop is over 30″.';
   const base = 'Decks follow the rings, whole rings carried over the spoke corridors on the spoke walls, and the stairs curve with the circuits: risers 7″ at most on 11″ treads (at the inner edge), stairs 44″ (36″ where a circuit is narrow), a landing every 12′ of rise, 36″ clear on every deck, 8′ clear under it and Φ⁴ ft of headroom under a dome. The first stair stands on the plaza, clear of the entrance; inside the labyrinth it rises from the path in the outer circuit through a well in the terrace. The promenade’s stairs meet it at the golden-angle points, 137.5° round from the entrance each way. ' + SPIRAL_NOTE + ' A flat top closes over the center chamber at ring 4’s height (on the wall tops, over the paths and inside); it shades the center piece. Walk up (in the dock) climbs them.';
-  if (m === 'off') return base + ' ' + rails + (off.length ? ' Greyed here: ' + off.join(' ') : '');
+  if (m === 'off') return base + ' ' + rails + (off.length ? ' Not available here: ' + off.join(' ') : '');
   if (!UPPER || !UPPER.ok) return 'None built: ' + (UPPER && UPPER.why.length ? UPPER.why.join('; ') : 'no room') + '. ' + base;
   return upperSpec() + '. ' + (UPPER.why.length ? 'Left out: ' + UPPER.why.join('; ') + '. ' : '') + rails;
 }
@@ -3734,8 +3763,8 @@ function bgSet(key) {
 }
 function bgFree(S) {
   S.dead = true; S.root.parent && S.root.parent.remove(S.root); S.near.parent && S.near.parent.remove(S.near);
-  disposeTree(S.root); disposeTree(S.near);
-  S.mats.forEach(m => m.dispose()); S.tex.forEach(t => t.dispose());
+  const go = () => { disposeTree(S.root); disposeTree(S.near); S.mats.forEach(m => m.dispose()); S.tex.forEach(t => t.dispose()); };
+  S.compiling ? S.compiling.then(go, go) : go();   // a shader compile in flight reads the materials: free them after it
 }
 function bgInst(parent, geo, mat, items, o = {}) {   // items: [x, y, z, yaw, scale, colour, scaleY]
   if (!items.length) return null;
@@ -4163,7 +4192,7 @@ function bgGet(key) {
   let S = BG.sets.get(key);
   if (S) { BG.sets.delete(key); BG.sets.set(key, S); return S; }   // most recently used last
   S = bgSet(key); BG.sets.set(key, S); BG_BUILD[key](S);
-  if (renderer.compileAsync) renderer.compileAsync(S.root, camera, scene).catch(() => {});
+  if (renderer.compileAsync) S.compiling = renderer.compileAsync(S.root, camera, scene).catch(() => {}).then(() => { S.compiling = null; });
   return S;
 }
 function bgShow() {   // the chosen set shows; the Plan view shows the plain city site, without trees or skyline
@@ -4243,7 +4272,7 @@ function setupSky() {
   scene.fog = new THREE.Fog('#c3d1de', 400, 4200);
 }
 function updateSun() {
-  const hour = +$('#time').value, doy = +$('#season').value, lat = +$('#lat').value, s = sunVec(hour, doy, lat), el = s.y, L = bgLook();   // L: the background's sky tint, haze and light (S30)
+  const hour = +$('#time').value, doy = sunDay($('#season').value), lat = +$('#lat').value, s = sunVec(hour, doy, lat), el = s.y, L = bgLook();   // L: the background's sky tint, haze and light (S30)
   night = 1 - smooth(-0.11, 0.01, el);
   const day = smooth(-0.02, 0.14, el), warm = 1 - smooth(0.05, 0.4, el);
   for (const k of [sky, envSky]) { const u = k.material.uniforms; u.sunPosition.value.copy(s); u.rayleigh.value = L.ray + warm * 1.2; u.turbidity.value = L.turb; u.mieCoefficient.value = L.mie; u.mieDirectionalG.value = L.mieG; }
@@ -4270,7 +4299,7 @@ function updateSun() {
   const tes = ARC_PIECES.includes($('#centerPiece').value); bloom.strength = Math.max(0.22 * night, tes ? 0.2 : 0) * glow; bloom.enabled = glow > 0 && (night > 0.05 || tes); bloom.radius = 0.4; bloom.threshold = 0.9;
   const h = Math.floor(hour), mm = Math.round((hour - h) * 60), ap = h >= 12 ? 'pm' : 'am', h12 = ((h + 11) % 12) + 1;
   $('#timeLbl').textContent = h12 + ':' + String(mm).padStart(2, '0') + ' ' + ap;
-  $('#fineSun').textContent = 'Concept visualization for discussion. Not for construction. Sun study at ' + $('#lat').selectedOptions[0].textContent.split(' · ')[0] + ', solar time.';
+  $('#fineSun').textContent = 'Concept visualization for discussion. Not for construction. Sun study at ' + $('#lat').selectedOptions[0].textContent.split(' · ')[0] + ', solar time' + (+$('#lat').value < 0 ? ', southern seasons' : '') + '.';
   envDirty = true; renderer.shadowMap.needsUpdate = true; invalidate();
 }
 function refreshEnv() {
@@ -4351,6 +4380,15 @@ function goView(v, instant) {
   tween = { p0: camera.position.clone(), t0: controls.target.clone(), f0: camera.fov, p1, t1, f1: d.fov, s: performance.now(), dur: instant || reduced ? 1 : 1700 };
   controls.maxPolarAngle = v === 'center' ? Math.PI - 0.2 : 1.54;
   markView(v);
+}
+// Arrow keys orbit the view round its target and + and − zoom, within the limits the mouse has
+function orbitKey(e) {
+  const k = { ArrowLeft: [-1, 0, 0], ArrowRight: [1, 0, 0], ArrowUp: [0, -1, 0], ArrowDown: [0, 1, 0], '+': [0, 0, -1], '=': [0, 0, -1], '-': [0, 0, 1], _: [0, 0, 1] }[e.key];
+  if (!k || walk || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault(); tween = null;
+  const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)), cl = THREE.MathUtils.clamp;
+  s.theta += k[0] * 0.09; s.phi = cl(s.phi + k[1] * 0.07, Math.max(0.001, controls.minPolarAngle), controls.maxPolarAngle); s.radius = cl(s.radius * 1.1 ** k[2], controls.minDistance, controls.maxDistance);
+  camera.position.setFromSpherical(s).add(controls.target); controls.update(); invalidate();
 }
 function startWalk() {
   tween = null; controls.enabled = false; world.updateMatrixWorld();
@@ -4459,8 +4497,15 @@ function drawPlan(d, dome) {
       if (I.obs) for (const sd of [-1, 1]) { const b = obeliskDims().steps[0]; s.push(`<rect x="${f(XR + sd * cg.ox - b / 2)}" y="${f(cg.zG - b / 2)}" width="${f(b)}" height="${f(b)}" fill="#7a4e22"/>`); }
       if (I.ring) s.push(`<rect x="${f(XR - GATE_D / 2)}" y="${f(cg.zG - 0.4)}" width="${f(GATE_D)}" height="0.8" fill="#7a4e22"/><rect x="${f(XR - GATE_D / 2 + 0.4)}" y="${f(cg.zG - 0.2)}" width="${f(GATE_D - 0.8)}" height="0.4" fill="#6fa8c0"/>`);
     } }
-  s.push(`<circle r="${f(RC - 0.35)}" fill="#2c2f33"/><circle r="${f((RC - 0.35) * 0.62)}" fill="none" stroke="#c9a24a" stroke-width=".35"/>`);
-  { const R2 = (RC - 0.35) * 0.62, p = []; for (let i = 0; i <= 5; i++) { const a = -90 + i * 144; p.push(f(R2 * Math.cos(a * DEG)) + ',' + f(R2 * Math.sin(a * DEG))); } s.push(`<polyline fill="none" stroke="#c9a24a" stroke-width=".35" points="${p.join(' ')}"/>`); }
+  s.push(`<circle r="${f(RC - 0.35)}" fill="#2c2f33"/>`);
+  { const inl = $('#inlay').value, R1 = RC - 0.35;   // the center shows the chosen inlay: seeds on the golden angle, a pentagram, or rings
+    if (inl.startsWith('sun')) { const n = 89, rs = R1 * 0.9 / Math.sqrt(n), dd = []; for (let i = 1; i <= n; i++) { const a = i * GOLDEN * DEG, r = rs * Math.sqrt(i - 0.5); dd.push(`M${f(r * Math.cos(a))} ${f(-r * Math.sin(a))}h0`); } s.push(`<path d="${dd.join('')}" stroke="#c9a24a" stroke-width=".55" stroke-linecap="round"/>`); }
+    else {
+      s.push(`<circle r="${f(R1 * 0.62)}" fill="none" stroke="#c9a24a" stroke-width=".35"/>`);
+      if (inl === 'penta' || inl === 'nest') { const R2 = R1 * 0.62, p = []; for (let i = 0; i <= 5; i++) { const a = -90 + i * 144; p.push(f(R2 * Math.cos(a * DEG)) + ',' + f(R2 * Math.sin(a * DEG))); } s.push(`<polyline fill="none" stroke="#c9a24a" stroke-width=".35" points="${p.join(' ')}"/>`); }
+      else if (inl === 'rings') s.push(`<circle r="${f(R1 * 0.383)}" fill="none" stroke="#c9a24a" stroke-width=".35"/>`);
+      else if (inl === 'flower') for (let i = 0; i < 6; i++) s.push(`<circle cx="${f(R1 * 0.31 * Math.cos(i * 60 * DEG))}" cy="${f(R1 * 0.31 * Math.sin(i * 60 * DEG))}" r="${f(R1 * 0.31)}" fill="none" stroke="#c9a24a" stroke-width=".25"/>`);
+    } }
   if ($('#centerPiece').value === 'spiralcascade') {   // the golden spiral cascade (13 Dec): three raised quarters, the pool in the fourth
     const Sc = cascadeGeo(), k = Math.min(1, (RC - 1.2) / PIECE_R.spiralcascade), n = 28, sc = ([x, y]) => [x * k, y * k];
     for (let q = 0; q < 4; q++) { const a0 = q * SPI_Q, a1 = a0 + SPI_Q, pts = [], tt = i => a0 + (a1 - a0) * i / n; for (let i = 0; i <= n; i++) pts.push(sc(Sc.P(Sc.ro(tt(i)), tt(i)))); for (let i = n; i >= 0; i--) pts.push(sc(Sc.P(q < 3 ? Sc.ri(tt(i)) : Sc.rc, tt(i)))); s.push(poly(pts, q < 3 ? ['#e0c47a', '#d3b261', '#c9a24a'][q] : '#6fa8c0')); }
@@ -4496,7 +4541,7 @@ function waterSpec() {
   return on.map(k => ({ rills: '2 rills, 1/Φ ft wide between 1/Φ² curbs, basin to grate', reflect: 'reflecting ring Φ² ft wide, Φ² ft beyond the plinth, Ø ' + ftin(2 * r2), spouts: '8 wall spouts into the slot drains', cascade: SCUPPERS + ' scuppers, sheets Φ ft wide down the drum' })[k]).join('; ');
 }
 function updateSpecs(d, dome) {
-  const pre = presetOf(H), fib = pre.startsWith('even') ? ' (steps of 34′ ÷ 5)' : pre === 'pyramid' || pre === 'inverted' ? ' (each × Φ)' : H.every(h => FIBH.includes(h)) ? ' (Fibonacci)' : '';
+  const pre = presetOf(H), fib = pre.startsWith('even') ? ' (steps of 34′ ÷ 5)' : pre === 'pyramid' || pre === 'inverted' ? ' (Fibonacci, neighbors ≈ 1 : Φ)' : H.every(h => FIBH.includes(h)) ? ' (Fibonacci)' : '';
   const top = dome ? dome.apexH : Math.max(...H), ratio = DIA / top, near = [1, 2, 3].find(n => Math.abs(ratio - PHI ** n) < 0.02), canon = DIA === DIA0 && RIX === RATIO0;
   const specs = [
     ['Diameter', ftr(2 * R0) + (FIB.includes(DIA) ? ' (Fibonacci ' + DIA + ')' : '')],
@@ -4512,7 +4557,7 @@ function updateSpecs(d, dome) {
     ['Walk to center', '≈ ' + Math.round(INSIDE / 10) * 10 + ' ft from the doorway'], ['Round trip', '≈ ' + (Math.round(INSIDE * 2 / 10) * 10).toLocaleString() + ' ft'],
     ['Entrance', ftin(Q) + ' doorway facing ' + BEARING_NAMES[$('#bearing').value].toLowerCase() + ', first turn ' + ($('#mirror').value === '1' ? 'left' : 'right')],
     ['Entrance court', courtSpec()], ...(d.center === 'spiralcascade' ? [['Center cascade', 'core ' + ftr(CASC_TOPS[0]) + ' (Ø ' + ftin(2 * cascadeGeo().rc) + ' = 13′ ÷ Φ⁵), a golden spiral band stepping ' + CASC_TOPS.slice(1).join(' · ') + '′, the fourth quarter a pool']] : []),
-    ['Plaza', 'Ø 144′' + (DIA === DIA0 ? ' = 89 × Φ' : '')], ['Background', BG_NAME[$('#background').value] + ($('#tSkyline').checked && $('#background').value === 'city' ? ', distant skyline' : '') + ($('#background').value === 'museum' ? ', walls ' + museumCol().toUpperCase() : '')], ['Center inlay', INLAY_SPEC[d.inlay] || INLAY_SPEC.sun34],
+    ['Plaza', 'Ø 144′' + (DIA === DIA0 ? ' (Fibonacci 144) ≈ 89 × Φ' : '')], ['Background', BG_NAME[$('#background').value] + ($('#tSkyline').checked && $('#background').value === 'city' ? ', distant skyline' : '') + ($('#background').value === 'museum' ? ', walls ' + museumCol().toUpperCase() : '')], ['Center inlay', INLAY_SPEC[d.inlay] || INLAY_SPEC.sun34],
     ['Stone, metal', $('#stone').selectedOptions[0].textContent.split(' · ')[0] + ', ' + $('#metal').selectedOptions[0].textContent.toLowerCase()], ['Coursing', COURSING[$('#pattern').value]], ['Center drains', '34 on the golden angle, 137.5°'], ['Torches', d.torches ? torchSpec() : 'off'], ['Water', waterSpec()], ['Wind', windSpec(d)], ['Plasma', plasmaSpec()], ['Planting', plantSpec()], ['Statues', statueSpec()], ['Plaque, banner art', artSpec()]
   ];
   $('#specs').innerHTML = specs.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
@@ -4563,7 +4608,7 @@ function secStates() {
   set('Form', DIA + '′ · ' + ratioText() + ' · ' + hd(ot('profile')).toLowerCase() + (UPPER && UPPER.ok ? ' · upper decks' : ''));
   set('Roof', hd(ot('roof')).toLowerCase() + ' · ' + hd(ot('centerPiece')).toLowerCase());
   set('Marks', hd(ot('gate')).toLowerCase() + ' · ' + (el('curve').value === 'none' ? 'no basins' : hd(ot('curve')).toLowerCase()));
-  set('Style', hd(ot('stone')) + ' · ' + hd(ot('metal')) + ' · ' + hd(ot('infill')).split(',')[0].toLowerCase());
+  set('Style', hd(ot('stone')) + ' · ' + hd(ot('metal')) + ' · ' + hd(ot('infill')).split(',')[0].toLowerCase().replace('greek', 'Greek'));
   set('Art', hd(ot('inlay')) + (el('niche').value === 'none' ? '' : ' · statues'));
   set('Elements', hd(ot('windStr')).toLowerCase() + ' · plasma ' + hd(ot('arcRate')).toLowerCase());
   set('Site', hd(ot('bearing')) + ' · ' + hd(ot('lat')) + ' · ' + hd(ot('background')).toLowerCase());
@@ -4690,15 +4735,15 @@ function setInfill() {
 }
 function setMirror() { world.scale.x = $('#mirror').value === '1' ? -1 : 1; world.updateMatrixWorld(); if (M.inlay.map) { setInlay(); invalidate(); } }
 function setBearing() { setMirror(); world.rotation.y = Math.PI - (+$('#bearing').value) * DEG; world.updateMatrixWorld(); setWind(); if (!walk && current !== 'plan') goView(current); drawPlan(D(), REF.dome); updateSpecs(D(), REF.dome); renderer.shadowMap.needsUpdate = true; invalidate(); }
-function setSheet(open) { $('#sheet').classList.toggle('off', !open); $('#sheetBtn').setAttribute('aria-expanded', String(open)); sheetOffset(); }
-function setTab(t) { const dz = t === 'design'; $('#tabDesign').setAttribute('aria-selected', String(dz)); $('#tabPlan').setAttribute('aria-selected', String(!dz)); $('#paneDesign').hidden = !dz; $('#panePlan').hidden = dz; }
+function setSheet(open, focus) { $('#sheet').classList.toggle('off', !open); $('#sheetBtn').setAttribute('aria-expanded', String(open)); sheetOffset(); if (focus) (open ? $('.tabs [aria-selected=true]') : $('#sheetBtn')).focus({ preventScroll: true }); }
+function setTab(t) { const dz = t === 'design'; $('#tabDesign').setAttribute('aria-selected', String(dz)); $('#tabPlan').setAttribute('aria-selected', String(!dz)); $('#tabDesign').tabIndex = dz ? 0 : -1; $('#tabPlan').tabIndex = dz ? -1 : 0; $('#paneDesign').hidden = !dz; $('#panePlan').hidden = dz; }
 let toastT = 0;
 function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3200); }
 function designNotes() {
   const d = D(), name = id => $('#' + id).selectedOptions[0].textContent, dome = REF.dome;
   return ['Circular Labyrinth · design notes',
     'Plan: Ø ' + DIA + '′, wall : path ' + ratioText() + ' (walls ' + ftin(W) + ', paths ' + ftin(P) + ', center Ø ' + ftin(2 * RC) + ')',
-    'Walls: ' + (presetOf(H) === 'custom' ? 'custom' : name('profile').split(' · ')[0]) + ', ' + H.map(ftr).join(' · ') + ', ' + name('infill').toLowerCase(),
+    'Walls: ' + (presetOf(H) === 'custom' ? 'custom' : name('profile').split(' · ')[0]) + ', ' + H.map(ftr).join(' · ') + ', ' + name('infill').toLowerCase().replace('greek', 'Greek'),
     'Upper walkways: ' + upperSpec() + (UPPER && UPPER.ok ? ' · Stairs: ' + stairSpec() + ' · Rails: ' + railSpec() : ''),
     'Roof: ' + (dome ? name('roof') + ', ' + name('finish').toLowerCase() + (dome.ocu ? ', oculus Ø ' + ftin(dome.ocu) : ', no oculus') : 'open sky'),
     'Center: ' + name('centerPiece'),
@@ -4721,9 +4766,9 @@ function designNotes() {
 const CFG_APP = 'phi-circular-labyrinth', MYKEY = 'phiCircle2.presets', MY_MAX = 30;
 const CFG_SEL = ['upper', 'rails', 'stairs', 'upTop', 'torchStyle', 'flameColor', 'torchCount', 'roof', 'finish', 'centerPiece', 'gate', 'curve', 'niche', 'inlay', 'infill', 'stone', 'metal', 'pattern', 'bearing', 'mirror', 'lat', 'background', 'season', 'windDir', 'windStr', 'bannerColor', 'arcRate', 'arcColor'];
 const CFG_CHK = { seq: 'tSeq', oculus: 'tOculus', torches: 'tTorches', drains: 'tDrains', ivy: 'tIvy', floor: 'tFloor', rills: 'tRills', reflect: 'tReflect', spouts: 'tSpouts', cascade: 'tCascade', banners: 'tBanners', chimes: 'tChimes', globes: 'tGlobes', vines: 'tVines', planters: 'tPlanters', plaque: 'tPlaque', bannerImg: 'tBannerImg', skyline: 'tSkyline' };
-const CFG_DEFAULT = { museumHex: MUSEUM_COL, background: 'city', skyline: false, upper: 'off', rails: 'wire', stairs: 'curved', upTop: 'open', torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, dia: DIA0, ratio: RATIO0, heights: PROFILES.evenInv, roof: 'grand', finish: 'glass', oculus: true, centerPiece: 'sphere', gate: 'moon', curve: 'arcs', niche: 'none', inlay: 'sun34', infill: 'open', stone: 'travertine', metal: 'bronze', pattern: 'ashlar', torches: true, drains: true, ivy: true, floor: true, rills: false, reflect: false, spouts: false, cascade: false, banners: true, chimes: true, globes: true, vines: true, planters: true, plaque: false, bannerImg: false, arcRate: 'lively', arcColor: 'violet', bannerColor: 'indigo', windDir: 'sw', windStr: 'light', time: 14, season: '80' };
+const CFG_DEFAULT = { museumHex: MUSEUM_COL, background: 'city', skyline: false, upper: 'off', rails: 'wire', stairs: 'curved', upTop: 'open', torchStyle: 'sconce', flameColor: 'warm', torchCount: 'std', seq: true, dia: DIA0, ratio: RATIO0, heights: PROFILES.evenInv, roof: 'grand', finish: 'glass', oculus: true, centerPiece: 'sphere', gate: 'moon', curve: 'arcs', niche: 'none', inlay: 'sun34', infill: 'open', stone: 'travertine', metal: 'bronze', pattern: 'ashlar', torches: true, drains: true, ivy: true, floor: true, rills: false, reflect: false, spouts: false, cascade: false, banners: true, chimes: true, globes: true, vines: true, planters: true, plaque: false, bannerImg: false, arcRate: 'lively', arcColor: 'violet', bannerColor: 'indigo', windDir: 'sw', windStr: 'light', time: 14, season: '80', glow: 50, plaqueText: '' };
 const PRESETS = {
-  default: { label: 'Default', note: 'Travertine and gold, a walk-through colonnade open to the sky with walls 34′ · 21′ · 13′ · 8′ falling to the center at 1 : Φ³, a fountain at the center, the Moon ring and laminar arcs at the entrance, rills and a reflecting ring, the 55 · 89 sunflower floor, ivy and vines, at Rome’s latitude on a summer late morning.',
+  default: { label: 'Default', note: 'Travertine and gold, a walk-through colonnade open to the sky with walls 34′ · 21′ · 13′ · 8′ falling to the center at 1 : Φ³, a fountain at the center, the Moon ring and laminar arcs at the entrance, rills and a reflecting ring, the 55 · 89 sunflower floor, ivy along the cornices, at Rome’s latitude on a summer late morning.',
     cfg: FIRST_LOAD },
   classic: { label: 'Classic pyramid', note: 'Walls 5′ · 13′ · 21′ · 21′ at 1 : Φ⁴ under a ribbed stone center dome. Limestone and gold, ashlar, brazier torches, the 55 · 89 sunflower floor, rills and a reflecting ring, banners and vines, on a spring-equinox afternoon.',
     cfg: { gate: 'both', curve: 'none', dia: 89, ratio: 6, heights: [5, 13, 21, 21], torchStyle: 'brazier', flameColor: 'warm', torchCount: 'std', roof: 'center', finish: 'stone', centerPiece: 'none', niche: 'cycle', inlay: 'sun55', infill: 'open', stone: 'limestone', metal: 'gold', pattern: 'ashlar', bearing: '180', mirror: '1', lat: '41.9', season: '80', windDir: 'sw', windStr: 'light', arcRate: 'lively', arcColor: 'violet', seq: true, oculus: true, torches: true, drains: true, ivy: true, floor: true, rills: true, reflect: true, spouts: true, cascade: false, banners: true, chimes: false, globes: false, vines: true, planters: true, plaque: false, bannerImg: false, time: 14 } },
@@ -4733,7 +4778,7 @@ const PRESETS = {
     cfg: { heights: PROFILES.level, roof: 'grand', finish: 'glass', infill: 'screen', stone: 'granite', metal: 'silver', centerPiece: 'fountain', torches: false, ivy: false, vines: false, planters: false, time: 16, season: '172' } },
   hedge: { label: 'Garden hedge', note: 'Low 8′ hedge walls, ivy and flowers, open to the sky around a fountain, on a summer morning.',
     cfg: { gate: 'none', curve: 'veil', heights: [8, 8, 8, 8], roof: 'open', infill: 'hedge', centerPiece: 'fountain', torches: false, time: 11, season: '172' } },
-  vines: { label: 'Vine court', note: 'Limestone arcades open to the sky, a vine on every pier turning to autumn colour, planters along the cornices and a fountain at the center.',
+  vines: { label: 'Vine court', note: 'Limestone arcades open to the sky, a vine on every pier turning to autumn color, planters along the cornices and a fountain at the center.',
     cfg: { roof: 'open', stone: 'limestone', centerPiece: 'fountain', torches: false, time: 16, season: '266' } },
   shrub: { label: 'Shrub garden', note: 'Low shrub walls, 5′ high and Φ² ft thick, in flower round a fountain, open to the sky on a spring morning.',
     cfg: { gate: 'none', curve: 'arcs', roof: 'open', infill: 'shrub', centerPiece: 'fountain', torches: false, time: 10, season: '80' } },
@@ -4760,7 +4805,7 @@ function getConfig() {
   for (const [k, id] of Object.entries(CFG_CHK)) c[k] = $('#' + id).checked;
   if (c.bannerColor === 'custom') c.bannerHex = bannerCol()[0];
   c.museumHex = museumCol();
-  c.time = +$('#time').value;
+  c.time = +$('#time').value; c.glow = +$('#glow').value; c.plaqueText = $('#plaqueText').value;
   return c;
 }
 // Reduce anything to the known, valid keys. Returns { cfg, ignored: [keys left out] }; cfg is null if it is not a design at all.
@@ -4773,6 +4818,8 @@ function cleanConfig(raw) {
   if (raw.dia !== undefined) put('dia', Math.round(num(raw.dia, 21, 89)));
   if (raw.ratio !== undefined) put('ratio', Math.round(num(raw.ratio, 0, RATIOS.length - 1)));
   if (raw.time !== undefined) put('time', Math.round(num(raw.time, 5, 21.5) * 4) / 4);
+  if (raw.glow !== undefined) put('glow', Math.round(num(raw.glow, 0, 100) / 5) * 5);
+  if (raw.plaqueText !== undefined) put('plaqueText', typeof raw.plaqueText === 'string' ? raw.plaqueText.replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 60) : NaN);
   if (raw.heights !== undefined) { const h = Array.isArray(raw.heights) && raw.heights.length === 4 ? raw.heights.map(v => num(v, FIBH[0], HMAX)) : null; put('heights', h && h.every(v => !isNaN(v)) ? h : NaN); }
   for (const k of CFG_SEL) if (raw[k] !== undefined) put(k, (typeof raw[k] === 'string' || typeof raw[k] === 'number') && [...$('#' + k).options].some(o => o.value === String(raw[k])) ? String(raw[k]) : NaN);
   if (c.bannerColor === 'custom') { const h = normHex(raw.bannerHex); if (h) c.bannerHex = h; else { delete c.bannerColor; ignored.push('bannerColor'); } }   // a custom color needs its hex value
@@ -4787,6 +4834,8 @@ function applyConfig(c) {
   $('#museumHex').value = c.museumHex || MUSEUM_COL;   // a design without it: indigo, as the banners
   for (const [k, id] of Object.entries(CFG_CHK)) if (c[k] !== undefined) $('#' + id).checked = c[k];
   if (c.time !== undefined) $('#time').value = c.time;
+  if (c.glow !== undefined) $('#glow').value = c.glow;
+  if (c.plaqueText !== undefined) $('#plaqueText').value = c.plaqueText;
   if (c.upper === undefined) $('#upper').value = 'off';   // a design from before S25 has no upper walkways
   if (c.rails === undefined) $('#rails').value = 'wire';
   if (c.stairs === undefined) $('#stairs').value = 'curved';   // designs from before 12 Dec: curved stairs, the center open
@@ -4954,9 +5003,9 @@ function bindUI() {
   $('#lat').addEventListener('change', () => { updateSun(); save(); });
   $('#background').addEventListener('change', () => busy(async () => { await applyBg(); updateSpecs(D(), REF.dome); save(); }));
   $('#tSkyline').addEventListener('change', () => { setSkyline(); bgLight(); updateSun(); save(); });
-  $('#stone').addEventListener('change', () => busy(async () => { await applyStone(); save(); }));
+  $('#stone').addEventListener('change', () => busy(async () => { await applyStone(); updateSpecs(D(), REF.dome); save(); }));
   $('#pattern').addEventListener('change', () => busy(async () => { await applyStone(); updateSpecs(D(), REF.dome); save(); }));
-  $('#metal').addEventListener('change', () => busy(async () => { applyMetal(); setInlay(); save(); if ($('#pattern').value === 'spiral') await applyStone(); }));
+  $('#metal').addEventListener('change', () => busy(async () => { applyMetal(); setInlay(); updateSpecs(D(), REF.dome); save(); if ($('#pattern').value === 'spiral') await applyStone(); }));
   $('#gfx').addEventListener('change', e => busy(() => setGfx(e.target.value)));
   $('#imgBtn').addEventListener('click', () => $('#imgFile').click());
   $('#imgFile').addEventListener('change', e => {
@@ -4967,7 +5016,7 @@ function bindUI() {
     }, err => toast(err.message));
   });
   $('#imgClear').addEventListener('click', () => { setImage(null); storeImage(); if ($('#inlay').value === 'image') $('#inlay').value = 'sun34'; setInlay(); busy(rebuild); toast('Image removed.'); });
-  $('#infill').addEventListener('change', () => { setInfill(); save(); });
+  $('#infill').addEventListener('change', () => { setInfill(); updateSpecs(D(), REF.dome); save(); });
   const rebuild = () => { const ps = upperSig(); syncRoofOptions(); buildMonument(); galleryRefit(); if (upperSig() !== ps) buildPeople(); markView(current); if (current === 'marks') goView('marks'); updateSun(); save(); };
   for (const id of ['roof', 'finish', 'centerPiece', 'niche', 'tOculus']) $('#' + id).addEventListener('change', () => busy(async () => { if (needStatues()) await ensureStatues(); rebuild(); if (id === 'centerPiece') buildPeople(); }));
   // Upper walkways and rails (S25): a new deck plan stops a Walk up; the people on the decks follow
@@ -4988,10 +5037,10 @@ function bindUI() {
   $('#dia').addEventListener('input', () => { $('#diaV').textContent = $('#dia').value + '′'; });
   $('#dia').addEventListener('change', relayout);
   $('#inlay').addEventListener('change', () => busy(() => { setInlay(); rebuild(); }));
-  $('#tIvy').addEventListener('change', () => { setInfill(); save(); });
+  $('#tIvy').addEventListener('change', () => { setInfill(); updateSpecs(D(), REF.dome); save(); });
   for (const id of ['tVines', 'tPlanters']) $('#' + id).addEventListener('change', () => { setInfill(); updateSpecs(D(), REF.dome); save(); });
   $('#tFloor').addEventListener('change', e => { REF.floorL.visible = e.target.checked; invalidate(); save(); });
-  $('#tTorches').addEventListener('change', e => { REF.torches.visible = e.target.checked; updateSun(); save(); });
+  $('#tTorches').addEventListener('change', e => { REF.torches.visible = e.target.checked; updateSun(); updateSpecs(D(), REF.dome); save(); });
   for (const id of ['torchStyle', 'torchCount']) $('#' + id).addEventListener('change', rebuildTorches);
   for (const id of ['flameColor', 'tSeq']) $('#' + id).addEventListener('change', () => { updateSun(); updateSpecs(D(), REF.dome); save(); });
   $('#glow').addEventListener('input', () => { updateSun(); save(); });
@@ -4999,7 +5048,8 @@ function bindUI() {
   for (const id of ['tGlobes', 'arcColor']) $('#' + id).addEventListener('change', () => busy(rebuild));
   $('#arcRate').addEventListener('change', () => { invalidate(); updateSpecs(D(), REF.dome); save(); });
   for (const id of ['tPlaque', 'tBannerImg']) $('#' + id).addEventListener('change', () => { setArt(); setInfill(); updateSpecs(D(), REF.dome); save(); });
-  $('#plaqueText').addEventListener('input', () => { setArt(); save(); });
+  let plaqueT = 0;
+  $('#plaqueText').addEventListener('input', () => { clearTimeout(plaqueT); plaqueT = setTimeout(() => { setArt(); save(); }, 200); });   // redraw once typing pauses
   $('#plaqueText').addEventListener('change', () => updateSpecs(D(), REF.dome));
   for (const id of ['tBanners', 'tChimes']) $('#' + id).addEventListener('change', () => { setInfill(); updateSpecs(D(), REF.dome); save(); });
   initBannerPick(); initMuseumPick();
@@ -5023,17 +5073,24 @@ function bindUI() {
   $('#mirror').addEventListener('change', () => { setBearing(); save(); });
   $('#tPeople').addEventListener('change', e => { peopleGroup.visible = e.target.checked; renderer.shadowMap.needsUpdate = true; invalidate(); save(); });
   $('#tLabels').addEventListener('change', e => { labelObjs.forEach(o => o.visible = e.target.checked); invalidate(); save(); });
-  const mini = (box, btn, show) => { $(box).hidden = !show; $(btn).hidden = show; sheetOffset(); offTarget += 0.001; };
+  const mini = (box, btn, show) => { $(box).hidden = !show; $(btn).hidden = show; $(show ? btn.replace('Show', 'Min') : btn).focus({ preventScroll: true }); sheetOffset(); offTarget += 0.001; };
   $('#titleMin').addEventListener('click', () => mini('#title', '#titleShow', false));
   $('#titleShow').addEventListener('click', () => mini('#title', '#titleShow', true));
   $('#dockMin').addEventListener('click', () => mini('#dock', '#dockShow', false));
   $('#dockShow').addEventListener('click', () => mini('#dock', '#dockShow', true));
   $('#tTrees').addEventListener('change', e => { plazaTrees.visible = e.target.checked; renderer.shadowMap.needsUpdate = true; invalidate(); save(); });
   $('#tAO').addEventListener('change', e => { gtao.enabled = e.target.checked; invalidate(); save(); });
-  $('#sheetBtn').addEventListener('click', () => setSheet($('#sheet').classList.contains('off')));
-  $('#sheetClose').addEventListener('click', () => setSheet(false));
+  $('#sheetBtn').addEventListener('click', () => setSheet($('#sheet').classList.contains('off'), true));
+  $('#sheetClose').addEventListener('click', () => setSheet(false, true));
   $('#tabDesign').addEventListener('click', () => setTab('design'));
   $('#tabPlan').addEventListener('click', () => setTab('plan'));
+  $('.tabs').addEventListener('keydown', e => {   // arrow keys, Home and End move between the two tabs
+    const to = { ArrowLeft: 'design', Home: 'design', ArrowRight: 'plan', End: 'plan' }[e.key]; if (!to) return;
+    e.preventDefault(); setTab(to); $(to === 'design' ? '#tabDesign' : '#tabPlan').focus();
+  });
+  $('#view').addEventListener('keydown', orbitKey);
+  // the sheet, the toast and the walk controls stand above the dock at whatever height it wraps to
+  new ResizeObserver(() => { const h = $('#dock').offsetHeight; document.documentElement.style.setProperty('--dockTop', (h ? h + 32 : 76) + 'px'); }).observe($('#dock'));
   $('#notesBtn').addEventListener('click', () => { const t = designNotes(); try { navigator.clipboard.writeText(t).then(() => toast('Design notes copied. Paste them into chat with your notes.'), () => toast('Copy was blocked here. Notes: ' + t.split('\n')[1])); } catch (e) { toast('Copy was blocked here.'); } });
   $('#walkPause').addEventListener('click', () => { if (!walk) return; walk.paused = !walk.paused; $('#walkPause').textContent = walk.paused ? 'Resume' : 'Pause'; });
   $('#walkExit').addEventListener('click', () => stopWalk());
@@ -5062,7 +5119,7 @@ function loop() {
     if (k >= 1) tween = null; moving = true;
   }
   const live = !reduced && !document.hidden;
-  if (live && (anims.length || (REF.torches && REF.torches.visible))) {
+  if (live && (anims.length || (REF.torches && REF.torches.visible && (night > 0.05 || !$('#tSeq').checked)))) {   // the flames animate only when they show: at night, or always lit
     for (const f of anims) f(dt, elapsed);
     M.flame.uniforms.uTime.value = elapsed; M.flameBig.uniforms.uTime.value = elapsed;
     const fl = 0.8 + 0.2 * Math.sin(elapsed * 17) * Math.sin(elapsed * 5.3);
@@ -5132,7 +5189,7 @@ async function boot() {
   // after the first frame: the other shaders, then the statues if this design did not need them
   idle(async () => { const t = performance.now(); await warmShaders(); STAGES.push(['warm-up (idle)', Math.round(performance.now() - t)]); if (!STATP) idle(() => { const t2 = performance.now(); ensureStatues().then(() => STAGES.push(['statues (idle)', Math.round(performance.now() - t2)])); }); });
 }
-boot().catch(err => { console.error(err); $('#loadMsg').textContent = 'The 3D viewer could not start: ' + err.message; });
+boot().catch(err => { console.error(err); window.__labStop('The 3D viewer could not start: ' + err.message); });
 }
 </script>
 </body>
