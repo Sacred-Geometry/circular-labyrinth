@@ -9,6 +9,9 @@
 <meta name="author" content="Sacred Geometry">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://sacred-geometry.github.io/circular-labyrinth/">
+<link rel="icon" href="favicon.png" type="image/png" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Circular Labyrinth">
 <meta property="og:title" content="Circular Labyrinth">
@@ -46,6 +49,8 @@ body{color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
 .glass{will-change:transform;background:var(--panel);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.16)}
 #title{position:fixed;top:16px;left:16px;max-width:430px;padding:16px 52px 14px 20px}
 #title p{margin:0}
+#title h1 .mark{width:1.1em;height:1.1em;margin-right:.4em;vertical-align:-.2em}
+@media(max-width:480px){#title h1 .mark{display:none}} /* the narrow title card has no room beside the name */
 .x{position:absolute;top:8px;right:8px;min-height:36px;width:36px;padding:0;font-size:20px;line-height:1;border-radius:9px}
 #dock .x{position:static;margin-left:auto;flex:none}
 .pill{position:fixed;left:16px;z-index:2}#titleShow{top:16px}#dockShow{bottom:16px}
@@ -211,7 +216,7 @@ a{color:var(--bronze)}
 
 <header id="title" class="glass">
   <button id="titleMin" class="x" aria-label="Minimize title">×</button>
-  <h1>Circular Labyrinth</h1>
+  <h1><img class="mark" src="favicon.svg" alt="">Circular Labyrinth</h1>
   <p class="kick">Concept visualizer for a public park monument · sibling site: <a href="https://sacred-geometry.github.io/square-labyrinth/">Square Labyrinth</a></p>
   <p class="sub"><b id="sizeLine">89′ × 89′ × 34′</b> · <span id="subLine">wall to path 1 : 6.18</span></p>
 </header>

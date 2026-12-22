@@ -1,3 +1,5 @@
+<img src="favicon.svg" width="72" height="72" alt="">
+
 # Circular Labyrinth
 
 An interactive 3D visualizer for a circular labyrinth concept for a public park, 89′ across and 34′ to the apex, that uses the golden ratio.
