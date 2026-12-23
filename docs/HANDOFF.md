@@ -18,6 +18,7 @@ Updated 22 Dec 2026, after the page audit (S27 is the last shipped step, PR #39)
 - No code changed. Pages release v1.1 (S28) should rerun the audit with a smaller chunk and a larger token budget.
 
 ## Known problems
+- No `favicon.ico`: the browser's default request returns 404. Harmless; not fixed here.
 - Lifelike people (S26) is not built. The owner has blocked it, so no README or meta text claims it.
 - Beach and lake animate continuously; fps not checked on a real phone or GPU.
 - The museum hall casts no shadows; the gallery lining narrows each lane by 0.3′ and hides vines and niche statues on lane faces.

@@ -79,7 +79,6 @@ Sibling site: [Sacred-Geometry/square-labyrinth](https://github.com/Sacred-Geome
 
 ## Ground rules
 
-- **Logo and tab icon (22 Dec 2026).** `favicon.svg`, `favicon.png` and `apple-touch-icon.png` are one drawing: the plan in short (round walls, the way in from the south, the center) on indigo. The page shows `favicon.svg` beside its name. All the Sacred Geometry logos are one family drawn by `tools/make-icons.py` in the golden-section repo (`python3 tools/make-icons.py circular-labyrinth ../circular-labyrinth`); change them there, not by hand.
 - No build step. `index.html` holds the HTML, CSS and an ES-module script. three.js 0.170.0 loads from jsDelivr through an import map. Textures are procedural (canvas), so the repo has no image assets; the only binaries are the compressed glTF statues in `statues/` (original, CC0), made by the dev-only `tools/make-statues.mjs`.
 - Units are feet. World axes: x east, y up, z south. Plan angles are degrees counterclockwise from east. Everything sits in the `world` group, which rotates for the Entrance faces setting; the sun does not.
 - Layout constants (top of the script): outer radius 44.5, wall Φ, path 10, spoke corridor 10/Φ, four rings `RO`/`RI`/`RM`, ring ends `RING_END`, spoke walls `RADIAL`. Height profiles are in `PROFILES`; even steps are `APEX / 5`.
