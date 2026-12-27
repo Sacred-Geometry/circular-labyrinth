@@ -2,6 +2,10 @@
 
 Updated 22 Dec 2026, after the page audit (S27 is the last shipped step, PR #39).
 
+## New default design (27 Dec 2026, outside the numbered steps)
+- `FIRST_LOAD` (the first visit and the Default preset) is the owner's new design: 1 : 3, limestone and gold, brazier torches at 34 · 21 · 13 · 8, no entrance gate, laminar arcs, an inscribed plaque, no vines. `FIRST_LOAD` now also carries `glow` and `plaqueText`. `social/og.png` redrawn. Visitors who changed a setting keep their saved design; they get the new one by picking Default.
+- Fixed: the west crescent basin drew its jets but no water or coping top (`flatStrip()` read its facing from the lens's zero-width tip).
+
 ## Page audit (22 Dec 2026, outside the numbered steps)
 - Done: self-hosted fonts; sheet, toast and walk controls sit above the dock at any height; local seasons south of the equator (`sunDay()`); keyboard orbit (`orbitKey()`), tab arrow keys and focus return; WebGL 2, CDN and no-JavaScript fallbacks (`__labStop`); specs that went stale or misstated a measure; a Φ definition and corrected wording under More.
 - Also: JSON designs carry night glow and the inscription; the plan shows the chosen inlay; idle redraws and the background-set disposal race fixed as on the square.

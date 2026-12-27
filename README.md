@@ -24,7 +24,7 @@ An interactive 3D visualizer for a circular labyrinth concept for a public park,
 ## The golden ratio in the plan
 - Several governing measures are Fibonacci-sequence numbers or powers of Φ.
 - Diameter 89′ and apex 34′ are Fibonacci numbers; 89 ÷ 34 ≈ Φ².
-- The page opens at wall : path = 1 : Φ³ (1 : 4.24): walls 2′-2¼″ thick, paths 9′-3″ clear and spoke corridors path ÷ Φ. The other ratios are under Form; at 1 : 10/Φ (1 : 6.18) the walls are Φ ft thick and the paths 10 ft wide.
+- The page opens at wall : path = 1 : 3, close to the study model: walls 2′-9⅝″ thick, paths 8′-5″ clear and spoke corridors path ÷ Φ. The other ratios are under Form; at 1 : 10/Φ (1 : 6.18) the walls are Φ ft thick and the paths 10 ft wide.
 - Arcade bays are 34 · 21 · 13 · 8 from the outer ring in. Even-step walls rise in fifths of 34′; Fibonacci profiles rise 5 · 8 · 13 · 21, by roughly Φ a ring.
 - Each oculus is its dome's diameter ÷ Φ⁴ (about 13′ for the grand dome). The center lantern dome splits its rise Φ² : 1.
 - The center floor is a sunflower: seeds on the golden angle (137.5°), read as 34 and 55 counter-rotating spirals. The plaza is Ø 144′, about 89 × Φ.
