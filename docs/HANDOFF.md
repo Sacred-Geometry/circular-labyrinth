@@ -1,6 +1,9 @@
 # Handoff · circular-labyrinth
 
-Updated 22 Dec 2026, after the page audit (S27 is the last shipped step, PR #39).
+Updated 29 Dec 2026, after the default design change (S27 is the last shipped step, PR #39).
+
+## Default design adjusted (29 Dec 2026, outside the numbered steps)
+- `FIRST_LOAD` changes on the 27 Dec design: rain veils (`curve: veil`) in place of the laminar arcs, the sun at 12:00 (was 11:45), and the plaque reads "Dedicated to the classical elements of nature." The preset note, the share image and its alt text follow. Visitors with a saved design keep it until they pick Default.
 
 ## New default design (27 Dec 2026, outside the numbered steps)
 - `FIRST_LOAD` (the first visit and the Default preset) is the owner's new design: 1 : 3, limestone and gold, brazier torches at 34 · 21 · 13 · 8, no entrance gate, laminar arcs, an inscribed plaque, no vines. `FIRST_LOAD` now also carries `glow` and `plaqueText`. `social/og.png` redrawn. Visitors who changed a setting keep their saved design; they get the new one by picking Default.
