@@ -2,6 +2,10 @@
 
 Updated 29 Dec 2026, after the default design change (S27 is the last shipped step, PR #39).
 
+## Colonnade spacing and siting note (31 Dec 2026, outside the numbered steps)
+- Fixed: spoke columns overlapped each other and the ring columns (worst at 1 : 3 and on small circles). `coloPlan()` now places every column; crossings share one. Checked at 162 diameter and wall : path pairs, each open, with a grand dome's ring and with a center dome's ring: the closest two columns stand 2 diameters apart, center to center. `social/og.png` redrawn.
+- Added: the siting note under Entrance faces and the specs row Siting, also on the square.
+
 ## Default design adjusted (29 Dec 2026, outside the numbered steps)
 - `FIRST_LOAD` changes on the 27 Dec design: rain veils (`curve: veil`) in place of the laminar arcs, the sun at 12:00 (was 11:45), and the plaque reads "Dedicated to the classical elements of nature." The preset note, the share image and its alt text follow. Visitors with a saved design keep it until they pick Default.
 
