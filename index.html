@@ -2781,7 +2781,7 @@ function buildRain(d, dome) {
 
 // Greek colonnade: fluted Doric columns on the bay grid, joined by an entablature; open to walk through anywhere
 let SHAFT = null;
-const COL_D = 0.92;   // column diameter as a share of the wall thickness
+const COL_D = 0.92, BUTT = -0.3;   // column diameter, and where a lower beam stops short of a taller column's center, as shares of the wall thickness (inside the shaft, whose top radius is 0.36)
 function shaftGeo() {
   if (SHAFT) return SHAFT;
   const g = new THREE.CylinderGeometry(0.82, 1, 1, 40, 6, true), p = g.attributes.position;
@@ -2812,13 +2812,13 @@ function coloPlan(bearK = -1) {
   for (const [xc, i, j, c] of RADIAL) {
     const y1 = Math.sqrt(RM[i] ** 2 - xc * xc), y2 = Math.sqrt(RM[j] ** 2 - xc * xc), hc = beam(c), L = y1 - y2, n = Math.max(1, Math.min(Math.round(L / 7.2), Math.floor(L / (2.5 * D)))), cols = [];
     for (let q = 1; q < n; q++) cols.push([y2 + L * q / n, hc]);
-    // a beam runs on past the shared column where the beam it meets is at another height
+    // at a shared column the higher beam covers the capital; a lower beam butts into the back of the shaft, so nothing of it shows on the far side
     const end = (r, z, own) => {
       const ring = joints.get(xc + '|' + r); if (r === bearK && ring !== undefined) return 0;
-      if (ring !== undefined) return hc < ring - 0.01 ? D * 0.65 : 0;
+      if (ring !== undefined) return hc < ring - 0.01 ? BUTT * W : 0;
       const o = RADIAL.find(q => q[0] === xc && q[3] !== c && (q[1] === r || q[2] === r)), ho = o ? beam(o[3]) : hc;
       if (own) cols.push([z, Math.max(hc, ho)]);
-      return Math.abs(hc - ho) > 0.01 ? D * 0.65 : 0;
+      return hc < ho - 0.01 ? BUTT * W : hc > ho + 0.01 ? D * 0.65 : 0;
     };
     const e1 = end(i, y1, true), e2 = end(j, y2, false);
     spokes.push({ xc, hc, cols, z0: y2 - e2, z1: y1 + e1 });
