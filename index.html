@@ -532,6 +532,8 @@ a{color:var(--bronze)}
         <option value="180">South</option><option value="225">Southwest</option><option value="270">West</option><option value="315">Northwest</option>
         <option value="0">North</option><option value="45">Northeast</option><option value="90">East</option><option value="135">Southeast</option>
       </select></label>
+    <div class="hint"><span class="hs">Eight directions here; on a real site, let the land lead.</span><button type="button" class="info" aria-expanded="false" aria-controls="nSiting" aria-label="More about siting the entrance" title="More">ⓘ</button></div>
+    <p class="more" id="nSiting" hidden>The eight compass directions are a starting point. On a real site, the lay of the land and what is already there can also decide where the entrance and the center go: slopes and drainage, existing paths and gates, mature trees, water, rock, buildings, views, and sun and wind. The entrance can face any bearing in between, toward the natural way in. The center can sit on a spot that already draws people, such as a rise, a clearing, a fine tree or the end of a long view.</p>
     <label class="field"><span>Latitude</span>
       <select id="lat">
         <option value="0">0° · Equator</option>
@@ -2779,6 +2781,7 @@ function buildRain(d, dome) {
 
 // Greek colonnade: fluted Doric columns on the bay grid, joined by an entablature; open to walk through anywhere
 let SHAFT = null;
+const COL_D = 0.92, BUTT = -0.3;   // column diameter, and where a lower beam stops short of a taller column's center, as shares of the wall thickness (inside the shaft, whose top radius is 0.36)
 function shaftGeo() {
   if (SHAFT) return SHAFT;
   const g = new THREE.CylinderGeometry(0.82, 1, 1, 40, 6, true), p = g.attributes.position;
@@ -2786,27 +2789,57 @@ function shaftGeo() {
   g.computeVertexNormals(); g.translate(0, 0.5, 0); return (SHAFT = g);
 }
 function column(list, x, z, y0, hgt, rot) {
-  const D = W * 0.92, base = fixCylUV(new THREE.CylinderGeometry(D * 0.62, D * 0.66, 0.3, 24)); base.translate(x, y0 + 0.15, z); list.push(base);
+  const D = W * COL_D, base = fixCylUV(new THREE.CylinderGeometry(D * 0.62, D * 0.66, 0.3, 24)); base.translate(x, y0 + 0.15, z); list.push(base);
   const sh = shaftGeo().clone(); sh.scale(D / 2, hgt - 0.86, D / 2); sh.translate(x, y0 + 0.3, z); list.push(sh);
   const ech = new THREE.CylinderGeometry(D * 0.66, D * 0.44, 0.34, 24); ech.translate(x, y0 + hgt - 0.56 + 0.17, z); list.push(ech);
   const ab = new THREE.BoxGeometry(D * 1.3, 0.22, D * 1.3); ab.rotateY(rot); ab.translate(x, y0 + hgt - 0.11, z); list.push(ab);
 }
-function colonnade(k, h, Gc, rg, bears) {
+// Where the columns stand. A ring and a spoke that meet share one column on the crossing of their center lines, and so do two spokes that
+// run on through a doorway line; the rest keep at least two diameters from it (rings) or two and a half apart (spokes), at every diameter and
+// wall : path. bearK is the ring built as a stone wall under a dome: the spokes end on that wall, with no column in it.
+function coloPlan(bearK = -1) {
+  const D = COL_D * W, ringOut = [], joints = new Map(), spokes = [];
+  const onEnd = e => e.X === undefined ? null : [0, XC, -XC].find(x => Math.abs(x - e.X) < W * 0.51);
+  for (let k = 0; k < 4; k++) {
+    const [S, E] = RING_END[k], rm = RM[k], bay = 360 / BAYS[k], inset = W / rm / DEG * 0.6, xs = onEnd(S), xe = onEnd(E);
+    for (const x of [xs, xe]) if (x !== null) joints.set(x + '|' + k, H[k]);
+    if (k === bearK) { ringOut.push([]); continue; }
+    const a0 = xs !== null ? angX(xs, rm) : S.a + inset, a1 = (xe !== null ? angX(xe, rm) : E.a - inset) + 360, keep = Math.max(bay / 2, 2 * D / rm / DEG), angs = [a0];
+    for (let c = 90 + bay / 2; c < a1 - keep; c += bay) if (c > a0 + keep) angs.push(c);
+    ringOut.push([...angs, a1]);
+  }
+  const beam = c => Math.min(H[c], H[c + 1]);
+  for (const [xc, i, j, c] of RADIAL) {
+    const y1 = Math.sqrt(RM[i] ** 2 - xc * xc), y2 = Math.sqrt(RM[j] ** 2 - xc * xc), hc = beam(c), L = y1 - y2, n = Math.max(1, Math.min(Math.round(L / 7.2), Math.floor(L / (2.5 * D)))), cols = [];
+    for (let q = 1; q < n; q++) cols.push([y2 + L * q / n, hc]);
+    // at a shared column the higher beam covers the capital; a lower beam butts into the back of the shaft, so nothing of it shows on the far side
+    const end = (r, z, own) => {
+      const ring = joints.get(xc + '|' + r); if (r === bearK && ring !== undefined) return 0;
+      if (ring !== undefined) return hc < ring - 0.01 ? BUTT * W : 0;
+      const o = RADIAL.find(q => q[0] === xc && q[3] !== c && (q[1] === r || q[2] === r)), ho = o ? beam(o[3]) : hc;
+      if (own) cols.push([z, Math.max(hc, ho)]);
+      return hc < ho - 0.01 ? BUTT * W : hc > ho + 0.01 ? D * 0.65 : 0;
+    };
+    const e1 = end(i, y1, true), e2 = end(j, y2, false);
+    spokes.push({ xc, hc, cols, z0: y2 - e2, z1: y1 + e1 });
+  }
+  return { D, rings: ringOut, spokes };
+}
+const entOf = h => Math.min(1.6, Math.max(0.9, h * 0.13));
+function colonnade(k, h, Gc, angs, bears) {
   if (bears) return;
-  const rm = RM[k], [S, E] = RING_END[k], yT = WY + h, ent = Math.min(1.6, Math.max(0.9, h * 0.13)), bay = 360 / BAYS[k], pw = W / rm / DEG, angs = [];
-  for (let i = 0; i < BAYS[k]; i++) { let c = 90 + bay / 2 + i * bay; while (c < rg.s0) c += 360; while (c > rg.s0 + 360) c -= 360; if (c >= rg.s0 + pw * 0.6 && c <= rg.s1 - pw * 0.6) angs.push(c); }
-  for (const e of [rg.s0 + pw * 0.6, rg.s1 - pw * 0.6]) if (angs.every(a => Math.abs(a - e) > bay * 0.45)) angs.push(e);
+  const rm = RM[k], [S, E] = RING_END[k], yT = WY + h, ent = entOf(h);
   for (const a of angs) { const x = rm * Math.cos(a * DEG), z = -rm * Math.sin(a * DEG); column(Gc, x, z, WY, h - ent, a * DEG); }
   const sO = endAng(S, RO[k]), eO = endAng(E, RO[k], 1), sI = endAng(S, RI[k]), eI = endAng(E, RI[k], 1);
   annSeg(Gc, RI[k] + 0.1 * SC, RO[k] - 0.1 * SC, sO, eO, sI, eI, yT - ent, yT - ent * 0.38, { bottom: true });
   const cO = RO[k] + 0.25 * SC, cI = RI[k] - 0.25 * SC; annSeg(Gc, cI, cO, endAng(S, cO), endAng(E, cO, 1), endAng(S, cI), endAng(E, cI, 1), yT - ent * 0.38, yT, { bottom: true });
 }
-function spokeColonnade(Gc) {
-  for (const [xc, i, j, c] of RADIAL) {
-    const hc = Math.min(H[c], H[c + 1]), ent = Math.min(1.6, Math.max(0.9, hc * 0.13)), y1 = Math.sqrt(RM[i] ** 2 - xc * xc), y2 = Math.sqrt(RM[j] ** 2 - xc * xc), n = Math.max(1, Math.round((y1 - y2) / 7.2));
-    for (let q = 0; q <= n; q++) { const z = y2 + 1.2 + (y1 - y2 - 2.4) * q / n; column(Gc, xc, z, WY, hc - ent, 0); }
-    boxW(Gc, xc - W / 2 + 0.1 * SC, xc + W / 2 - 0.1 * SC, WY + hc - ent, WY + hc - ent * 0.38, y2, y1);
-    boxW(Gc, xc - W / 2 - 0.25 * SC, xc + W / 2 + 0.25 * SC, WY + hc - ent * 0.38, WY + hc, y2, y1);
+function spokeColonnade(Gc, spokes) {
+  for (const { xc, hc, cols, z0, z1 } of spokes) {
+    const ent = entOf(hc);
+    for (const [z, h] of cols) column(Gc, xc, z, WY, h - entOf(h), 0);
+    boxW(Gc, xc - W / 2 + 0.1 * SC, xc + W / 2 - 0.1 * SC, WY + hc - ent, WY + hc - ent * 0.38, z0, z1);
+    boxW(Gc, xc - W / 2 - 0.25 * SC, xc + W / 2 + 0.25 * SC, WY + hc - ent * 0.38, WY + hc, z0, z1);
   }
 }
 // hanging ivy and flowers along every cornice and spoke top
@@ -3543,13 +3576,13 @@ function buildMonument() {
   anims.length = 0; setArcLook();
   monument = new THREE.Group(); world.add(monument);
   const bearK = d.roof !== 'open' && domeFit(d.roof).ok ? (d.roof === 'center' ? 3 : 0) : -1;
-  const ringsRef = [], scr = [], sol = [], rings = [];
+  const ringsRef = [], scr = [], sol = [], rings = [], colsAt = coloPlan(bearK);
   for (let k = 0; k < 4; k++) {
     const Gs = [], Gh = [], Gc = [], st = new THREE.Group(), hd = new THREE.Group(), co = new THREE.Group();
-    const rg = ringWall(k, H[k], Gs, Gh, scr, sol, k === bearK); rings.push(rg); colonnade(k, H[k], Gc, rg, k === bearK);
+    const rg = ringWall(k, H[k], Gs, Gh, scr, sol, k === bearK); rings.push(rg); colonnade(k, H[k], Gc, colsAt.rings[k], k === bearK);
     addMesh(st, Gs, M.stone); addMesh(hd, Gh, M.hedge); addMesh(co, Gc, M.stone); monument.add(st, hd, co); ringsRef.push({ stone: st, hedge: hd, colo: co, bears: k === bearK });
   }
-  const Gs = [], Gh = [], Gc = [], radS = new THREE.Group(), radH = new THREE.Group(), radC = new THREE.Group(); spokeWalls(Gs, Gh); spokeColonnade(Gc); addMesh(radS, Gs, M.stone); addMesh(radH, Gh, M.hedge); addMesh(radC, Gc, M.stone); monument.add(radS, radH, radC);
+  const Gs = [], Gh = [], Gc = [], radS = new THREE.Group(), radH = new THREE.Group(), radC = new THREE.Group(); spokeWalls(Gs, Gh); spokeColonnade(Gc, colsAt.spokes); addMesh(radS, Gs, M.stone); addMesh(radH, Gh, M.hedge); addMesh(radC, Gc, M.stone); monument.add(radS, radH, radC);
   // S24: only the planting that shows is built (it was a quarter of every rebuild); setInfill() builds a part the first time it turns on
   const po = plantOn(), S = [], gm = po.vines || po.shrub || po.planters ? plantKit() : null;
   const ivy = new THREE.Group(); monument.add(ivy); if (po.ivy) buildIvy(ivy, rings, bearK);
@@ -4558,6 +4591,7 @@ function updateSpecs(d, dome) {
     ['Upper walkways', upperSpec() + (UPPER && UPPER.ok ? '; Walk up ≈ ' + Math.round(pathLen(UPPER.path) / 10) * 10 + ' ft' : '')], ...(UPPER && UPPER.ok ? [['Stairs', stairSpec()], ['Rails', railSpec()]] : []),
     ['Walk to center', '≈ ' + Math.round(INSIDE / 10) * 10 + ' ft from the doorway'], ['Round trip', '≈ ' + (Math.round(INSIDE * 2 / 10) * 10).toLocaleString() + ' ft'],
     ['Entrance', ftin(Q) + ' doorway facing ' + BEARING_NAMES[$('#bearing').value].toLowerCase() + ', first turn ' + ($('#mirror').value === '1' ? 'left' : 'right')],
+    ['Siting', 'set the entrance and the center by the lay of the land and existing features; any bearing works, not only the eight here'],
     ['Entrance court', courtSpec()], ...(d.center === 'spiralcascade' ? [['Center cascade', 'core ' + ftr(CASC_TOPS[0]) + ' (Ø ' + ftin(2 * cascadeGeo().rc) + ' = 13′ ÷ Φ⁵), a golden spiral band stepping ' + CASC_TOPS.slice(1).join(' · ') + '′, the fourth quarter a pool']] : []),
     ['Plaza', 'Ø 144′' + (DIA === DIA0 ? ' (Fibonacci 144) ≈ 89 × Φ' : '')], ['Background', BG_NAME[$('#background').value] + ($('#tSkyline').checked && $('#background').value === 'city' ? ', distant skyline' : '') + ($('#background').value === 'museum' ? ', walls ' + museumCol().toUpperCase() : '')], ['Center inlay', INLAY_SPEC[d.inlay] || INLAY_SPEC.sun34],
     ['Stone, metal', $('#stone').selectedOptions[0].textContent.split(' · ')[0] + ', ' + $('#metal').selectedOptions[0].textContent.toLowerCase()], ['Coursing', COURSING[$('#pattern').value]], ['Center drains', '34 on the golden angle, 137.5°'], ['Torches', d.torches ? torchSpec() : 'off'], ['Water', waterSpec()], ['Wind', windSpec(d)], ['Plasma', plasmaSpec()], ['Planting', plantSpec()], ['Statues', statueSpec()], ['Plaque, banner art', artSpec()]
@@ -5175,7 +5209,7 @@ async function boot() {
   peopleGroup.visible = $('#tPeople').checked; plazaTrees.visible = $('#tTrees').checked; gtao.enabled = $('#tAO').checked;
   if (innerWidth < 1100) setSheet(false); else sheetOffset();
   offCur = offTarget; applyOffset(); camera.updateProjectionMatrix();
-  window.__lab = { courtInfo: () => REF.courtInfo, buildCourt, rebuildCourt, courtGeo, lensOf, courtHit, cascadeGeo, obeliskDims, marksDef, courtSpec, get MARK_SEL() { return MARK_SEL; }, upper: () => UPPER, upperPlan, railRuns, spiralAt, spiralStep, climb, upperDecks, walk: () => walk, capAt, designNotes, setLayout: (a, b) => { setLayout(a, b); layoutRoute(); }, setRain, buildWater, get rainOn() { return rainOn; }, M, makeInlay, renderer, scene, camera, controls, goView, sunLight, REF: () => REF, walkCurves, get ROUTE() { return ROUTE; }, get INSIDE() { return INSIDE; }, get RO() { return RO; }, get RI() { return RI; }, get RC() { return RC; }, get CIRC() { return CIRC; }, get Q() { return Q; }, get H() { return H; }, domeFit, perf: PERF, stages: STAGES, busy: () => BUSY, statues: () => STATP, getConfig, applyConfig, presetCfg: k => ({ ...PRESETS[k].cfg }) };
+  window.__lab = { courtInfo: () => REF.courtInfo, buildCourt, rebuildCourt, courtGeo, lensOf, courtHit, cascadeGeo, obeliskDims, marksDef, courtSpec, get MARK_SEL() { return MARK_SEL; }, upper: () => UPPER, upperPlan, railRuns, spiralAt, spiralStep, climb, upperDecks, walk: () => walk, capAt, designNotes, coloPlan, setLayout: (a, b) => { setLayout(a, b); layoutRoute(); }, setRain, buildWater, get rainOn() { return rainOn; }, M, makeInlay, renderer, scene, camera, controls, goView, sunLight, REF: () => REF, walkCurves, get ROUTE() { return ROUTE; }, get INSIDE() { return INSIDE; }, get RO() { return RO; }, get RI() { return RI; }, get RC() { return RC; }, get CIRC() { return CIRC; }, get Q() { return Q; }, get H() { return H; }, domeFit, perf: PERF, stages: STAGES, busy: () => BUSY, statues: () => STATP, getConfig, applyConfig, presetCfg: k => ({ ...PRESETS[k].cfg }) };
   Object.assign(window.__lab, { camera, controls, renderInfo: () => ({ ...renderer.info.render, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures }), BG, applyBg, bgGet, bgRefit, bgShow, thinkerGeo, gondolaGeo });
   stage('scene', 75, 'Setting the stone…');
   await Promise.all([mats, plaza, grass.then(t => { M.grass.map = t; M.grass.needsUpdate = true; })]);
